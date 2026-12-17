@@ -149,6 +149,16 @@ class Scenarier(unittest.TestCase):
         hid.koble(self.reg, d, pensjoner=[self.a[0][0]])
         self.assertIn(self.a[0][0], self.reg["pensjonert"])
 
+    def test_helt_omskrevet_innforsel_kan_kobles_eksplisitt(self):
+        ny = ("01.01.1900", "Nylest: dåp nr. 4, «Ola», foreldre oppgitt", X + ", s. 4", "https://e.x/1", "S")
+        d = copy.deepcopy(self.d); d[0]["hendelser"][0] = ny
+        r = hid.analyser(self.reg, d)
+        self.assertIn(self.a[0][0], r["pensjoneres"])
+        b = hid.koble(self.reg, d, koblinger={self.a[0][0]: hid.hash_for(7, ny)})
+        self.assertEqual(b[0][0], self.a[0][0])
+        with self.assertRaises(hid.TvetydigKobling):
+            hid.koble(self.reg, d, koblinger={"EVT-999999": hid.hash_for(7, ny)})
+
     def test_versjon1_register_leses(self):
         v1 = {"neste_hendelse": 4, "neste_kilde": 3, "hendelser": copy.deepcopy(self.reg["hendelser"]),
               "kilder": copy.deepcopy(self.reg["kilder"]), "pensjonert": []}

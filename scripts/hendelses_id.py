@@ -22,8 +22,9 @@ Regler (versjon 2)
   3. alt annet (samme dato men annen tekst, flytting til annen person, endret kilde eller url,
      splitting, sammenslåing, flere mulige kandidater) kobles ALDRI automatisk. Det rapporteres
      som «uavklart» med forslag, og må avgjøres eksplisitt med `koblinger` eller `pensjoner`.
-- En forsvunnet ID uten noen kandidat pensjoneres (hendelsen er slettet). En forsvunnet ID med
-  en mulig kandidat er uavklart; `koble()` kaster da TvetydigKobling.
+- En forsvunnet ID uten noen kandidat pensjoneres (hendelsen er slettet), med mindre den kobles
+  eksplisitt (en innførsel som er lest på nytt og skrevet helt om). En forsvunnet ID med en mulig
+  kandidat er uavklart; `koble()` kaster da TvetydigKobling.
 - Kilde-ID: nøkkelen er url hvis den finnes, ellers kildeteksten (normalisert). Det er en
   kildehenvisning, ikke et dokument. Se references/kildemodell.md.
 
@@ -203,7 +204,10 @@ def anvend(reg, r, koblinger=None, pensjoner=None):
         tildelt[i] = eid
         logg.append({"id": eid, "type": "sterk", "fra": reg["hendelser"][eid], "til": avtrykk(*alle[i])})
     rest = []
-    for eid in sorted(r["uavklart"]):
+    ukjent = set(koblinger) - set(r["uavklart"]) - set(r["pensjoneres"])
+    if ukjent:
+        raise TvetydigKobling("kan bare koble forsvunne ID-er: " + ", ".join(sorted(ukjent)))
+    for eid in sorted(set(r["uavklart"]) | (set(koblinger) & set(r["pensjoneres"]))):
         if eid in koblinger:
             i = hashes.get(koblinger[eid])
             if i is None or i in tildelt:
@@ -212,7 +216,7 @@ def anvend(reg, r, koblinger=None, pensjoner=None):
             logg.append({"id": eid, "type": "bekreftet", "fra": reg["hendelser"][eid], "til": avtrykk(*alle[i])})
         elif eid in pensjoner:
             logg.append({"id": eid, "type": "pensjonert", "fra": reg["hendelser"][eid]})
-        else:
+        elif eid in r["uavklart"]:
             rest.append(eid)
     if rest:
         raise TvetydigKobling("uavklarte ID-er: " + ", ".join(rest)

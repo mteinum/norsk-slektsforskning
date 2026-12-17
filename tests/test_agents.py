@@ -89,6 +89,11 @@ class Definisjoner(unittest.TestCase):
         for ord_ in ("utilstrekkelig dokumentert", "svekket", "avkreftet", "argumentene **for**"):
             self.assertIn(ord_, rev)
 
+    def test_bare_hovedagenten_styrer_nettleseren(self):
+        for navn, t in agenter().items():
+            self.assertNotIn("chrome-js.sh", t, navn)
+            self.assertNotIn("felles nettleserøkt", t, navn)
+
     def test_book_editor_uten_motstrid(self):
         t = agenter()["book-editor"]
         self.assertNotIn("Endre aldri autoritative prosjektfiler (persondata, ID-register, bevisvurderinger, historietekst", t)

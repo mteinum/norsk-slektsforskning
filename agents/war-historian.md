@@ -29,7 +29,7 @@ Du er **war-historian** i et slektsforskningsteam. Hovedagenten er forskningsled
 3. Lag kildegenealogi for nettdatabaser (hvem siterer hvem) og let etter det samtidige opphavet.
 4. Skill hendelses-, rapporterings-, funn- og dødsdato.
 5. Oversett tyske forkortelser i normalisert linje (f.eks. «Z.» = Zuchthaus) og merk tolkninger.
-6. Konto- eller skjemakrevende tjenester: stopp og si fra til hovedagenten.
+6. Konto-, innloggings- eller skjemakrevende tjenester: du styrer ikke nettleseren. List hva som trengs (signatur, bind, bildeid), så henter hovedagenten det etter nettleservalget i SKILL.md.
 
 ## Referanser for oppdraget
 

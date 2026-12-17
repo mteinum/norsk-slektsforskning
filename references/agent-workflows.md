@@ -109,6 +109,15 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
 - **Modellvalg:** sonnet for søk, aviser, kart, redigering og kode; opus for håndskrift, identitet,
   motstrid, krigshistorisk bevisføring og fagfellevurdering.
 
+## Kjente begrensninger (pilot desember 2026)
+
+- I headless-modus (`claude -p --agent`) avvises verktøy som ikke er tillatt i prosjektets innstillinger
+  eller med `--allowedTools`. Paleografen trenger `magick`/`sips` for å forstørre; gi den ferdige utsnitt
+  eller tillat disse kommandoene.
+- WebFetch sender sider gjennom en liten modell og er ikke ordrett. Bruk `curl` når ordlyden betyr noe.
+- Agent-verktøyet i en økt ser bare agentene i øktens arbeidsmappe (og brukerens). Start økten i prosjektet.
+- Opus-agenter som får lese mange filer, blir dyre (flere hundre tusen inn-tokens). Gi utvalgte stier.
+
 ## Installasjon
 
 ```

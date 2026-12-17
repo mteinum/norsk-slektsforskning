@@ -17,6 +17,7 @@ git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/nors
 - **`lokal.md`** i skillmappa leses først hvis den finnes, og publiseres ikke (står i `.gitignore`). Legg egne eksempler og arbeidsvaner der.
 - **`CLAUDE.md`** i prosjektmappa: hovedperson, steder og kilder for det konkrete prosjektet.
 - **`bok-oppsett.tex`** i prosjektets `latex/`-mappe: navn, undertittel, forfatter, fotokreditt og omslag til boka. Se `assets/latex/bok-oppsett-eksempel.tex`.
+- **`kilder_prosjekt.py`** i prosjektets `latex/`-mappe: egne kilderegler og referanser for slektsboka. Se `assets/latex/kilder_prosjekt-eksempel.py`.
 
 ## Innhold
 

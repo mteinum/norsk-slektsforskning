@@ -88,7 +88,7 @@ Lese sidene:
 
 **Protokoller med register**
 - Skifte- og dødsfallsprotokoller (byfogd, sorenskriver, lensmann) har register forrest eller bakerst. Finn bokstaven, så side og nummer, og regn ut bildet. Dødsfallsprotokollene gir arvinger med bosted.
-- Personalpanteregister (f.eks. Hasvik tinglag, kilde 17599) er ordnet etter forbokstaven i fornavnet, men bokstavene ligger ikke i alfabetisk rekkefølge og fortsetter på senere folioer. Ta stikkprøver av toppen av sidene. Gir leiekontrakter, pant i hus og båter.
+- Personalpanteregister (f.eks. for et tinglag i Finnmark) er ordnet etter forbokstaven i fornavnet, men bokstavene ligger ikke i alfabetisk rekkefølge og fortsetter på senere folioer. Ta stikkprøver av toppen av sidene. Gir leiekontrakter, pant i hus og båter.
 - Oppmålings- og jordsalgsprotokoller for lensmannen har maskinskrevet register med bruksnavn og eier.
 - Bilder av dødsfallsmeldinger fra 1935 og senere er sperret («Sperret bilde»). Respekter sperren og noter at innsyn må søkes.
 
@@ -103,13 +103,13 @@ Lese sidene:
 - `https://www.arkivportalen.no/api/search?text=...` gir arkivreferanse (`path`), periode og klausul. Bruk det til en bestillingsliste for materiale som ikke er skannet.
 
 **Bilder og gravminner (i brukerens nettleser)**
-- DigitaltMuseum har Cloudflare-sjekk. Be brukeren klikke seg gjennom, og søk så ett ord om gangen. Nabonumre i samme inventarserie (f.eks. IMT.S.1933-008xx i Midt-Troms Museum) er ofte samme families bilder. Sjekk lisens (CC BY-NC-SA krever kreditering).
+- DigitaltMuseum har Cloudflare-sjekk. Be brukeren klikke seg gjennom, og søk så ett ord om gangen. Nabonumre i samme inventarserie (f.eks. …-008xx i et museums fotoserie) er ofte samme families bilder. Sjekk lisens (CC BY-NC-SA krever kreditering).
 - Slekt og Data Gravminner: enkelt søk krever fylke og kommune når man ikke er innlogget. Søk én person om gangen med fornavn. Hent aldri hele gravlister (det ble stoppet som masseinnhenting).
 - Facebook-grupper og MyHeritage: les bare det brukeren ber om, ikke lagre opplysninger om levende personer. Opplysninger fra slektstrær merkes T til de er kontrollert mot kilder. Lag heller et utkast til innlegg som brukeren legger ut selv.
 
 **Fiskefartøy (1920–2001)**
 - Fiskeridirektoratets merkeregister («Fortegnelse/Register over merkepliktige norske fiskefarkoster») ligger åpent i NVA (Sikt) med én PDF per fylke og utgave. `scripts/nva-merkeregister.py FYLKE UTMAPPE [ÅR …]` henter én fil om gangen. Nedlasting går via `/publication/{id}/filelink/{fil}`.
-- OCR-en i PDF-ene er ofte ubrukelig. Kjør `tesseract` på sidehodene for å finne distriktet (f.eks. «F-HV Hasvik»), og kontroller hver linje mot bildet. Samme merkenummer kan gå over til en annen båt. Registeret gir byggeår, mål, motor og eier med bosted, men ikke fødselsdato, så identiteten er ofte T.
+- OCR-en i PDF-ene er ofte ubrukelig. Kjør `tesseract` på sidehodene for å finne distriktet (f.eks. «F-XX Stedsnavn»), og kontroller hver linje mot bildet. Samme merkenummer kan gå over til en annen båt. Registeret gir byggeår, mål, motor og eier med bosted, men ikke fødselsdato, så identiteten er ofte T.
 
 **Lokalhistorie og avissøk med dato**
 - `scripts/nb-bok-sok.py URN ORD …` gir sidenumrene der ordene står i en NB-bok. Les sidene enkeltvis etterpå. Tilgang «NB» betyr bare i Nasjonalbibliotekets lokaler: ikke hent sidebilder da, selv om bildetjenesten svarer.
@@ -159,7 +159,7 @@ Lese sidene:
 - Bilder fra `ems.dimu.org/image/<id>?dimension=1200x1200` kan ha 1 dpi i metadataene og gi «Dimension too large» i LaTeX. Sett DPI på nytt: `magick fil.jpg -units PixelsPerInch -density 300 fil.jpg`. Lagre metadata (URL, beskrivelse, fotograf, lisens, nedlastingsdato) i en JSON-fil ved siden av.
 
 **LaTeX-bok**
-- `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
+- `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. Prosjektets egne kilderegler, bib-poster og bygdebok-nøkkel legges i `kilder_prosjekt.py` (se `kilder_prosjekt-eksempel.py`), og bygdeboka navngis med `\Bygdebokkilde` og `\BygdebokKort` i `bok-oppsett.tex`. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
 - biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).
 
 ## Arkivbestillinger og originaldokumenter

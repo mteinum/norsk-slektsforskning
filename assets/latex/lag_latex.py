@@ -16,6 +16,20 @@ P = g['P']
 NR = {p['nr'] for p in P}
 def les(f): return open(os.path.join(KODE, f), encoding='utf-8').read()
 
+# Prosjektets egne kilderegler, bib-poster og tekstjusteringer ligger i kilder_prosjekt.py
+# ved siden av denne fila (se kilder_prosjekt-eksempel.py). Malen selv er stedsnøytral.
+_pf = os.path.join(HER, 'kilder_prosjekt.py')
+PRO = runpy.run_path(_pf) if os.path.exists(_pf) else {}
+REGLER = PRO.get('REGLER', [])                 # [(regex, funksjon(match) -> [(bibkey, postnote)])]
+KILDE_ERSTATT = PRO.get('KILDE_ERSTATT', [])   # [(gammel, ny)] i kildeteksten før tolkning
+KB_JUSTER = PRO.get('KB_JUSTER')               # funksjon(ord_, sted, y1) -> (ord_, sted)
+KB_TITLER = PRO.get('KB_TITLER', {})           # {sted: visningsnavn i referanselista}
+BYGDEBOK = PRO.get('BYGDEBOK', 'bygdebok')     # bib-nøkkel for «Bygdebok s. …»
+TAVLE_HOVED = PRO.get('TAVLE_HOVED', 'Hovedperson')
+HISTORIE_ERSTATT = PRO.get('HISTORIE_ERSTATT', [])   # [(gammel, ny)] per kapittel; @@nøkkel@@ blir \parencite
+SNL_KAPITTEL = PRO.get('SNL_KAPITTEL', {})     # {'3.': 'snl-…'}: «(SNL)» i kapittel 3 viser til denne posten
+HISTORIE_SLUTT = PRO.get('HISTORIE_SLUTT', []) # [(gammel, ny)] på hele historiekapitlet
+
 # ---------------------------------------------------------------- tekst
 SPES = {'\\': r'\textbackslash{}', '&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#', '_': r'\_',
         '{': r'\{', '}': r'\}', '~': r'\textasciitilde{}', '^': r'\textasciicircum{}',
@@ -73,7 +87,7 @@ def y4(a, b):
 def kb_entry(ord_, sted, y1, y2):
     key = f"kb-{slug(sted)}-{y1 or 'ua'}"
     if key not in BIB:
-        tittel = {'Mo': 'Mo (Nord-Rana)', 'Hemnes, Mo': 'Hemnes, Mo (Nord-Rana)'}.get(sted, sted)
+        tittel = KB_TITLER.get(sted, sted)
         e = dict(type='misc', title=f'{ord_} for {tittel}', organization='Arkivverket, Digitalarkivet', keywords='kirkebok')
         if y1: e['date'] = f'{y1}/{y4(y1, y2)}' if y2 is not None else y1
         if y1 and y2 == '': e['date'] = y1; e['title'] += f' (fra {y1})'
@@ -82,11 +96,11 @@ def kb_entry(ord_, sted, y1, y2):
 
 def kilde_cites(k):
     """Gjør en kildetekst om til [(bibkey, postnote)]."""
-    k = k.replace('Ministerialbok Hemnes, Mo (Nord-Rana)', 'Ministerialbok Hemnes/Mo').replace('Kirkebok Mo (Nord-Rana)', 'Kirkebok Mo')
-    if k.startswith('Samme protokoll'):
-        return [('skifte-tromso', k.split(', ', 1)[1])]
-    if k.startswith('Tromsø sorenskriveri, skifteutlodningsprotokoll'):
-        return [('skifte-tromso', k.split('1853–66, ', 1)[1])]
+    for a, b in KILDE_ERSTATT:
+        k = k.replace(a, b)
+    for rx, f in REGLER:
+        m = re.match(rx, k)
+        if m: return f(m)
     m = re.match(r'Avis: (.+?) (\d\d)\.(\d\d)\.(\d{4}), s\. (\d+)(?: \((.+)\))?$', k)
     if m:
         avis, dd, mm, yy, side, tit = m.groups()
@@ -96,39 +110,19 @@ def kilde_cites(k):
             else: tittel = '[' + (tit or 'Notis')[0].upper() + (tit or 'Notis')[1:] + ']'
             BIB[key] = dict(type='article', entrysubtype='nonacademic', title=tittel, journaltitle=avis, date=f'{yy}-{mm}-{dd}', pages=side, keywords='avis')
         return [(key, '')]
-    m = re.match(r'DigitaltMuseum, Midt-Troms Museum, (.*)', k)
-    if m: return [('dimu-midttroms', m.group(1))]
     if k.startswith('Gravminner (Slekt og Data)'): return [('slektogdata-gravminner', k.split(', ',1)[1] if ', ' in k else '')]
-    m = re.match(r'Malangen bygdebok, (.*)', k)
-    if m: return [('ytreberg1943', m.group(1))]
-    m = re.match(r'Adressebok for Finnmark fylke (\d{4}), (.*)', k)
-    if m: return [(f'adressebok-finnmark-{m.group(1)}', m.group(2))]
-    m = re.match(r'Emigrantprotokoll, Trondheim politikammer (.*)', k)
-    if m: return [('emigrant-trondheim', m.group(1))]
-    m = re.match(r'Norges matrikel 1907, Tromsø amt, (.*)', k)
-    if m: return [('matrikkel1907-tromso', m.group(1))]
-    m = re.match(r'Tromsø byfogd, dødsfallsprotokoll 1923–1937, (.*)', k)
-    if m: return [('tromso-byfogd-dodsfall', m.group(1))]
-    m = re.match(r'Personalpanteregister Hasvik tinglag, (.*)', k)
-    if m: return [('personalpanteregister-hasvik', m.group(1))]
-    m = re.match(r'Oppmålingsprotokoll lensmannen i Hasvik 1921–27, (.*)', k)
-    if m: return [('oppmaaling-hasvik-1921', m.group(1))]
-    m = re.match(r'Branntakstprotokoll Hasvik 1876–1911, (.*)', k)
-    if m: return [('branntakst-hasvik', m.group(1))]
-    m = re.match(r'Tingbok (\d+)(?:, Hammerfest sorenskriveri)?, (.*)', k)
+    m = re.match(r'Tingbok (\d+)(?:, [^,]+ sorenskriveri)?, (.*)', k)
     if m: return [(f'tingbok{m.group(1)}', m.group(2))]
-    m = re.match(r'Bygdebok(?: for Hasvik,)? s\. (.*)', k)
-    if m: return [('olsen1965', 's. ' + m.group(1).replace('/', ', '))]
+    m = re.match(r'Bygdebok(?: for [^,]+,)? s\. (.*)', k)
+    if m: return [(BYGDEBOK, 's. ' + m.group(1).replace('/', ', '))]
     if k.startswith('Døde 1951'): return [('da-dode', '')]
-    if k.startswith('SSB'): return [('ssb1941', '')]
     m = re.match(r'FT (\d{4})(?:(?:/| og )(\d{4}))?(?: (.+))?$', k)
     if m:
         return [(f'ft{y}', m.group(3) or '') for y in (m.group(1), m.group(2)) if y]
     m = re.match(r'(Kirkebok|Ministerialbok) (.+?)(?: (\d{4})(?:(–)(\d{2,4})?)?)?(?:, (.+))?$', k)
     if m:
         ord_, sted, y1, dash, y2, rest = m.groups()
-        sted = sted.replace('Hemnes/Mo', 'Hemnes, Mo')
-        if sted == 'Mo' and y1 == '1826': sted, ord_ = 'Hemnes, Mo', 'Ministerialbok'
+        if KB_JUSTER: ord_, sted = KB_JUSTER(ord_, sted, y1)
         post = rest or ''
         if y1 and not dash:          # enkeltår = årstall for posten, ikke for boka
             post = (y1 + (', ' + post if post else '')); y1 = None
@@ -164,38 +158,13 @@ FAST = OrderedDict([
  ('ft1900', dict(type='misc', title='Folketellingen 1900', date='1900', titleaddon='Database', organization=DA, url='https://www.digitalarkivet.no/census', keywords='folketelling')),
  ('ft1910', dict(type='misc', title='Folketellingen 1910', date='1910', titleaddon='Database', organization=DA, url='https://www.digitalarkivet.no/census', keywords='folketelling')),
  ('ft1920', dict(type='misc', title='Folketellingen 1920', date='1920', titleaddon='Database', organization=DA, url='https://www.digitalarkivet.no/census', keywords='folketelling')),
- ('tingbok176', dict(type='misc', author='{Hammerfest sorenskriveri}', title='Tingbok nr. 176', titleaddon='Justisprotokoll', organization=DA, url='https://media.digitalarkivet.no/view/238539/1', keywords='tinglysing')),
- ('tingbok177', dict(type='misc', author='{Hammerfest sorenskriveri}', title='Tingbok nr. 177', titleaddon='Justisprotokoll', organization=DA, url='https://media.digitalarkivet.no/view/238540/1', keywords='tinglysing')),
- ('realpanteregister-hasvik', dict(type='misc', author='{Hammerfest sorenskriveri}', title='Realpanteregister for Hasvik tinglag', date='1787/1862', titleaddon='Panteregister', organization=DA, url='https://media.digitalarkivet.no/view/17578/20', keywords='tinglysing')),
- ('panteregister-loppa', dict(type='misc', author='{Alta sorenskriveri}', title='Panteregister for Loppa og Hasvik sogn', titleaddon='Panteregister', organization=DA, url='https://media.digitalarkivet.no/view/17549/42', keywords='tinglysing')),
- ('pantebok6b', dict(type='misc', author='{Alta sorenskriveri}', title='Pantebok 6B', date='1853/1859', titleaddon='Pantebok', organization=DA, url='https://media.digitalarkivet.no/view/17344/64', keywords='tinglysing')),
- ('skifte-tromso', dict(type='misc', author='{Tromsø sorenskriveri}', title='Skifteutlodningsprotokoll', date='1853/1866', titleaddon='Skifteprotokoll', organization=DA, url='https://media.digitalarkivet.no/view/25050/11', keywords='tinglysing')),
- ('dimu-midttroms', dict(type='online', author='{Midt-Troms Museum}', title='Fotografier fra Malangen', titleaddon='Fotosamling, CC BY-NC-SA', organization='DigitaltMuseum', url='https://digitaltmuseum.no', urldate='2026-12-17', keywords='litteratur')),
  ('slektogdata-gravminner', dict(type='online', author='{Slekt og Data}', title='Gravminner', titleaddon='Database', url='https://slektogdata.no/gravminner', urldate='2026-12-17', keywords='register')),
- ('ytreberg1943', dict(type='book', author='Ytreberg, Nils Andreas', title='Malangen bygdebok', date='1943', url='https://www.nb.no/items/URN:NBN:no-nb_digibok_2012060824038', note='Lest i Nasjonalbibliotekets Bokhylla', keywords='litteratur')),
- ('adressebok-finnmark-1927', dict(type='book', title='Adressebok for Finnmark fylke: Med skatteligningstall', volume='4', date='1927', url='https://www.nb.no/items/URN:NBN:no-nb_digitidsskrift_2015111081058_001', keywords='litteratur')),
- ('tromso-byfogd-dodsfall', dict(type='misc', author='{Tromsø byfogd}', title='Dødsfallsprotokoll nr. 655', date='1923/1937', titleaddon='Anmeldte dødsfall', organization=DA, url='https://media.digitalarkivet.no/view/155284/1', keywords='tinglysing')),
- ('personalpanteregister-hasvik', dict(type='misc', author='{Hammerfest sorenskriveri}', title='Personalpanteregister for Hasvik tinglag, nr. 28', date='1866', titleaddon='Panteregister, autorisert 7.4.1866', organization=DA, url='https://media.digitalarkivet.no/view/17599/1', keywords='tinglysing')),
- ('oppmaaling-hasvik-1921', dict(type='misc', author='{Lensmannen i Hasvik}', title='Oppmålingsprotokoll', date='1921/1927', titleaddon='Jordsalgs- og oppmålingsprotokoll', organization=DA, url='https://media.digitalarkivet.no/view/49393/1', keywords='tinglysing')),
- ('branntakst-hasvik', dict(type='misc', author='{Hasvik lensmannskontor}', title='Branntakstprotokoll nr. 1', date='1876/1911', titleaddon='Branntakstprotokoll, AV/SATØ-SATO-164/Fob/L0001', organization=DA, url='https://media.digitalarkivet.no/view/87299/1', keywords='tinglysing')),
  ('da-dode', dict(type='misc', author='{Arkivverket}', title='Døde 1951–2017', titleaddon='Database', organization='Digitalarkivet', url='https://www.digitalarkivet.no', keywords='register')),
- ('ssb1941', dict(type='misc', author='{Statistisk sentralbyrå}', title='Folkemengdens bevegelse 1941', date='1941', titleaddon='Dødsfall, database', organization=DA, url='https://www.digitalarkivet.no', keywords='register')),
- ('olsen1965', dict(type='book', author='Olsen, Håkon H.', title='Bygdebok for Hasvik', date='1965', url='https://www.nb.no/items/URN:NBN:no-nb_digibok_2018071348035', note='Lest i Nasjonalbibliotekets Bokhylla', keywords='litteratur')),
- ('rygh16', dict(type='book', author='Rygh, Oluf', title='Norske gaardnavne: Nordlands amt', volume='16', date='1905', publisher='Fabritius', location='Kristiania', url='https://www.dokpro.uio.no/rygh_ng/rygh_felt.html', keywords='litteratur')),
- ('rygh17', dict(type='book', author='Rygh, Oluf', title='Norske gaardnavne: Tromsø amt', volume='17', date='1911', publisher='Fabritius', location='Kristiania', url='https://www.dokpro.uio.no/rygh_ng/rygh_felt.html', keywords='litteratur')),
- ('emigrant-trondheim', dict(type='misc', author='{Trondheim politikammer}', title='Emigrantprotokoller', date='1907/1975', titleaddon='Database', organization=DA, url='https://www.digitalarkivet.no', keywords='register')),
- ('matrikkel1907-tromso', dict(type='book', title='Norges matrikel: Matrikulerede eiendomme og deres skyld i Tromsø amt', date='1908', url='https://www.nb.no/items/URN:NBN:no-nb_digibok_2011051004143', keywords='litteratur')),
- ('rygh18', dict(type='book', author='Rygh, Oluf', title='Norske gaardnavne: Finmarkens amt', volume='18', date='1924', publisher='Fabritius', location='Kristiania', note='Ved Just Qvigstad og Magnus Olsen. Lest i Nasjonalbibliotekets Bokhylla', url='https://www.nb.no/items/URN:NBN:no-nb_digibok_2006120800099', keywords='litteratur')),
- ('snl-finnmarks-historie', dict(type='inreference', title='Finnmarks historie', booktitle='Store norske leksikon', url='https://snl.no/Finnmarks_historie', urldate='2026-12-16', keywords='litteratur')),
- ('snl-hasvik', dict(type='inreference', title='Hasvik', booktitle='Store norske leksikon', url='https://snl.no/Hasvik', urldate='2026-12-16', keywords='litteratur')),
- ('snl-lofotfisket', dict(type='inreference', title='Lofotfisket', booktitle='Store norske leksikon', url='https://snl.no/lofotfisket', urldate='2026-12-16', keywords='litteratur')),
- ('snl-tvangsevakuering', dict(type='inreference', title='Tvangsevakueringen av Finnmark og Nord-Troms', booktitle='Store norske leksikon', url='https://snl.no/tvangsevakueringen_av_Finnmark_og_Nord-Troms', urldate='2026-12-16', keywords='litteratur')),
- ('wiki-hasvik', dict(type='inreference', title='Hasvik', booktitle='Wikipedia', url='https://no.wikipedia.org/wiki/Hasvik', urldate='2026-12-16', keywords='litteratur')),
- ('wiki-difteri', dict(type='inreference', title='Difteri', booktitle='Wikipedia', url='https://no.wikipedia.org/wiki/Difteri', urldate='2026-12-16', keywords='litteratur')),
  ('kartverket-stedsnavn', dict(type='online', author='{Kartverket}', title='Sentralt stedsnavnregister', titleaddon='API', url='https://ws.geonorge.no/stedsnavn/v1/', urldate='2026-12-16', keywords='litteratur')),
  ('osm', dict(type='online', author='{OpenStreetMap-bidragsytere}', title='OpenStreetMap', titleaddon='Kartgrunnlag', url='https://www.openstreetmap.org', urldate='2026-12-16', keywords='litteratur')),
 ])
 BIB.update(FAST)
+BIB.update(PRO.get('BIB', {}))
 
 # ---------------------------------------------------------------- personsider
 def personside(p):
@@ -259,7 +228,7 @@ X = {1: 0, 2: 3.6, 3: 8.9, 4: 14.2, 5: 21.0}
 W = {1: 3.2, 2: 4.9, 3: 4.9, 4: 6.4, 5: 6.4}
 U = 1.22
 t = [r'\begin{tikzpicture}[x=1cm,y=1cm]']
-for g_, navn in ((1, '1. Hovedperson'), (2, '2. Foreldre'), (3, '3. Besteforeldre'), (4, '4. Oldeforeldre'), (5, '5. Tippoldeforeldre')):
+for g_, navn in ((1, '1. ' + TAVLE_HOVED), (2, '2. Foreldre'), (3, '3. Besteforeldre'), (4, '4. Oldeforeldre'), (5, '5. Tippoldeforeldre')):
     t.append(r'\node[gen] at (%.2f,0.75) {%s};' % (X[g_] + W[g_] / 2, navn))
 for d in noder:
     y = -((d['start'] - 1) + d['span'] / 2) * U
@@ -312,7 +281,7 @@ def blokker(s, nivaa):
 
 def rygh_cites(s):
     s = re.sub(r'Rygh b\. (\d+) s\. (\d+)', r'\\cite[s.~\2]{rygh\1}', s)
-    s = re.sub(r'Bygdebok s\. (\d+)', r'\\cite[s.~\1]{olsen1965}', s)
+    s = re.sub(r'Bygdebok s\. (\d+)', lambda m: r'\cite[s.~%s]{%s}' % (m.group(1), BYGDEBOK), s)
     return s
 
 st = blokker(les('steder.html'), ('section', 'subsection'))
@@ -323,22 +292,18 @@ open(os.path.join(UT, 'steder.tex'), 'w').write(st)
 hi = les('historie.html')
 hi = re.sub(r'<p class="small">Kilder:.*?</p>', '', hi, flags=re.S)
 deler = re.split(r'(?=<h3>)', hi)
-SNL = {'1.': 'snl-finnmarks-historie', '2.': 'snl-finnmarks-historie', '3.': 'snl-hasvik', '5.': 'snl-finnmarks-historie', '7.': 'snl-hasvik'}
 for idx, d in enumerate(deler):
     m = re.match(r'<h3>(\d\.)', d)
     if not m: continue
-    d = d.replace('(SNL, <i>Finnmarks historie</i>)', '@@snl-finnmarks-historie@@')
-    d = d.replace('(SNL, <i>lofotfisket</i>)', '@@snl-lofotfisket@@')
-    d = d.replace('(SNL, <i>tvangsevakueringen av Finnmark og Nord-Troms</i>)', '@@snl-tvangsevakuering@@')
-    d = d.replace('(SNL, <i>Hasvik</i>)', '@@snl-hasvik@@')
-    if m.group(1) in SNL: d = d.replace('(SNL)', '@@%s@@' % SNL[m.group(1)])
-    d = d.replace('Wikipedia sier at', 'Wikipedia @@@wiki-hasvik@@ sier at')
-    d = d.replace('døde fire av ti pasienter som fikk difteri»', 'døde fire av ti pasienter som fikk difteri» @@wiki-difteri@@')
+    for a, b in HISTORIE_ERSTATT:
+        d = d.replace(a, b)
+    if m.group(1) in SNL_KAPITTEL: d = d.replace('(SNL)', '@@%s@@' % SNL_KAPITTEL[m.group(1)])
     deler[idx] = d
 hi = ''.join(deler)
-hi = hi.replace('Fakta om samfunnet er hentet fra Store norske leksikon (SNL) og Wikipedia.', 'Fakta om samfunnet er hentet fra Store norske leksikon (SNL) og Wikipedia (se referanselista).')
+for a, b in HISTORIE_SLUTT:
+    hi = hi.replace(a, b)
 ht = blokker(hi, ('section', 'subsection'))
-ht = re.sub(r'@@@([\w-]+)@@', r'\\parencite{\1}', ht)   # (wiki-hasvik)
+ht = re.sub(r'@@@([\w-]+)@@', r'\\parencite{\1}', ht)
 ht = re.sub(r'@@([\w-]+)@@', r'\\parencite{\1}', ht)
 assert '@@' not in ht
 open(os.path.join(UT, 'historie.tex'), 'w').write(ht)

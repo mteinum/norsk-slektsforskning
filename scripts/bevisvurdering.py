@@ -31,6 +31,12 @@ Felter i en vurdering (alle valgfrie unntatt kildetype, bevis og begrunnelse):
   opphav       tekst eller kilde-ID: hva en avledet/felles-opphav-kilde bygger på
   vurdert      dato for siste vurdering (ÅÅÅÅ-MM-DD)
   kilde_id     valgfri kilde-ID når vurderingen gjelder én av flere kilder til samme hendelse
+  gjelder      avtrykk («h:» + 8 heks) av hendelsen da den ble vurdert (hendelses_id.hash_for).
+               Er hendelsen endret siden, må vurderingen kontrolleres på nytt. Slik følger
+               en vurdering aldri stille med når en påstand skrives om.
+  påstand      hva vurderingen gjelder når den ikke er hele hendelsen («fødselsår», «alder»).
+               En samtidig kilde kan være sterk for én opplysning og svak for en annen
+               (en avis fra 1954 om et intervju, men ikke om et fødselsår på 1800-tallet).
 
 Prinsipper (inspirert av Genealogical Proof Standard, ikke en offisiell implementasjon):
 - En originalkilde er ikke automatisk pålitelig; vurder hvem som skrev og hvorfor.
@@ -67,6 +73,8 @@ def valider(v, sbt=None):
         adv.append(f"avhengighetstype {at} uten opphav")
     if "vurdert" in v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v["vurdert"])):
         feil.append("vurdert må være ÅÅÅÅ-MM-DD")
+    if "gjelder" in v and not re.fullmatch(r"h:[0-9a-f]{8}", str(v["gjelder"])):
+        feil.append("gjelder må være et avtrykk h:xxxxxxxx")
     if sbt is not None and sbt not in SBT:
         feil.append(f"ugyldig S/B/T {sbt!r}")
     if kt in FORVENTET_SBT and sbt in SBT and sbt not in FORVENTET_SBT[kt]:

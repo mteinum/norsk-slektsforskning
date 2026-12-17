@@ -1,5 +1,5 @@
 """Tester for skill-repoet. Kjør: python3 -m unittest discover -s tests -v"""
-import os, re, sys, csv, tempfile, subprocess, unittest, py_compile, importlib.util
+import os, re, sys, csv, runpy, tempfile, subprocess, unittest, py_compile, importlib.util
 
 HER = os.path.dirname(os.path.abspath(__file__))
 ROT = os.path.dirname(HER)
@@ -116,6 +116,15 @@ class Bevisvurdering(unittest.TestCase):
         _, a = self.m.valider({"kildetype": "A", "bevis": 4, "identitet": 2, "begrunnelse": "x"}, "S")
         self.assertTrue(any("identiteten" in x for x in a))
         self.assertEqual(self.m.samlet({"bevis": 4, "identitet": 2}), 2)
+
+
+class Gjelder(unittest.TestCase):
+    def test_gjelder_valideres(self):
+        bv = runpy.run_path(os.path.join(ROT, "scripts", "bevisvurdering.py"))
+        v = {"kildetype": "O", "bevis": 4, "begrunnelse": "x", "gjelder": "h:0123abcd"}
+        self.assertEqual(bv["valider"](v)[0], [])
+        v["gjelder"] = "EVT-1"
+        self.assertTrue(bv["valider"](v)[0])
 
 
 class Kildeavhengighet(unittest.TestCase):

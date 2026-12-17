@@ -116,6 +116,38 @@ Lese sidene:
 - `scripts/nb-avis-periode.py 'SØK' FRA TIL` søker i aviser med datofilter (ÅÅÅÅMMDD). Det er nyttig for dødsannonser rett etter en kjent dødsdato.
 - Tilnavn eller gård: et «stedsnavn» i kirkeboka kan være et tilnavn etter faren (f.eks. «Bang» etter Anders Bangen). Les vielsen med fedrenes navn før du leter etter gården.
 
+**Uindekserte protokoller (branntakst, oppmåling, fangeprotokoller)**
+- Kartlegg før du blar: antall bilder (`scripts/da-antall.sh KILDE`, binærsøk på visningssider), stikkprøver hvert 20. bilde for år og sted, og hvordan en post begynner (håndskrevet «År 19.. den … ble branntakst holdt over …» eller trykt skjema med hode på høyresida).
+- Samme distrikt kan ha *parallelle* protokoller som overlapper i tid (f.eks. én for tettstedet og én for resten). Stikkprøv alle før du konkluderer.
+- Trykte skjema: klipp bare ut hodefeltet (år, gård, eier) og lag kontaktark med fire hoder per bilde. Det sparer mye lesing.
+- Før logg over bildeintervall, år og steder som er gjennomgått, slik at et negativt resultat kan etterprøves.
+
+**Krigsfanger 1940–45**
+- Digitalarkivets personsøk dekker «Fordelingsstyret for fangeerstatningen, erstatningssøknader 1960–62» (register med fødselsdato og bosted). Et treff bekrefter at personen var fange og gir søknadsnummeret. Selve søknadene (RA-S-4588) er klausulert og må bestilles.
+- fanger.no og Arolsen Archives er JavaScript-apper. Søk i nettleseren (brukerens egen økt), ikke via interne API-er.
+- Tyske domstoler: Arkivportalen har bl.a. «Gericht des Admirals der Polarküste» (RA-RAFA-5108) og samlinger av krigsrettsaker. Alt er klausulert.
+- Ikke anta konsentrasjonsleir eller De hvite bussene uten kilde. Mange dømte satt i tukthus (Zuchthaus).
+
+**Svensk opphav**
+- Begynn med norske kilder som kan gi sogn: vielse (fødested, ofte bare «Sverige»), tilgangslister i kirkeboka (innflyttede, med «hvorfra ankommet»), FT 1865/1875 og skifter.
+- Tilgangslistene i Finnmark 1830–40-årene har mange innflyttere fra Torne- og Kalixdalen. Uten sogn bør man ikke søke etter navn og fødselsår i svenske registre, fordi det gir for mange like personer.
+- Svenske kilder: Riksarkivet (sok.riksarkivet.se, gratis) og ArkivDigital (abonnement, ikke kjøp uten avtale). Navneformer: Andersson/Andersen, Henrik/Henric.
+
+**Tilnavn eller sted?**
+- Et tilnavn som «Bang/Bangen» kan være både bostedsnavn og farens navn. Sjekk om andre, ubeslektede personer har samme bosted. Da er det trolig et sted.
+
+**Gjenreisning (Finnmark og Nord-Troms)**
+- Lokalaviser 1946–50 trykte byggenemndenes lister over permanente boliger med eier, størrelse (kvm), etasjer og status («innfl.», «under bygg»). Søk «Gjenreisinga i <kommune>» med datofilter.
+- Vennskapskommunenes aviser (f.eks. Hamar for Sørvær) skrev om hjelpesendinger og komiteer.
+- Branntakster etter 1946 beskriver nybygg med mål, rom og verdier. Krigsskadetakster 1943–44 står i de samme protokollene.
+
+**Negative resultater**
+- Skriv dem i en søkelogg med status: *ikke undersøkt*, *søkt uten treff*, *systematisk gjennomgått uten treff* (med bildeintervall), *ikke digitalisert* eller *tilgang begrenset*. Før også opp hva som ble søkt (ord, periode, kildetype).
+
+**Flere NB-verktøy**
+- `scripts/nb-treff.py ITEM ORD` gir side-URN for treff i et avisnummer. `scripts/nb-alto-rundt.py ITEM SIDE-URN ORD` skriver linjene rundt treffet (samme spalte). `scripts/nb-omraade.py ITEM SIDE-URN X0 Y0 X1 Y1` gir tekst i et område. 401 betyr innlogging: stopp.
+- `scripts/linjeutsnitt.py SIDE.png UT.jpg MØNSTER …` klipper ut tabellhode og linjene som inneholder mønstrene (tesseract TSV). Nyttig for registre.
+
 **LaTeX-bok**
 - `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
 - biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).

@@ -78,9 +78,20 @@ class Definisjoner(unittest.TestCase):
         tools = {x.strip() for x in frontmatter(agenter()["evidence-reviewer"])[0]["tools"].split(",")}
         self.assertFalse(tools & {"Write", "Edit", "NotebookEdit", "Bash"})
 
-    def test_paleograf_har_ikke_nett(self):
+    def test_paleograf_har_bare_read(self):
         tools = {x.strip() for x in frontmatter(agenter()["paleographer"])[0]["tools"].split(",")}
-        self.assertFalse(tools & {"WebFetch", "WebSearch"})
+        self.assertEqual(tools, {"Read"})
+
+    def test_budsjett_og_hypotesestatus(self):
+        for navn, t in agenter().items():
+            self.assertIn("## Budsjett", t, navn)
+        rev = agenter()["evidence-reviewer"]
+        for ord_ in ("utilstrekkelig dokumentert", "svekket", "avkreftet", "argumentene **for**"):
+            self.assertIn(ord_, rev)
+
+    def test_book_editor_uten_motstrid(self):
+        t = agenter()["book-editor"]
+        self.assertNotIn("Endre aldri autoritative prosjektfiler (persondata, ID-register, bevisvurderinger, historietekst", t)
 
     def test_beskrivelser_konsistente(self):
         for navn, t in agenter().items():
@@ -157,6 +168,31 @@ class Installasjon(unittest.TestCase):
         r = self.kjør("install")
         self.assertEqual(r.returncode, 1)
         self.assertEqual(open(os.path.join(mappe, "paleographer.md")).read().splitlines()[-1], "Egen.")
+
+    def test_godta_etter_manuell_fletting(self):
+        self.kjør("install")
+        sti = os.path.join(self.p, ".claude", "agents", "book-editor.md")
+        open(sti, "a").write("\nLokal.\n")
+        annen = lambda *a: subprocess.run([sys.executable, INST, *a, "--prosjekt", self.p, "--skill-dir", "/annen"], capture_output=True, text=True)
+        self.assertEqual(annen("install").returncode, 1)            # konflikt, .ny laget
+        open(sti, "w").write(open(sti + ".ny").read() + "\nLokal.\n")   # manuell fletting
+        self.assertEqual(annen("godta", "book-editor").returncode, 0)
+        self.assertFalse(os.path.exists(sti + ".ny"))
+        r = annen("install")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("lokal tilpasning beholdt", r.stdout)
+        self.assertIn("Lokal.", open(sti).read())
+
+    def test_kontroller_finner_manglende_stier(self):
+        self.kjør("install")
+        r = subprocess.run([sys.executable, INST, "kontroller", "--prosjekt", self.p], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("finnes ikke på denne maskinen", r.stdout)
+        p2 = tempfile.mkdtemp()
+        subprocess.run([sys.executable, INST, "install", "--prosjekt", p2, "--skill-dir", ROT], capture_output=True)
+        r = subprocess.run([sys.executable, INST, "kontroller", "--prosjekt", p2], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        shutil.rmtree(p2)
 
     def test_force_lager_backup(self):
         self.kjør("install")

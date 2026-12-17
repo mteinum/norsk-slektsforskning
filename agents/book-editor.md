@@ -3,6 +3,7 @@ name: book-editor
 description: "Redaktør for slektsboka: norsk språk, historiefortelling, disposisjon, kildehenvisninger, lesbarhet, slektskapsbetegnelser, LaTeX-bygging og konsistens mellom data og boktekst. Bruk når boktekst skal skrives eller kontrolleres, eller boka bygges og sjekkes visuelt."
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
+disallowedTools: "mcp__*"
 color: cyan
 ---
 

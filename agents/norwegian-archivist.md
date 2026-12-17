@@ -3,6 +3,7 @@ name: norwegian-archivist
 description: "Spesialist på norske arkiver: Digitalarkivet, Arkivportalen, kirkebøker, folketellinger, skifter, tingbøker, pantebøker, militære ruller og fattigvesen. Bruk for å finne og lese norske originalkilder før 1950, for personsøk i transkriberte kilder og for å dokumentere søkeomfang."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: sonnet
+disallowedTools: "mcp__*"
 color: blue
 ---
 

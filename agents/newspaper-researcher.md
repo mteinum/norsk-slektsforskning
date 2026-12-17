@@ -3,6 +3,7 @@ name: newspaper-researcher
 description: "Avisforsker: Nasjonalbiblioteket (nb.no), OCR- og ALTO-søk, navnevarianter, dødsannonser, takkeannonser, lokalaviser, jubileumsomtaler, pressefotografier og avhengighet mellom aviser. Bruk for å finne og sitere avisomtale av personer og hendelser."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: sonnet
+disallowedTools: "mcp__*"
 color: cyan
 ---
 

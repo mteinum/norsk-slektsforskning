@@ -70,6 +70,10 @@ class Definisjoner(unittest.TestCase):
             self.assertIn("Read", tools, navn)
             self.assertNotIn("Agent", tools, f"{navn} skal ikke starte nye agenter")
 
+    def test_mcp_er_sperret(self):
+        for navn, t in agenter().items():
+            self.assertEqual(frontmatter(t)[0].get("disallowedTools"), "mcp__*", navn)
+
     def test_evidence_reviewer_kan_ikke_skrive(self):
         tools = {x.strip() for x in frontmatter(agenter()["evidence-reviewer"])[0]["tools"].split(",")}
         self.assertFalse(tools & {"Write", "Edit", "NotebookEdit", "Bash"})

@@ -3,6 +3,7 @@ name: data-auditor
 description: "Datarevisor: Python, validering, genealogiske regler, permanente hendelses- og kilde-ID-er, kildeobservasjoner, deterministisk eksport, tester og personvernkontroll. Bruk etter dataendringer og før commit, og for tekniske forbedringer av verktøyene."
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
+disallowedTools: "mcp__*"
 color: green
 ---
 

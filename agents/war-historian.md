@@ -3,6 +3,7 @@ name: war-historian
 description: "Militær- og krigshistoriker for 1900-tallet: Bundesarchiv (invenio), Arolsen Archives, krigsfangearkiver, tyske domstoler og fengsler, krigsdagbøker, tapsmeldinger, tyske forkortelser og norske krigsarkiver. Bruk ved spørsmål om krigstjeneste, fangenskap, rettssaker eller militære hendelser."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: opus
+disallowedTools: "mcp__*"
 color: red
 ---
 

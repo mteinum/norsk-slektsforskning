@@ -3,6 +3,7 @@ name: historical-geographer
 description: "Historisk geograf: historiske kart, stedsnavn, gårds- og bruksnummer, matrikler, sognegrenser og jurisdiksjoner over tid, migrasjonsruter, koordinater og GeoJSON. Bruk for å lokalisere steder og eiendommer og for å avklare hvilket sogn eller embete et sted hørte til."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: sonnet
+disallowedTools: "mcp__*"
 color: orange
 ---
 

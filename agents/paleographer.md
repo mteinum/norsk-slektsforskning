@@ -3,6 +3,7 @@ name: paleographer
 description: "Paleograf: leser og transkriberer håndskrift og eldre trykk (gotisk kursiv, svensk og tysk kurrent, Sütterlin, dansk-norsk 1600–1900, latin i kirkebøker). Gir diplomatisk transkripsjon, normalisert tekst og usikkerhet på ordnivå. Bruk ved avgjørende eller vanskelige lesninger, også som blindlesning."
 tools: Read, Bash, Write
 model: opus
+disallowedTools: "mcp__*"
 color: purple
 ---
 

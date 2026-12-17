@@ -3,6 +3,7 @@ name: swedish-archivist
 description: "Spesialist på svenske arkiver: Riksarkivet (sok.riksarkivet.se), husförhörslängder, födelse- och dopböcker, flyttningslängder, generalmönsterrullor, soldatnavn, bouppteckningar og migrasjon mellom Sverige og Norge. Bruk når en person er født eller har bodd i Sverige."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: sonnet
+disallowedTools: "mcp__*"
 color: yellow
 ---
 

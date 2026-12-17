@@ -17,6 +17,10 @@ code.claude.com/docs/en/sub-agents (desember 2026).
   og miljøinfo. Den ser ikke hovedsamtalen. Bare sluttsvaret går tilbake.
 - **Skills forhåndslastes ikke.** Feltet `skills:` ville lastet hele SKILL.md inn i hver agent. Agentene
   leser i stedet `research-protocol.md` og 1–3 små referanser. Det sparer tokens.
+- **MCP-verktøy:** alle agentene har `disallowedTools: "mcp__*"` i tillegg til en eksplisitt `tools`-liste,
+  slik at e-post-, dokument- og kalenderkoblinger i økten ikke blir tilgjengelige for fagagentene.
+  (Kontrollert: agentene lastes og rapporterer bare verktøyene i lista. At jokertegnet faktisk sperrer
+  hver MCP-server, er ikke verifisert uavhengig.)
 - **Modell:** `model:` bruker alias (`sonnet`, `opus`, `haiku`, `inherit`), ikke versjonsnummer. Endre
   aliaset i fila, eller overstyr alt med `CLAUDE_CODE_SUBAGENT_MODEL`.
 

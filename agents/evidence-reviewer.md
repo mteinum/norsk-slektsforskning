@@ -3,6 +3,7 @@ name: evidence-reviewer
 description: "Uavhengig fagfelle som aktivt forsøker å avkrefte en genealogisk eller historisk konklusjon: kildeavhengighet, alternative kandidater, feillesninger, manglende originaler og manglende bevis. Bruk før viktige funn registreres som sikre. Har bare lesetilgang."
 tools: Read, Grep, Glob, WebFetch, WebSearch
 model: opus
+disallowedTools: "mcp__*"
 color: red
 ---
 

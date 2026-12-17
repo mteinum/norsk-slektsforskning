@@ -3,6 +3,7 @@ name: genealogist
 description: "Genealog: Genealogical Proof Standard, identitetsanalyse, familiegjenoppbygging, FAN-metoden, faddernettverk, navnelike personer og motstridende opplysninger. Bruk for å vurdere om kilder gjelder samme person, rekonstruere husstander og vurdere slektskoblinger med bevisstyrke."
 tools: Read, Grep, Glob, Bash, Write
 model: opus
+disallowedTools: "mcp__*"
 color: green
 ---
 

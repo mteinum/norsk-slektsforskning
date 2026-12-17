@@ -3,6 +3,7 @@ name: photo-historian
 description: "Fotohistoriker: historiske fotografier, datering, proveniens, fotografregistre, motiv (bygninger, klær, gjenstander), bildebeskrivelser og metadata, rettigheter. Bruk for å beskrive, datere og spore fotografier og finne originaler. Identifiserer aldri personer ut fra utseende."
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: sonnet
+disallowedTools: "mcp__*"
 color: pink
 ---
 

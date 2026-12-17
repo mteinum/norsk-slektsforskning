@@ -148,6 +148,16 @@ Lese sidene:
 - `scripts/nb-treff.py ITEM ORD` gir side-URN for treff i et avisnummer. `scripts/nb-alto-rundt.py ITEM SIDE-URN ORD` skriver linjene rundt treffet (samme spalte). `scripts/nb-omraade.py ITEM SIDE-URN X0 Y0 X1 Y1` gir tekst i et område. 401 betyr innlogging: stopp.
 - `scripts/linjeutsnitt.py SIDE.png UT.jpg MØNSTER …` klipper ut tabellhode og linjene som inneholder mønstrene (tesseract TSV). Nyttig for registre.
 
+**Arkivkataloger og utenlandske arkiver**
+- Arkivportalen: `scripts/arkivportalen-tre.py URN [dybde]` lister katalogtreet via `/api/entity/<urn>/children` (URN fra `/api/search?text=`). Det er nyttig for å finne den konkrete esken (f.eks. hvilken eske et søknadsnummer ligger i) og for privatarkiver etter nøkkelpersoner.
+- Riksarkivet (Sverige): `https://data.riksarkivet.se/api/records?text=…` er åpent og gir blant annet et fødselsregister med farens navn for en del sogn. Bruk det til kandidatlister, ikke til identifisering.
+- Tyske fangemapper: Deutsche Digitale Bibliothek (DDB) har katalogposter for bl.a. Brandenburgisches Landeshauptarchiv (Rep. 161 NS-Archiv, Zuchthaus Luckau, personmapper med dom og domstol). DDB gir 403 for skript, men kan søkes i nettleseren (søk «Etternavn Fengsel», varier fornavnet: Filip/Philipp). Staatsarchiv Hamburg 242-1 II gjelder Fuhlsbüttel. Arolsen har lister over overføringer Akershus → Fuhlsbüttel 1941–44.
+- Fanger.no: personprofilen (`/persons/<nr>`) er vanlig HTML når adressen er kjent, med tidslinje for fangesteder og kildefane. Søket er en app og må gjøres i nettleseren.
+- Når nettleserautomatisering ikke virker (JavaScript slått av, nye vinduer feiler): åpne søkeadressen i Safari med AppleScript, ta skjermbilde med `screencapture -l <vindu-id>` og la brukeren klikke. Hold deg innenfor det brukeren selv kunne gjort.
+
+**Bilder fra DigitaltMuseum i LaTeX**
+- Bilder fra `ems.dimu.org/image/<id>?dimension=1200x1200` kan ha 1 dpi i metadataene og gi «Dimension too large» i LaTeX. Sett DPI på nytt: `magick fil.jpg -units PixelsPerInch -density 300 fil.jpg`. Lagre metadata (URL, beskrivelse, fotograf, lisens, nedlastingsdato) i en JSON-fil ved siden av.
+
 **LaTeX-bok**
 - `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
 - biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).

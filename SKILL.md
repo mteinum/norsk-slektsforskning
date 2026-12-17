@@ -44,6 +44,7 @@ Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et ty
 
 ## Verktøy (scripts/)
 
+- `nva-merkeregister.py`, `nb-bok-sok.py` og `nb-avis-periode.py`: se «Fiskefartøy» og «Lokalhistorie» over.
 - `da-dl.sh KILDE FRA TIL [UTKAT]` henter skannede sider fra Digitalarkivet, én om gangen med pause, og stopper ved sperre. Kjør det i bakgrunnen, siden siden svarer tregt (10–25 s per bilde).
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
 - `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
@@ -105,6 +106,15 @@ Lese sidene:
 - DigitaltMuseum har Cloudflare-sjekk. Be brukeren klikke seg gjennom, og søk så ett ord om gangen. Nabonumre i samme inventarserie (f.eks. IMT.S.1933-008xx i Midt-Troms Museum) er ofte samme families bilder. Sjekk lisens (CC BY-NC-SA krever kreditering).
 - Slekt og Data Gravminner: enkelt søk krever fylke og kommune når man ikke er innlogget. Søk én person om gangen med fornavn. Hent aldri hele gravlister (det ble stoppet som masseinnhenting).
 - Facebook-grupper og MyHeritage: les bare det brukeren ber om, ikke lagre opplysninger om levende personer. Opplysninger fra slektstrær merkes T til de er kontrollert mot kilder. Lag heller et utkast til innlegg som brukeren legger ut selv.
+
+**Fiskefartøy (1920–2001)**
+- Fiskeridirektoratets merkeregister («Fortegnelse/Register over merkepliktige norske fiskefarkoster») ligger åpent i NVA (Sikt) med én PDF per fylke og utgave. `scripts/nva-merkeregister.py FYLKE UTMAPPE [ÅR …]` henter én fil om gangen. Nedlasting går via `/publication/{id}/filelink/{fil}`.
+- OCR-en i PDF-ene er ofte ubrukelig. Kjør `tesseract` på sidehodene for å finne distriktet (f.eks. «F-HV Hasvik»), og kontroller hver linje mot bildet. Samme merkenummer kan gå over til en annen båt. Registeret gir byggeår, mål, motor og eier med bosted, men ikke fødselsdato, så identiteten er ofte T.
+
+**Lokalhistorie og avissøk med dato**
+- `scripts/nb-bok-sok.py URN ORD …` gir sidenumrene der ordene står i en NB-bok. Les sidene enkeltvis etterpå. Tilgang «NB» betyr bare i Nasjonalbibliotekets lokaler: ikke hent sidebilder da, selv om bildetjenesten svarer.
+- `scripts/nb-avis-periode.py 'SØK' FRA TIL` søker i aviser med datofilter (ÅÅÅÅMMDD). Det er nyttig for dødsannonser rett etter en kjent dødsdato.
+- Tilnavn eller gård: et «stedsnavn» i kirkeboka kan være et tilnavn etter faren (f.eks. «Bang» etter Anders Bangen). Les vielsen med fedrenes navn før du leter etter gården.
 
 **LaTeX-bok**
 - `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).

@@ -39,7 +39,15 @@ python3 --version
 
 ### Trenger Claude tilgang til nettleseren?
 
-**Nei.** Du kan bruke skillen og spesialistagentene uten å installere en nettleserutvidelse. Velg arbeidsmåte etter hva du vil gjøre og hva som er tillatt på maskinen din.
+**Nei.** Du kan bruke skillen og spesialistagentene uten å installere en nettleserutvidelse. Når du starter et arkivoppdrag med skillen, sjekker Claude hvilke verktøy som er tilgjengelige i samtalen. [Den lokale sjekken](scripts/nettleservalg.py) åpner ingen faner og endrer ingen innstillinger.
+
+Til interaktive arkivsider foretrekker Claude en tillatt Claude in Chrome-tilkobling. AppleScript på Mac er et eget valg som krever at du har tillatt det og valgt en fane. Uten en tilgjengelig metode, eller hvis tilgangen blir avvist, ber Claude deg åpne siden selv. Vanlige søk i åpne arkiver kan fortsatt kjøres uten nettleserstyring.
+
+**Prøv i Claude Code** etter at du har installert skillen.
+
+> Bruk norsk-slektsforskning. Sjekk hvilken nettlesermetode du ville brukt til et arkivoppdrag og forklar hvorfor. Ikke åpne noen nettsider.
+
+Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når du bruker det. Vil du alltid åpne sidene selv, skriv «Bruk alltid manuell nettleser» i `lokal.md` i skillmappa. Vil du unngå alle nettoppslag, skriv «Bruk bare lokale filer».
 
 **1. Åpne kilden selv** – enklest å prøve, også på en jobbmaskin uten utvidelser
 

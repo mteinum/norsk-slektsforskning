@@ -9,6 +9,19 @@ Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et ty
 
 **Lokale tillegg:** Hvis `lokal.md` finnes i denne mappa, les den først. Den inneholder brukerens egne eksempler og innstillinger og går foran eksemplene her. Les også `CLAUDE.md` i prosjektmappa for opplysninger om prosjektet (hovedperson, steder, kilder).
 
+## Automatisk nettleservalg ved oppstart
+
+Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag. Ikke åpne faner, les nettleserdata eller endre tillatelser for å teste tilgang.
+
+1. Sjekk brukerens rammer og verktøyene i **denne økten**. Ved behov, søk i utsatte verktøy etter `claude-in-chrome` med ToolSearch hvis tilgjengelig. Se etter faktiske nettleserverktøy, ikke bare installert Chrome, en miljøvariabel eller WebFetch. En ren lokal oppgave bruker bare oppgitte filer og trenger ingen ekstern sjekk.
+2. For arkivoppdrag, kjør automatisk `python3 "${CLAUDE_SKILL_DIR}/scripts/nettleservalg.py"` med aktuelle flagg. Ikke be brukeren kjøre sjekken. Ingen flagg gir manuell nettleserbruk.
+   - `--manuell` hvis brukeren, prosjektet eller arbeidsplassen utelukker nettleserstyring. Dette overstyrer andre valg.
+   - `--chrome` bare når Claude in Chrome-verktøy er tilgjengelige og bruken er tillatt for oppdraget.
+   - `--applescript` bare når brukeren uttrykkelig har valgt eller tillatt AppleScript og selv har angitt `TAB` for en godkjent Chrome-fane. Ikke sett TAB eller tillatelsen på eget initiativ. Ved eksplisitt valg av én metode, utelat andre metoder.
+3. Bruk resultatet `kanal` for interaktive kilder. Velg `manuell` hvis skriptet er blokkert, mangler eller feiler. Bruk tilgjengelige lokale bilder først. Åpne kilder kan fortsatt leses med tillatte arkivskript uten nettleser når oppdraget tillater nett. Et forbud mot nettbruk gjelder alle kanaler.
+4. Ved første nødvendige nettleserhandling, kontroller at valgt kanal faktisk virker for kilden. `chrome` bruker øktens Claude in Chrome-verktøy. `applescript` bruker bare valgt fane med `chrome-js.sh`. Ved frakobling, nektet tilgang eller tvil, stopp nettleserstyringen og gå til `manuell`. Be om en tillatt fil eller et utsnitt med kildehenvisning. Ikke prøv andre automatiseringsmetoder etter avslag. La brukeren håndtere innlogging og CAPTCHA.
+5. Bare hovedagenten styrer nettleseren. Gi spesialistene tillatte bilder eller kildereferanser. Ved endrede tillatelser eller ny tilkobling, vurder på nytt. Ved spørsmål om status, oppgi valgt kanal og grunn, og skill mellom oppdaget verktøy og bekreftet tilkobling.
+
 ## Regler
 
 - **Ikke gjett.** Skill mellom det som står i kilden, det du tolker, og det du ikke fant.
@@ -53,7 +66,7 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
 - `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
 - `da-q.sh "param=…&param=…"` søker også i folketellingene, med lenker til `/en/census/person/`. Nyttige felter er `firstname`, `lastname`, `birth_year_from`/`to`, `birth_place`, `domicile`, `event_year_from`/`to` og `related_first_name`. `birth_date` og jokertegn virker ikke. **Viktig:** søket viser bare de første treffene på landsbasis. Bruk derfor alltid fylkesfilter `c%5B%5D=18` (Nordland), `19` (Troms) eller `20` (Finnmark), kildetype `sc%5B%5D=kb` (kirkebøker) eller `ft` (folketellinger) og rolle `roles%5B%5D=barn`, `brudgom` eller `brur`. Da kommer de lokale treffene fram. I treff med fødselsdato kan du søke etter selve datoen med grep, for eksempel `1846-09-09`. En husstand finner du ved å åpne personlenken og lese «Residents».
-- `chrome-js.sh` kjører JavaScript i en Chrome-fane via AppleScript. Bruk det når kilden må leses i brukerens egen nettleser, for eksempel Nasjonalbiblioteket fra norsk IP. Det krever at «Allow JavaScript from Apple Events» er slått på.
+- `chrome-js.sh` er valgfritt på macOS og krever «Allow JavaScript from Apple Events». Bruk bare ved kanal `applescript` som beskrevet over.
 
 Lese sidene:
 - Lag kontaktark med `magick a.jpg b.jpg -resize 1150x -append ark.jpg` for å finne overskriftene for tingene. Les så med `magick full.jpg -crop BxH+X+Y +repage -resize 1600x utsnitt.jpg`.
@@ -157,7 +170,7 @@ Lese sidene:
 - Riksarkivet (Sverige): `https://data.riksarkivet.se/api/records?text=…` er åpent og gir blant annet et fødselsregister med farens navn for en del sogn. Bruk det til kandidatlister, ikke til identifisering.
 - Tyske fangemapper: Deutsche Digitale Bibliothek (DDB) har katalogposter for bl.a. Brandenburgisches Landeshauptarchiv (Rep. 161 NS-Archiv, Zuchthaus Luckau, personmapper med dom og domstol). DDB gir 403 for skript, men kan søkes i nettleseren (søk «Etternavn Fengsel», varier fornavnet etter tysk skrivemåte, f.eks. Ola/Olaf, Per/Peter). Staatsarchiv Hamburg 242-1 II gjelder Fuhlsbüttel. Arolsen har lister over overføringer Akershus → Fuhlsbüttel 1941–44.
 - Fanger.no: personprofilen (`/persons/<nr>`) er vanlig HTML når adressen er kjent, med tidslinje for fangesteder og kildefane. Søket er en app og må gjøres i nettleseren.
-- Når nettleserautomatisering ikke virker (JavaScript slått av, nye vinduer feiler): åpne søkeadressen i Safari med AppleScript, ta skjermbilde med `screencapture -l <vindu-id>` og la brukeren klikke. Hold deg innenfor det brukeren selv kunne gjort.
+- Ved problemer med nettleserstyring følger du manuell fremgangsmåte under «Automatisk nettleservalg ved oppstart».
 
 **Bilder fra DigitaltMuseum i LaTeX**
 - Bilder fra `ems.dimu.org/image/<id>?dimension=1200x1200` kan ha 1 dpi i metadataene og gi «Dimension too large» i LaTeX. Sett DPI på nytt: `magick fil.jpg -units PixelsPerInch -density 300 fil.jpg`. Lagre metadata (URL, beskrivelse, fotograf, lisens, nedlastingsdato) i en JSON-fil ved siden av.

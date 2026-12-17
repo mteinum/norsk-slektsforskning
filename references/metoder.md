@@ -1,0 +1,108 @@
+# Metoder for vanskelige slektsledd
+
+Korte arbeidsregler. Eksemplene er oppdiktede.
+
+## Genealogical Proof Standard (GPS), praktisk
+
+En konklusjon om identitet eller slektskap krever alle fem ledd:
+1. **Rimelig uttømmende søk:** skriv ned hvilke kilder, år, sogn og navneformer som er søkt, også
+   der det ikke var treff. Manglende treff er ikke bevis på fravær.
+2. **Fullstendige henvisninger:** arkiv, serie, protokoll, side/folio, bildenummer, permanent url,
+   kontrolldato.
+3. **Kildeanalyse:** original eller avskrift? Primær eller sekundær opplysning? Hvem fortalte, og når?
+4. **Motstrid løst:** forklar hvorfor én opplysning veier tyngst. Velg aldri ved flertall: tre
+   kilder som kopierer hverandre er ett vitne.
+5. **Skriftlig begrunnet konklusjon**, med bevisstyrke. Hvis motstriden ikke kan løses, er
+   konklusjonen «uavklart», og teksten skal si det.
+
+Prosjektskalaen 0–4 (bevis og identitet) i `bevisvurdering.md` er ikke GPS, men gjør ledd 3–5 synlige.
+
+## Rekonstruksjon av husstander
+
+- Samle alle kirkebokinnførsler der et bosted eller et par går igjen (dåp, konfirmasjon, vielse,
+  begravelse, faddere), sorter dem kronologisk og bygg husstanden fra dem, ikke fra et slektstre.
+- Et barn hører til et par bare når innførselen sier det. Når mor mangler eller har et annet
+  navn, er barnet en egen kandidat.
+- Fødselsintervaller på under ca. 15 måneder mellom barn med samme mor, eller barn etter morens
+  død, avslører to familier som er slått sammen.
+- Merk hver kobling i husstanden med bevisstyrke. Usikkerhet skal også vises for alle eldre ledd.
+
+## FAN-metoden og faddernettverk
+
+Venner, medarbeidere og naboer (Friends, Associates, Neighbors):
+- Lag en tabell over faddere, forlovere og vitner for hver innførsel i familien: navn, bosted,
+  rolle, hvilke innførsler de går igjen i.
+- Faddere var ofte søsken, besteforeldre og naboer. Et fadderspor som går igjen i flere dåper,
+  styrker at foreldrene er de samme; en fadder som ikke passer i familien, er et varsel.
+- Ikke bruk fadderrelasjonen alene som bevis for slektskap.
+
+## Navnelike personer
+
+- Patronymer gir mange like navn. For hver kandidat: fødselsår, bosted over tid, ektefelle(r),
+  barn, foreldre, yrke, faddere, forlovere.
+- Lag en kandidatmatrise med en rad per mulig person og en kolonne for hva som skiller dem.
+  Avvis en kandidat bare med en konkret grunn.
+- To vielser av «samme mann» med ulike aldre eller ulike fars navn kan være to menn.
+- Avvik i mors navn mellom søskens dåp skal kontrolleres mot originalbildet før det forklares.
+
+## Skifteforskning
+
+- Finn først hvilket embete som hadde skifteretten for sted og år (sorenskriveri, byfogd), og
+  om grensene endret seg. Det står i katalogens administrative historikk.
+- Les registre før protokoller: skifteregister, dødsfallsprotokoll, skifteprotokoll,
+  skifteutlodning, overformynderi (umyndige arvinger), tingbok (proklama), pantebok.
+- Merknader i kirkebøker («Skiftet sluttet», «intet at skifte») viser at et skifte ble holdt eller
+  vurdert, men ikke etter hvem. Les originalen for å se hvilken kolonne merknaden står i.
+- Skifter oppgir ofte enkens/enkemannens tidligere ekteskap, barnas navn og alder, og formyndere.
+
+## Militærhistoriske undersøkelser
+
+- Skill tre nivåer: A individuelt dokumentert (rulleblad, lønningsliste, sykejournal, medalje),
+  B dokumentert for kompaniet/avdelingen, C generelt for bataljonen. Skriv aldri at en person
+  deltok i en kamp bare fordi avdelingen gjorde det.
+- Registre og minnebøker med mannskapslister er ofte rekonstruert etter krigen. Spør hva de bygger
+  på, og regn dem ikke som uavhengige av hverandre.
+- Tapsdatabaser på nett (fly, skip) siterer ofte samme kilde. Lag en kildegenealogi og let etter
+  den samtidige tapsmeldingen, krigsdagboka eller gravregisteret. Skill hendelsesdato,
+  rapporteringsdato, funndato og dødsdato.
+
+## Svensk, finsk og kvensk opphav
+
+- Finn først et konkret sted i norske kilder (vielse, innflyttingsliste, folketelling, skifte,
+  fremmed- og passprotokoller) før svenske eller finske kilder søkes. Et land alene er for lite.
+- Svenske kilder: husförhörslängder, flyttningslängder, födelse- och dopböcker, generalmönsterrullor
+  (soldater). Soldatnavn kunne skifte med roten; et tilnavn kan være soldatnavn, gårdsnavn eller sted.
+- Finske kilder: HisKi (avskrifter av kirkebøker) og Riksarkivets Astia.
+- Etnisitet registreres aldri ut fra navn, bosted, yrke eller språk alene. En samtidig betegnelse
+  (som «qvæn» i en kirkebok) gjengis som kildeord med kildehenvisning, ikke som konklusjon.
+
+## Historiske pressefotografier
+
+- Notér avis, dato, side, bildetekst, byline/signatur og om fotografen er oppgitt.
+- Søk etter originalnegativer i avisens fotoarkiv eller den institusjonen som har overtatt det
+  (museer, fylkesarkiver), og på DigitaltMuseum. Sammenlign bildeserier og andre reportasjer fra
+  samme reise.
+- Identifiser aldri en person bare ved visuell likhet. Bruk bildetekst, arkivets registrering og
+  samtidige opplysninger.
+- Registrer fotograf, arkivsignatur, oppløsning, rettighetshaver og bruksvilkår før bruk.
+
+## Eiendom og gjenreising etter 1945
+
+- Skill: å bygge nytt, å takke for hjelp, å få individuell støtte og å eie et bestemt hus.
+  Hver påstand krever sin egen kilde.
+- Kilder: byggenemndas lister, branntakster, krigsskadetrygden, gjenreisningssaker i departementene,
+  Husbanken, grunnbok/panteregister, kommunale byggesaker, innsamlingskomiteers regnskap.
+- Rekonstruer ikke bygninger mer detaljert enn kildene tillater. Oppgi presisjon for koordinater.
+
+## Motstridende kilder
+
+- Før alle opplysninger opp side om side med kilde, type og avhengighet.
+- Vurder nærhet i tid, hvem som oppga opplysningen og om den er kopiert.
+- Rettelser i protokollen («rettet efter moderens påstand») er egne opplysninger. Les originalen.
+- Skriv i teksten hva kildene sier og hva som er mest sannsynlig, med begrunnelse, når motstriden
+  ikke kan løses. Ikke velg den kilden som passer best med resten av fortellingen.
+
+## Automatisert kontroll
+
+`scripts/slektskontroll.py` finner umulige og usannsynlige forhold (feil/avvik/manuell).
+Kjør den etter hver forskningsrunde og dokumenter hvert reelt avvik.

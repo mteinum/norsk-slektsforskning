@@ -168,6 +168,9 @@ Lese sidene:
 - Henvendelser sendes bare etter at brukeren har godkjent mottaker og tekst. Kontroller kontaktadressen på institusjonens egen nettside før sending. Be alltid om kopi av *hele* mappa (omslag, baksider, påtegninger, løse ark), pris, behandlingstid og vilkår for gjengivelse.
 - Katalogpost ≠ dokument: en signatur for en fangemappe er ikke selve dommen. Skill mellom K (katalog), O (original lest), sekundær database og lokalhistorie.
 - **Kildetype og bevisstyrke:** S/B/T sier hva slags kilde det er, ikke hvor sikker påstanden og identiteten er. Bruk tilleggsmodellen i `references/bevisvurdering.md` og `scripts/bevisvurdering.py` (kildetype O/A/K/B/M/R, bevis og identitet 0–4, begrunnelse). Skriv aldri mer bastant enn den svakeste av bevis og identitet. Sammenstilte registre (soldat- og fangeregistre) kan ha feil datoer: kontroller mot primærkilder. Kilder av samme forfatter er ikke uavhengige.
+- **Permanente ID-er og kildemodell:** `references/kildemodell.md`, `scripts/hendelses_id.py` (versjon 2: tørrkjøring, kontrollrapport, eksplisitt `--koble`/`--pensjoner`, ingen stille kobling til en annen påstand) og `scripts/kildemodell.py` (hendelser, henvisninger, observasjoner, dokumenter og opphav telles hver for seg).
+- **Metoder for vanskelige ledd:** `references/metoder.md` (GPS, husstander, FAN og faddere, navnelike personer, skifter, militærhistorie, svensk/finsk/kvensk opphav, pressefoto, gjenreising, motstridende kilder).
+- **Kvalitetskontroll:** `scripts/slektskontroll.py` (født etter død, dåp før fødsel, foreldrealder, posthume barn, overlappende ekteskap, motstridende fødselsdatoer, dubletter, manglende kilder, usikkerhet som forsvinner oppover, feil slektskapsbetegnelse).
 - Mottak av kopier: se `references/mottak-av-arkivleveranser.md` (uendrede originaler, SHA-256, sidekart, transkripsjon og oversettelse i separate filer, usikre ord merket, ingen KI-rekonstruksjon i transkripsjonen).
 
 ## Adresser

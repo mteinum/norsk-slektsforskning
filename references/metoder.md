@@ -74,7 +74,7 @@ Venner, medarbeidere og naboer (Friends, Associates, Neighbors):
   vigselbok og generalmönsterrulla før du sammenligner med norske kilder.
 - Samme mann kan stå med patronymikon i én kilde og soldatnavn i en annen. Ikke forkast en
   kandidat fordi navnene er ulike; dokumenter hvordan de henger sammen.
-- Et soldatnavn i en norsk kilde («Anders Bangen») kan også være et tilnavn skriveren har
+- Et soldatnavn i en norsk kilde («Anders Strömberg») kan også være et tilnavn skriveren har
   overført fra sønnen. Prøv begge forklaringene.
 
 ## Migrasjon Sverige–Norge (Nordkalotten)

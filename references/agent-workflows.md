@@ -109,6 +109,42 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
 - **Modellvalg:** sonnet for søk, aviser, kart, redigering og kode; opus for håndskrift, identitet,
   motstrid, krigshistorisk bevisføring og fagfellevurdering.
 
+## Tillatelser (prosjektets `.claude/settings.json`)
+
+Syntaks kontrollert mot code.claude.com/docs/en/permissions (desember 2026):
+
+- `Bash(magick *)` tillater `magick …` (prefiks; `Bash(magick:*)` er likeverdig). Sammensatte kommandoer
+  (`&&`, `|`, `;`) må ha hver del tillatt. Allow-regler matcher ikke forbi vilkårlige miljøvariabler
+  (`TAB=1 kommando` kan derfor kreve godkjenning).
+- Skript tillates med full sti: `Bash(/sti/til/scripts/da-person.sh *)`, og Python-skript som
+  `Bash(python3 /sti/til/scripts/nb-treff.py *)`. `~` er ikke dokumentert i Bash-regler; bruk full sti.
+- `WebFetch(domain:digitalarkivet.no)` gjelder bare domenet; underdomener krever i tillegg
+  `WebFetch(domain:*.digitalarkivet.no)`.
+- Lesing utenfor prosjektet (skillens referanser): `permissions.additionalDirectories`.
+- Prosjektets allow-regler og `additionalDirectories` brukes først når mappa er godkjent som klarert
+  arbeidsområde (også i `claude -p`).
+- Gi aldri generell `Bash`, `Bash(python3 *)` eller nettverkstillatelse (`curl *`).
+- `tools` i agenten avgrenser hvilke verktøy som finnes; tillatelsene avgjør om kallet går uten spørsmål.
+
+## Kontroll av agentdefinisjoner
+
+Claude Code har ingen dokumentert validator for subagent-frontmatter: filer med ugyldig YAML eller uten
+`description` hoppes stille over (feilen står bare i debug-loggen, `claude --debug`). `/doctor` melder
+ugyldige innstillinger og dupliserte agentnavn. Bruk derfor
+`python3 scripts/installer-agenter.py kontroller --prosjekt DIR` (frontmatter, navn, modell, verktøy,
+uerstattede plassholdere og stier som ikke finnes på maskinen) etter hver installasjon og på hver ny maskin.
+Stiene i installerte agenter er maskinspesifikke; installer på nytt med riktig `--skill-dir` etter kloning.
+
+## Oppdragspakker, blindlesning og forbruk
+
+- `scripts/oppdragspakke.py ny|bilde|kilde|observasjon` lager en liten pakke per oppdrag og nøytrale,
+  forstørrede og kontrastjusterte utsnitt for blindlesning (originalen lenkes, ikke kopieres).
+- Paleografen har bare `Read`; hovedagenten lager bildene.
+- `scripts/agentbruk.py` skiller input, cache creation, cache reads, output og listepris. I piloten var
+  «300 000 inn-tokens» for fagfellen 46 000 nye tokens og 254 000 cache-lesninger: samme kontekst sendes
+  på nytt i hver av de 15 rundene. Færre runder og mindre startkontekst gir lavere forbruk.
+- Agentene evalueres med `references/agent-evaluering.md`.
+
 ## Kjente begrensninger (pilot desember 2026)
 
 - I headless-modus (`claude -p --agent`) avvises verktøy som ikke er tillatt i prosjektets innstillinger

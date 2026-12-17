@@ -1,0 +1,63 @@
+% Anetavle for Ola Nordmann: LaTeX-versjon.
+% Bygg:  python3 lag_latex.py && latexmk -lualatex hovedrapport.tex
+% Innholdet i generert/ og kilder.bib lages av lag_latex.py fra ../kode (personer.py og HTML-kapitlene).
+\documentclass[a4paper,11pt,oneside,parskip=half]{scrreprt}
+
+\usepackage[norsk]{babel}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\usepackage[autostyle]{csquotes}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{slekt}
+
+\title{Anetavle for Ola Nordmann}
+\subtitle{Fem generasjoner}
+\author{Sammenstilt fra Digitalarkivet og Bygdebok for Hasvik}
+\date{Desember 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% ---------------------------------------------------------------- anetavle
+\begin{landscape}
+\phantomsection\addcontentsline{toc}{chapter}{Anetavle}
+\thispagestyle{empty}
+\noindent{\sffamily\Large\bfseries Anetavle for Ola Nordmann}\par\smallskip
+\begin{center}
+\resizebox*{!}{\dimexpr\textheight-2.6cm}{\input{generert/anetavle}}
+\end{center}
+{\footnotesize\ok{} = samtidig kilde (kirkebok, folketelling, tingbok) \quad B = Bygdebok for Hasvik (1965) \quad T = tolkning \quad FT = folketelling \quad Blå ramme = kvinne}
+\end{landscape}
+
+\chapter{Linjene i kortversjon}
+\input{generert/linjer}
+
+\chapter{Steder og kart}\label{steder}
+\input{generert/steder}
+
+\chapter{Historisk bakgrunn}\label{historie}
+\input{generert/historie}
+
+\chapter{Felles tidslinje}\label{tidslinje}
+\input{generert/tidslinje}
+
+\chapter{Etterkommertavle}\label{etterkommere}
+\input{generert/etterkommere}
+
+\input{generert/personer}
+
+\chapter*{Personregister}\addcontentsline{toc}{chapter}{Personregister}
+\input{generert/register}
+
+\nocite{*}
+\chapter*{Referanser}\addcontentsline{toc}{chapter}{Referanser}
+Kildene er ordnet etter type. Lenkesymbolet \lenke{} i tabellene på personsidene går til den enkelte posten eller sida i Digitalarkivet. Merking: \ok{} = samtidig kilde, B = bygdebok, T = tolkning eller mulig identifikasjon.
+\printbibliography[keyword=kirkebok,heading=subbibliography,title={Kirkebøker}]
+\printbibliography[keyword=folketelling,heading=subbibliography,title={Folketellinger}]
+\printbibliography[keyword=tinglysing,heading=subbibliography,title={Tinglysing, skifte og branntakst}]
+\printbibliography[keyword=register,heading=subbibliography,title={Dødsregistre og statistikk}]
+\printbibliography[keyword=avis,heading=subbibliography,title={Aviser}]
+\printbibliography[keyword=litteratur,heading=subbibliography,title={Litteratur og nettsteder}]
+\end{document}

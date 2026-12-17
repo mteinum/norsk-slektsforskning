@@ -1,0 +1,25 @@
+% Forside til omslaget (A4). Ved limbinding lager trykkeriet omslaget med rygg; dette er forsiden.
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\setmainfont{EB Garamond}
+\setsansfont{Source Sans Pro}[Scale=MatchLowercase]
+\usepackage[a4paper,margin=0mm]{geometry}
+\usepackage{graphicx,xcolor,tikz}
+\graphicspath{{../kode/img/}}
+\definecolor{brun}{HTML}{8A5A00}
+\definecolor{morkbrun}{HTML}{4A3000}
+\definecolor{papir}{HTML}{F4EEDF}
+\pagestyle{empty}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[papir] (current page.south west) rectangle (current page.north east);
+  \fill[morkbrun] (current page.north west) rectangle ([yshift=-95mm]current page.north east);
+  \node[anchor=north west,text=papir!80!brun,font=\sffamily\large,align=left] at ([xshift=22mm,yshift=-28mm]current page.north west) {SLEKTA TIL};
+  \node[anchor=north west,text=papir,font=\fontsize{40}{46}\selectfont,align=left] at ([xshift=21mm,yshift=-38mm]current page.north west) {Ola Nordmann};
+  \node[anchor=north west,text=papir!80!brun,font=\sffamily\Large,align=left] at ([xshift=22mm,yshift=-64mm]current page.north west) {Fem generasjoner fra Hasvik, Helgeland og Tromsø};
+  \node[anchor=north,inner sep=0] (bilde) at ([yshift=-112mm]current page.north) {\includegraphics[width=166mm]{tingbok1862-skjote.jpg}};
+  \node[anchor=north west,font=\sffamily\small,text=morkbrun,text width=166mm,align=left] at ([yshift=-3mm]bilde.south west)
+    {Tingboka 1862: skjøte på en plass, 276 Spd. (bildetekst til omslagsbildet)};
+  \node[anchor=south,font=\sffamily\large,text=morkbrun] at ([yshift=18mm]current page.south) {Kari Nordmann · 2026};
+\end{tikzpicture}
+\end{document}

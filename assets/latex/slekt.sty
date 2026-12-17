@@ -1,0 +1,99 @@
+% slekt.sty: felles makroer og stiler for skjermutgaven (hovedrapport.tex) og trykkutgaven (bok.tex).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{slekt}[2026/12/17 Slekta til Ola Nordmann]
+\RequirePackage{graphicx}
+\graphicspath{{../kode/img/}}
+\RequirePackage{xcolor}
+\RequirePackage{booktabs,xltabular,array}
+\RequirePackage{enumitem}
+\RequirePackage{multicol}
+\RequirePackage{float}
+\RequirePackage{pdflscape}
+\RequirePackage{adjustbox}
+\RequirePackage{pifont}
+\RequirePackage{fontawesome5}
+\RequirePackage{caption}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning}
+\RequirePackage[edges]{forest}
+
+\RequirePackage[style=apa,backend=biber]{biblatex}
+\addbibresource{kilder.bib}
+
+
+% ---------------------------------------------------------------- farger og makroer
+\definecolor{brun}{HTML}{8A5A00}
+\definecolor{lysbrun}{HTML}{F7F2E6}
+\definecolor{kvinne}{HTML}{2F5D8A}
+\definecolor{graa}{HTML}{666666}
+
+\newcommand{\ok}{\ding{51}}          % samtidig kilde
+\newcommand{\gift}{\ensuremath{\infty}}
+\newcommand{\lenke}{{\scriptsize\faExternalLink*}}
+\providecommand{\kilde}[2]{\href{#2}{\lenke}}  % trykk: overstyres i bok.tex
+\newcommand{\anelinje}[1]{{\noindent\sffamily\small\color{brun}#1\par}\medskip}
+\newcommand{\tavletag}{\tiny\color{graa}}
+
+% utsnitt: {fil}{bildetekst}{avskrift}
+\newcommand{\utsnitt}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{#1}
+  \caption{#2}
+  \if\relax\detokenize{#3}\relax\else
+    \par\vspace{-0.6ex}\colorbox{lysbrun}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\itshape Avskrift: #3}}
+  \fi
+  \end{figure}}
+% kart: {fil}{maks høyde}{bildetekst}
+\newcommand{\kart}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}
+  \caption{#3}
+  \end{figure}}
+
+% hendelsestabell på personsidene
+\newenvironment{hendelser}{%
+  \small\xltabular{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}c@{}}
+  \toprule \textbf{Når} & \textbf{Hva kilden sier} & \textbf{Kilde} & \\ \midrule\endhead
+  \bottomrule\endfoot}%
+  {\endxltabular}
+
+% felles tidslinje
+\newenvironment{tidslinje}{%
+  \footnotesize\xltabular{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.15cm}
+      >{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash\itshape\leavevmode\color{brun}}p{3.2cm}@{}}
+  \toprule \textbf{År} & \textbf{Dato} & \textbf{Farssiden} & \textbf{Morssiden} & \textbf{\upshape Samtidig} \\ \midrule\endhead
+  \bottomrule\endfoot}%
+  {\endxltabular}
+
+% TikZ-stiler for anetavla
+\tikzset{
+  pers/.style={draw=brun!70, rounded corners=1.5pt, line width=0.5pt, fill=white,
+               align=left, inner sep=2.5pt, anchor=center},
+  kvinne/.style={draw=kvinne, fill=kvinne!4},
+  gen/.style={font=\sffamily\small\bfseries, text=brun},
+  linje/.style={draw=graa, line width=0.4pt},
+}
+% forest-stil for etterkommertavla
+\forestset{
+  etterkommer/.style={for tree={folder, grow'=0, font=\small, inner sep=1.5pt,
+      edge={graa, line width=0.4pt}, l sep'=0.4em, s sep=1pt}},
+  linja/.style={fill=lysbrun, draw=brun, rounded corners=1pt},
+}
+
+
+% lenkeliste (vedlegg i trykkutgaven): \lenkepost{nr}{kilde}{aner}{url}
+\RequirePackage{xurl}
+\newenvironment{lenkeliste}{%
+  \footnotesize\xltabular{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.9cm}
+      >{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.4cm}@{}}
+  \toprule \textbf{Nr.} & \textbf{Kilde og adresse} & \textbf{Aner} \\ \midrule\endhead
+  \bottomrule\endfoot}%
+  {\endxltabular}
+\newcommand{\lenkepost}[4]{K#1 & #2\newline{\scriptsize\color{graa}\url{#4}} & #3 \\}
+
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+\endinput

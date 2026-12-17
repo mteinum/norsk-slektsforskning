@@ -1,0 +1,18 @@
+% Anetavla som A3-utbrettsark (liggende). Bygges av lag.sh.
+\documentclass[11pt]{article}
+\usepackage[norsk]{babel}
+\usepackage{fontspec}
+\setmainfont{EB Garamond}[Numbers=Lining]
+\setsansfont{Source Sans Pro}[Scale=MatchLowercase]
+\usepackage[a3paper,landscape,margin=12mm]{geometry}
+\usepackage{slekt}
+\pagestyle{empty}
+\begin{document}
+\noindent{\sffamily\LARGE\color{brun}Anetavle for Ola Nordmann}\hfill{\sffamily\color{graa}Fem generasjoner · utbrettsark til boka}\par
+\vspace{4mm}
+\begin{center}
+\resizebox*{!}{\dimexpr\textheight-2.4cm}{\input{generert/anetavle}}
+\end{center}
+\vfill
+{\small\ok{} = samtidig kilde (kirkebok, folketelling, tingbok) \quad B = Bygdebok for Hasvik (1965) \quad T = tolkning \quad FT = folketelling \quad Blå ramme = kvinne \hfill Tallene viser til anenummer i boka.}
+\end{document}

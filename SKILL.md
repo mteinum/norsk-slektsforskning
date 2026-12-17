@@ -1,0 +1,127 @@
+---
+name: norsk-slektsforskning
+description: Slektsforskning og eiendomshistorie i norske arkiver (Digitalarkivet, Nasjonalbiblioteket, Arkivportalen, DigitaltMuseum). Bruk når brukeren vil finne når noen kjøpte eller fikk en gård eller plass, eller hvem som solgte og til hvilken pris. Gjelder også bosted, vielse, dåp eller død i 1700-, 1800- og tidlig 1900-tall, kontroll av opplysninger i en bygdebok eller et slektstre (MyHeritage, Geni), og en anetavle eller slektsbok. Dekker panteregister, pantebok, tingbok, skifte- og dødsfallsprotokoller, kirkebok, folketelling, emigrantprotokoller, aviser, gravminner og fotografier, lesing av gotisk håndskrift, og rapport som PDF eller LaTeX-bok med APA-referanser.
+---
+
+# Norsk slektsforskning og eiendomshistorie
+
+Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et typisk eksempel: bygdeboka sa at en mann kjøpte en plass i 1855, men tingboka viste at han kjøpte den i 1862 av en handelsmann for 276 Spd.
+
+## Regler
+
+- **Ikke gjett.** Skill mellom det som står i kilden, det du tolker, og det du ikke fant.
+- Gjengi navn, datoer og beløp nøyaktig, med myntenhet (Spd., ort, skilling). Merk usikre ord med `[?]`.
+- Oppgi kilde, folio og bildenummer, og en lenke for hvert funn. Lag et utsnitt av den avgjørende passasjen.
+- Samtidige kilder (tingbok, pantebok, kirkebok) veier tyngre enn bygdeboka. Hvis de er uenige, vis begge.
+- **Nasjonalbiblioteket:** Bokhylla-bøker kan bare leses i Norge, og kopiering er ikke tillatt. Les side for side, og last aldri ned hele boka.
+- **Digitalarkivet:** Hent ett bilde om gangen med minst 6 sekunders pause. Ved HTTP 503 skal du stoppe, vente og prøve igjen senere. Omgå aldri sperrer.
+- Hvis et nettsted krever innlogging, stopp og si fra til brukeren.
+
+## Kildene og hva de brukes til
+
+| Kilde | Brukes til | Merknad |
+|---|---|---|
+| Bygdebok (nb.no) | Hypoteser, matr.nr. og gammelt nr., navn | Kan ta feil. Sjekk om kildelisten nevner pantebøker. |
+| **Panteregister** (realregister) | Alle tinglyste dokumenter for én eiendom | Begynn her. Bruk stedsregisteret forrest. Eiendommen kan stå under et eldre navn. |
+| Pantebok | Fulltekst av skjøter | Ordnet etter dato og ting. Mange bind 1850–1920 er **ikke skannet**. |
+| **Tingbok / justisprotokoll** | Liste over hva som ble tinglyst | **Reserve når panteboka mangler.** Se under «Thinglæst» → «private Documenter». |
+| Kirkebok (transkribert) | Bosted ved dåp, vielse og begravelse, forlovere, faddere | Tidfester flytting. Personsøket gir rask oversikt. |
+| Folketelling | Status (f.eks. «selveier») og bosted | 1801, 1865, 1875, 1900 og 1910 er søkbare. |
+
+## Fremgangsmåte
+
+1. **Bygdeboka:** Les avsnittet om gården og slektskapittelet, og sidene rundt. Noter matr.nr., gammelt nr., årstall og kildelisten.
+2. **Panteregisteret:** Søk på `https://www.digitalarkivet.no/en/search/sources?s=<sorenskriveri>+<tinglag>+panteregister`. Åpne registeret, finn eiendommen i stedsregisteret og gå til folioen.
+   - «2 – 171» betyr pantebok nr. 2, folio 171. «Contin. fol. 6» betyr at oppføringen fortsetter et annet sted.
+   - Sjekk alle registre for tinglaget. Jurisdiksjonen kan ha skiftet, som mellom Alta og Hammerfest sorenskriveri.
+3. **Panteboka:** Finn tinget for tinglaget og året. Overskriften lyder gjerne «Aar 18xx den … blev paa … Thinget for X Thinglaug thinglyst følgende Documenter». Utvid søket noen år fram og tilbake.
+4. **Hvis panteboka ikke er skannet:** Bruk tingboka for samme sorenskriveri. Gå gjennom hvert ting for tinglaget, og les også **ekstrarettene i byen**. Dokumenter fra bygda kunne bli tinglyst der.
+5. **Kirkebøkene:** Bruk personsøk (`scripts/da-person.sh`). Prøv flere stavemåter (Peder/Per, Jakobsen/Jacobsen/Jakobs.). Jokertegn virker dårlig. Les bostedet ved hver hendelse. Det viser når personen flyttet.
+6. **Se etter navn som går igjen.** Forlovere og faddere går ofte igjen som kjøpere, selgere eller kreditorer. I eksempelsaken var forloveren ved vielsen den samme handelsmannen som kjøpte plassen året før og solgte den videre til brudgommen.
+7. **Utvid tidsrommet** hvis du ikke finner noe i året bygdeboka oppgir. Ofte er det skrevet feil.
+
+## Verktøy (scripts/)
+
+- `da-dl.sh KILDE FRA TIL [UTKAT]` henter skannede sider fra Digitalarkivet, én om gangen med pause, og stopper ved sperre. Kjør det i bakgrunnen, siden siden svarer tregt (10–25 s per bilde).
+- `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
+- `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
+- `da-q.sh "param=…&param=…"` søker også i folketellingene, med lenker til `/en/census/person/`. Nyttige felter er `firstname`, `lastname`, `birth_year_from`/`to`, `birth_place`, `domicile`, `event_year_from`/`to` og `related_first_name`. `birth_date` og jokertegn virker ikke. **Viktig:** søket viser bare de første treffene på landsbasis. Bruk derfor alltid fylkesfilter `c%5B%5D=18` (Nordland), `19` (Troms) eller `20` (Finnmark), kildetype `sc%5B%5D=kb` (kirkebøker) eller `ft` (folketellinger) og rolle `roles%5B%5D=barn`, `brudgom` eller `brur`. Da kommer de lokale treffene fram. I treff med fødselsdato kan du søke etter selve datoen med grep, for eksempel `1846-09-09`. En husstand finner du ved å åpne personlenken og lese «Residents».
+- `chrome-js.sh` kjører JavaScript i en Chrome-fane via AppleScript. Bruk det når kilden må leses i brukerens egen nettleser, for eksempel Nasjonalbiblioteket fra norsk IP. Det krever at «Allow JavaScript from Apple Events» er slått på.
+
+Lese sidene:
+- Lag kontaktark med `magick a.jpg b.jpg -resize 1150x -append ark.jpg` for å finne overskriftene for tingene. Les så med `magick full.jpg -crop BxH+X+Y +repage -resize 1600x utsnitt.jpg`.
+- **Bildenummer er ikke folio.** Finn forskyvningen på ett bilde og regn ut resten.
+
+## Utsnitt fra originalen (kirkebøker og folketellinger)
+
+- Folketelling: postsiden har lenken «See scanned version» (`media.digitalarkivet.no/ft…`, eller `fs…` for 1910–20). Den sender deg videre til `view/<kilde>/<bilde>`, og bildet hentes som vanlig.
+- Kirkebok: postsiden lenker til `nye.digitalarkivet.no/source/<id>/parish/<uuid>?current_list_type=..`. `scripts/nye-manifest.py POST-URL ut.json` henter IIIF-listen over alle bildene og nummeret der hver seksjon begynner (dp = døpte, kf = konfirmerte, vi = viede, gr = begravde, fl = flyttede). `scripts/nye-img.sh ut.json I BREDDE fil.jpg` henter bilde nr. I (`…/full/<bredde>,/0/default.jpg`).
+- Finn riktig bilde ved å regne fra folio/side og seksjonsstart. Hent forhåndsvisninger i 1000 px, legg dem side om side med `magick a b +append` og les dem. Hent deretter i 2000 px og lag utsnitt (koordinatene ganges med 2).
+- Rollefilter i søket: `roles%5B%5D=konfirmant|brud|brudgom|utflytter|innflytter|avdød`. Konfirmasjoner gir foreldrene, og utflyttinger gir bosted og år.
+- Hvis en vielse ikke er indeksert, bla i vielsesdelen (`vi`) i riktig ministerialbok.
+
+## Anetavle (slektstre) – erfaringer
+
+- Arbeid generasjon for generasjon. Bruk folketellingene 1910, 1900, 1891, 1875, 1865 og 1845 for husstand og fødedato. Dåp og vielse gir foreldrenes navn.
+- Brudgommens og brudens far står i vielsene. Hvis en persons egen dåp mangler, kan søskens vielse gi faren. Merk det da som en tolkning.
+- Ved navnelikhet, kontroller farens navn: en «Peder Jacobsen» med far Jacob *Pedersen* er feil person.
+- Merknader i kirkeboka kan forklare avvik, for eksempel «Fødselsdatoen rettet til 06-02 efter moderens påstand».
+- Hent ikke opplysninger om levende personer.
+- Mødre: finn foreldrenes husstand i FT 1865 via `domicile=<gårdsnavn>`, og dåpen til søsken med `related_first_name=<far>`. Dødsregistre etter 1900 gir ofte fullt fødested, og merknaden «F. <navn>» gir pikenavnet.
+- Kandidater uten direkte kobling merkes «mulig» (T), og det skal stå hvorfor de passer og hva som spriker.
+- Vielser er gull: de gir begge fedrene. Les dem for hver generasjon (`da-rec.sh URL`).
+- Dødsdatoer etter 1951 finner du i «Deaths 1951–2017» via `da-q.sh`.
+- Personsider: se `assets/personsider-eksempel.py`, som lager én side per person med sammendrag, tidslinje (dato · hva kilden sier · kilde med lenke · ✓/B/T) og usikkerheter. `assets/anetavle-eksempel.html` er hele dokumentet med tavle og personsider. Personsidene har `BILDER` (utsnitt med bildetekst) og avsluttes med et kilderegister som lages automatisk fra hendelsene.
+- Lag anetavlen som et CSS-grid i liggende A4, med 16 rader og cellene plassert med `grid-row: span N`. Merk hver person med ✓ (samtidig kilde), B (bygdebok) eller T (tolkning).
+
+## Flere kilder og erfaringer
+
+**Personsøk, fallgruver**
+- Filtrer ikke på fødselsår når du leter etter dødsfall. Mange begravelser mangler fødselsår og faller ut. Søk heller på fornavn, år og fylke (`event_year_from/to`, `c[]=`, `roles[]=avdød`) og grep etter sted.
+- Prøv skrivemåter: Hedly/Hedley, Ane/Anna/Anne, Olsen/Nilsen (farsnavn kontra etternavn). Gifte kvinner står ofte under mannens navn (en «Anne Jensen» kan være født Nilsdatter og gift med en Jensen).
+- I begravelsesposter er feltene ofte «Burial date» = begravet og «Interment date» = jordfestet. Dødsdatoen står på originalsida.
+- Emigrantprotokollene: kildetype `sc[]=em`. Bosted (`domicile=Tromsø`) er det beste filteret. Etternavn kan være bruksnavn («Myhre» etter bruket Myre). Postene gir reisemål, skip og formål.
+- SSB «Folkemengdens bevegelse» (dødsfall, db 433) dekker ca. 1928–1945, også bosted og dødssted (f.eks. evakuerte).
+
+**Protokoller med register**
+- Skifte- og dødsfallsprotokoller (byfogd, sorenskriver, lensmann) har register forrest eller bakerst. Finn bokstaven, så side og nummer, og regn ut bildet. Dødsfallsprotokollene gir arvinger med bosted.
+- Personalpanteregister (f.eks. Hasvik tinglag, kilde 17599) er ordnet etter forbokstaven i fornavnet, men bokstavene ligger ikke i alfabetisk rekkefølge og fortsetter på senere folioer. Ta stikkprøver av toppen av sidene. Gir leiekontrakter, pant i hus og båter.
+- Oppmålings- og jordsalgsprotokoller for lensmannen har maskinskrevet register med bruksnavn og eier.
+- Bilder av dødsfallsmeldinger fra 1935 og senere er sperret («Sperret bilde»). Respekter sperren og noter at innsyn må søkes.
+
+**Nasjonalbiblioteket (aviser, bøker, bilder)**
+- `scripts/nb-avis.py 'SØK'` gir avis, dato og side. `nb-avis.py --side ID SIDE-URN ORD` gir tekstblokken (ALTO) med koordinater. `scripts/nb-crop.py` lager utsnitt fra koordinatene. Hvis ALTO-koordinatene ikke passer med sidebredden, regn skala fra største HPOS/VPOS.
+- Treff som gir HTTP 401, krever innlogging. Stopp der og nevn dem for brukeren.
+- Bøker med tilgang «NORWAY» (bygdebøker, Norske Gaardnavne bd. 18 for Finnmark) kan leses side for side fra norsk IP via `www.nb.no/services/image/resolver/<URN>_<side>/full/0,1800/0/native.jpg`. `contentfragments?q=` gir sidetall. Les bare sidene som trengs.
+- Nyttig: Adressebok for Finnmark (med ligningstall, 1927–1941), Norges matrikel 1907 (Tromsø amt), Norsk Kunngjørelsestidende (tvangsauksjoner, lysninger), proklamaer om skifter.
+- Bildesamlingen (`filter=mediatype:bilder`): Robert Colletts fotografier (1880–1894) er falt i det fri.
+
+**Arkivportalen**
+- `https://www.arkivportalen.no/api/search?text=...` gir arkivreferanse (`path`), periode og klausul. Bruk det til en bestillingsliste for materiale som ikke er skannet.
+
+**Bilder og gravminner (i brukerens nettleser)**
+- DigitaltMuseum har Cloudflare-sjekk. Be brukeren klikke seg gjennom, og søk så ett ord om gangen. Nabonumre i samme inventarserie (f.eks. IMT.S.1933-008xx i Midt-Troms Museum) er ofte samme families bilder. Sjekk lisens (CC BY-NC-SA krever kreditering).
+- Slekt og Data Gravminner: enkelt søk krever fylke og kommune når man ikke er innlogget. Søk én person om gangen med fornavn. Hent aldri hele gravlister (det ble stoppet som masseinnhenting).
+- Facebook-grupper og MyHeritage: les bare det brukeren ber om, ikke lagre opplysninger om levende personer. Opplysninger fra slektstrær merkes T til de er kontrollert mot kilder. Lag heller et utkast til innlegg som brukeren legger ut selv.
+
+**LaTeX-bok**
+- `assets/latex/`: `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
+- biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).
+
+## Adresser
+
+- Visning: `https://media.digitalarkivet.no/view/<kilde>/<bilde>`. HTML-en inneholder `media.digitalarkivet.no/image/<uuid>`.
+- Kildeinfo: `https://www.digitalarkivet.no/en/source/<id>`. Sjekk merknaden: «Konkursbo» er ikke vanlige skifter.
+- Personpost: `https://www.digitalarkivet.no/en/view/<db>/<id>`
+- NB, tekstsøk: `https://api.nb.no/catalog/v1/items/<id>/contentfragments?q=ORD` gir bare sidenumrene, ikke teksten. Bok-id finner du med `https://api.nb.no/catalog/v1/items?q=urn:"URN:NBN:..."`.
+- NB, sidebilde (fra nettleserøkta): `https://www.nb.no/services/image/resolver/URN:NBN:no-nb_digibok_<nr>_<NNNN>/full/0,1800/0/native.jpg`. Bildefilnummeret er ofte to høyere enn trykt sidetall.
+
+## Gotisk håndskrift, ordliste
+
+Skjøde, Auctionsskjøde, Panteobligation, Kjøbesum, Spd. (spesidaler), ort, ß (skilling), Thinglæst, «dat. idag» (datert samme dag som tinget), Do (ditto, samme dokumenttype som linjen over), Lagrettesmænd, Skyld (… Faar), Matr. No, L. No (løpenummer), Amtsseddel (utvisning av jord i Finnmark før 1863), Udmaalingsforretning, Delings- og Skyldsætningsforretning.
+
+## Rapport
+
+Begynn med svaret på spørsmålene i 2–4 setninger. Deretter kommer en tidslinje eller tabell (opplysning, kilde, side og lenke, sikkerhet), uenighetene mellom kildene og det som fortsatt er ukjent, med forslag til hvor man kan lete videre. Legg ved utsnitt av kildene med bildetekster.
+
+Til PDF: skriv HTML og kjør `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf=UT.pdf file:///sti/rapport.html`. Bruk `max-height` på bildene, så det ikke blir én side per bilde. Se over sidene med `pdftoppm -r 45 -png`.

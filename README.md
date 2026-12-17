@@ -21,3 +21,7 @@ git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/nors
 - Respekter vilkårene hos arkivene: ingen masseinnhenting, ingen omgåelse av sperrer eller innlogging.
 - Bøker fra Nasjonalbiblioteket som bare er tilgjengelige i Norge, er for privat bruk og leses side for side.
 - Hent ikke opplysninger om levende personer.
+
+## Lisens
+
+MIT, se `LICENSE`.

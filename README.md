@@ -34,3 +34,12 @@ git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/nors
 ## Lisens
 
 MIT, se `LICENSE`.
+
+## Tester
+
+```
+python3 -m unittest discover -s tests -v
+```
+
+Testene sjekker syntaks i skriptene, arkivbestillingsregisteret, bevisvurderingen og at LaTeX-malen er stedsnøytral. For å sjekke at ingen familiedata har kommet inn i de generelle filene, legg navnene som skal sperres i `tests/sperreliste.local` (én per linje). Fila er ikke i git.
+

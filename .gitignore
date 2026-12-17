@@ -1,2 +1,4 @@
-lokal.md
+__pycache__/
 .DS_Store
+lokal.md
+tests/sperreliste.local

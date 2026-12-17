@@ -33,10 +33,41 @@ python3 --version
 | Oppgave | Dette trenger du |
 |---|---|
 | Søke i Digitalarkivet med skallskriptene | Bash eller Zsh avhengig av skriptet, `curl` og Perl. Enkelte bildeskript bruker også `sips` på Mac. |
-| Styre en Chrome-fane med `scripts/chrome-js.sh` | macOS, Google Chrome og `osascript`. Bare denne arbeidsmåten krever at «Allow JavaScript from Apple Events» er aktivert i Chrome. Slå av innstillingen etter bruk. |
 | Finne tekstlinjer og lage utsnitt med `scripts/linjeutsnitt.py` | [Tesseract OCR](https://tesseract-ocr.github.io/) og [ImageMagick 7](https://imagemagick.org/) med kommandoen `magick`. |
 | Kjøre testene | Python 3 og Zsh. Testene bruker `zsh -n` for å sjekke skallskriptene. |
 | Bygge slektsboka som PDF | Se oppsettet nedenfor. Du kan drive slektsforskning uten å installere LaTeX. |
+
+### Trenger Claude tilgang til nettleseren?
+
+**Nei.** Du kan bruke skillen og spesialistagentene uten å installere en nettleserutvidelse. Når du starter et arkivoppdrag med skillen, sjekker Claude hvilke verktøy som er tilgjengelige i samtalen. [Den lokale sjekken](scripts/nettleservalg.py) åpner ingen faner og endrer ingen innstillinger.
+
+Til interaktive arkivsider foretrekker Claude en tillatt Claude in Chrome-tilkobling. AppleScript på Mac er et eget valg som krever at du har tillatt det og valgt en fane. Uten en tilgjengelig metode, eller hvis tilgangen blir avvist, ber Claude deg åpne siden selv. Vanlige søk i åpne arkiver kan fortsatt kjøres uten nettleserstyring.
+
+**Prøv i Claude Code** etter at du har installert skillen.
+
+> Bruk norsk-slektsforskning. Sjekk hvilken nettlesermetode du ville brukt til et arkivoppdrag og forklar hvorfor. Ikke åpne noen nettsider.
+
+Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når du bruker det. Vil du alltid åpne sidene selv, skriv «Bruk alltid manuell nettleser» i `lokal.md` i skillmappa. Vil du unngå alle nettoppslag, skriv «Bruk bare lokale filer».
+
+**1. Åpne kilden selv** – enklest å prøve, også på en jobbmaskin uten utvidelser
+
+Åpne kirkeboka i nettleseren. Hvis arkivets vilkår og arbeidsplassens regler tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.
+
+> Les innførsel nr. 12 i side.jpg. Gjengi teksten slik den står, og merk usikre ord med [?]. Bruk bare bildet, uten nettsøk.
+
+**2. La Claude navigere i Chrome** – valgfritt på en maskin der utvidelser er tillatt
+
+Installer Anthropics [Claude in Chrome](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) fra Chrome Nettmarked. Du trenger et støttet Claude-abonnement direkte hos Anthropic og innlogging i Claude Code med `/login`. En API-nøkkel alene er ikke nok. Integrasjonen støttes ikke i WSL.
+
+Start Claude Code fra prosjektmappa i terminalen med `claude --chrome`. Skriv `/chrome` i samtalen for å kontrollere tilkoblingen og se over tillatelsene. Prøv deretter et avgrenset oppdrag.
+
+> Åpne Digitalarkivet i en ny fane og finn oversikten over skannede kirkebøker. Vis meg lenken og vent mens jeg velger et sogn.
+
+Claude bruker nettleserens innloggede økter. Gi bare tilgang til nettstedene du trenger, og håndter innlogging og CAPTCHA selv. Se [Anthropics veiledning for Claude Code og Chrome](https://code.claude.com/docs/en/chrome).
+
+**3. Kjøre JavaScript i en bestemt Chrome-fane på Mac** – for avansert bruk
+
+[chrome-js.sh](scripts/chrome-js.sh) bruker AppleScript (`osascript`) og en fane-ID. Skriptet krever ingen Chrome-utvidelse, men forutsetter at nettleserstyring er tillatt. Bare denne metoden krever «Allow JavaScript from Apple Events» i Chrome. Slå av innstillingen etter bruk. På en administrert maskin bør du avklare dette med IT før du aktiverer det.
 
 ### For å bygge slektsboka
 

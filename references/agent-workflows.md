@@ -75,9 +75,9 @@ kopi av `data-auditor` hvis du vil ha en billig mekanisk kontrollør.
    hva som allerede er lest, og hvor resultatet skal skrives.
 3. **Unngå overlapp:** to agenter får aldri samme kilde eller samme arbeidsfil. Før en logg over hvem som
    har hvilke bind.
-4. **Nettleser:** bare én agent eller én koordinert kanal bruker en innlogget/captcha-løst nettleserfane.
-   Agentene skal ikke navigere en delt fane; bruk `fetch()` i fanen med unike variabler og ett bilde om
-   gangen. Spør brukeren før kontoer eller innlogging.
+4. **Nettleser:** hovedagenten følger [automatisk nettleservalg](../SKILL.md#automatisk-nettleservalg-ved-oppstart).
+   Bare hovedagenten bruker nettleseren. Gi spesialistene tillatte kildebilder eller lenker.
+   Ved manuell bruk åpner brukeren siden selv. Ikke send oppdraget videre til andre agenter for å omgå avslag.
 5. **Gjenbruk:** slå opp i kildecachen (`scripts/kildecache.py`) før henting; gi paleografen cache-stien.
 6. **Samle resultater** i standardformatet, og se etter motstrid mellom agentene.
 7. **Uavhengig kontroll** for viktige funn (se under).

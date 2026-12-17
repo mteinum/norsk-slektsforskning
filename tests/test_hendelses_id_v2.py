@@ -167,6 +167,43 @@ class Scenarier(unittest.TestCase):
         self.assertEqual(ider(hid.koble(reg, self.d)), ider(self.a))
 
 
+
+class EndretPastand(unittest.TestCase):
+    """Ekstern gjennomgang (runde 7D): høy tekstlikhet er ikke det samme som samme påstand."""
+
+    def sjekk(self, gammel, ny):
+        reg = hid.tom()
+        eid = hid.koble(reg, p7(("01.01.1900", gammel, X, None, "S")))[0][0]
+        r = hid.analyser(reg, p7(("01.01.1900", ny, X, None, "S")))
+        return eid, r
+
+    def test_negasjon_kobles_ikke(self):
+        eid, r = self.sjekk("Oppført som eier av bolig", "Ikke oppført som eier av bolig")
+        self.assertNotIn(eid, r["sterk"])
+        self.assertIn(eid, r["uavklart"])
+
+    def test_ordbytte_kobles_ikke(self):
+        eid, r = self.sjekk("Oppført som eier av bolig", "Oppført som eier av båt")
+        self.assertNotIn(eid, r["sterk"])
+        self.assertIn(eid, r["uavklart"])
+
+    def test_fjernet_ord_kobles_ikke(self):
+        eid, r = self.sjekk("Oppført som eier av bolig og båt", "Oppført som eier av bolig")
+        self.assertNotIn(eid, r["sterk"])
+
+    def test_stavekorreksjon_kobles(self):
+        eid, r = self.sjekk("Oppført som eier av bollig", "Oppført som eier av bolig")
+        self.assertIn(eid, r["sterk"])
+
+    def test_usikkerhetsmerke_kobles(self):
+        eid, r = self.sjekk("«Henrik Andersen Bang», Havøsund", "«Henrik Andersen Bang», Havøsund [?]")
+        self.assertIn(eid, r["sterk"])
+
+    def test_tekstretting_funksjon(self):
+        self.assertTrue(hid.tekstretting("Døpt «Ola»", "Døpt «Ola.»"))
+        self.assertFalse(hid.tekstretting("gift", "ikke gift"))
+        self.assertFalse(hid.tekstretting("ikke gift", "gift"))
+
 class Kommandolinje(unittest.TestCase):
     def test_torrkjoring_endrer_ikke_og_skriv_bevarer_alle(self):
         t = tempfile.mkdtemp()

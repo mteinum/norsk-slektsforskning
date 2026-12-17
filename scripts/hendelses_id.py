@@ -18,7 +18,10 @@ Regler (versjon 2)
   1. eksakt: samme person, dato, kilde, url og tekst (identiske dubletter kobles i ID-rekkefølge
      og rapporteres)
   2. sterk: samme person, kilde og url, og enten samme tekst (datoen er rettet) eller samme dato
-     og tekst som er minst 85 % lik (tekstretting). Bare når kandidaten er entydig begge veier.
+     og en ren tekstretting: minst 85 % lik, ingen negasjon lagt til eller fjernet, ingen ord
+     fjernet og ingen ord byttet ut med et annet ord (bare omstavet). Bare når kandidaten er
+     entydig begge veier. «eier av bolig» → «eier av båt» og «Oppført» → «Ikke oppført» er
+     endrede påstander og blir uavklart.
   3. alt annet (samme dato men annen tekst, flytting til annen person, endret kilde eller url,
      splitting, sammenslåing, flere mulige kandidater) kobles ALDRI automatisk. Det rapporteres
      som «uavklart» med forslag, og må avgjøres eksplisitt med `koblinger` eller `pensjoner`.
@@ -108,6 +111,31 @@ def _likhet(a, b):
     return difflib.SequenceMatcher(None, a or "", b or "").ratio()
 
 
+NEGASJON = {"ikke", "ikkje", "ingen", "intet", "ikkeno", "uten", "aldri", "ej", "icke", "inte", "not", "no", "never", "nicht", "kein", "keine"}
+_ORD = re.compile(r"[\wÆØÅæøåÄÖäöÜüß]+", re.UNICODE)
+
+
+def tekstretting(a, b):
+    """Sant bare når b er en ren tekstretting av a: samme påstand, med endret staving,
+    tegnsetting, [?]-markering eller små tillegg. Usant når et negasjonsord er lagt til
+    eller fjernet, eller når et ord er byttet ut med et annet ord (ikke bare stavet om)."""
+    wa = [w.lower() for w in _ORD.findall(a or "")]
+    wb = [w.lower() for w in _ORD.findall(b or "")]
+    if (set(wa) & NEGASJON) != (set(wb) & NEGASJON):
+        return False
+    sm = difflib.SequenceMatcher(None, wa, wb)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "replace":
+            for x, y in zip(wa[i1:i2], wb[j1:j2]):
+                if _likhet(x, y) < 0.75:
+                    return False
+            if (i2 - i1) != (j2 - j1):
+                return False
+        elif op == "delete":
+            return False            # et ord er fjernet: påstanden kan være endret
+    return True
+
+
 def _ny(reg, felt, prefiks):
     n = reg[felt]
     reg[felt] = n + 1
@@ -125,8 +153,8 @@ def _vurder(v, nr, h):
     if v["nr"] == nr and samme_kilde:
         if v["tekst"] == h[1]:
             return "sterk", 2.0            # bare datoen er rettet
-        if v["dato"] == h[0] and lik >= STERK:
-            return "sterk", 1.0 + lik      # tekstretting
+        if v["dato"] == h[0] and lik >= STERK and tekstretting(v["tekst"], h[1]):
+            return "sterk", 1.0 + lik      # tekstretting (ingen negasjon, ingen ordbytte)
         if v["dato"] == h[0] or lik >= FORSLAG:
             return "svak", lik
         return None, 0

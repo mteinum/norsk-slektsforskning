@@ -1,5 +1,7 @@
 # norsk-slektsforskning
 
+![Norsk slektsforskning – Fra arkiv til slektsbok. En linje knytter en kirkebok til et familieportrett og en gård.](assets/banner.jpg)
+
 En [Claude Code](https://claude.com/claude-code)-skill for slektsforskning og eiendomshistorie i norske arkiver: Digitalarkivet, Nasjonalbiblioteket, Arkivportalen og DigitaltMuseum.
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og panteboker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).

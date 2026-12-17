@@ -118,15 +118,20 @@ _ORD = re.compile(r"[\wÆØÅæøåÄÖäöÜüß]+", re.UNICODE)
 def tekstretting(a, b):
     """Sant bare når b er en ren tekstretting av a: samme påstand, med endret staving,
     tegnsetting, [?]-markering eller små tillegg. Usant når et negasjonsord er lagt til
-    eller fjernet, eller når et ord er byttet ut med et annet ord (ikke bare stavet om)."""
-    wa = [w.lower() for w in _ORD.findall(a or "")]
-    wb = [w.lower() for w in _ORD.findall(b or "")]
+    eller fjernet, når et ord er byttet ut med et annet ord (ikke bare stavet om), når et tall er
+    endret (årstall, alder, beløp) eller når et navn er byttet med et annet navn (Karen → Karin)."""
+    oa, ob = _ORD.findall(a or ""), _ORD.findall(b or "")
+    wa, wb = [w.lower() for w in oa], [w.lower() for w in ob]
     if (set(wa) & NEGASJON) != (set(wb) & NEGASJON):
         return False
     sm = difflib.SequenceMatcher(None, wa, wb)
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op == "replace":
-            for x, y in zip(wa[i1:i2], wb[j1:j2]):
+            for x, y, ox in zip(wa[i1:i2], wb[j1:j2], oa[i1:i2]):
+                if any(c.isdigit() for c in x + y):
+                    return False    # endret tall (årstall, alder, beløp, dato) er en ny påstand
+                if ox[:1].isupper() and _likhet(x, y) < 0.9:
+                    return False    # et annet navn (Karen/Karin), ikke bare omstaving
                 if _likhet(x, y) < 0.75:
                     return False
             if (i2 - i1) != (j2 - j1):

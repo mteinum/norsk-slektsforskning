@@ -199,6 +199,19 @@ class EndretPastand(unittest.TestCase):
         eid, r = self.sjekk("«Henrik Andersen Bang», Havøsund", "«Henrik Andersen Bang», Havøsund [?]")
         self.assertIn(eid, r["sterk"])
 
+    def test_endret_arstall_kobles_ikke(self):
+        eid, r = self.sjekk("Døpt, født 1878", "Døpt, født 1877")
+        self.assertNotIn(eid, r["sterk"])
+        self.assertIn(eid, r["uavklart"])
+
+    def test_endret_navn_kobles_ikke(self):
+        eid, r = self.sjekk("Fadder: Karen Olsdatter, Eksempelvik", "Fadder: Karin Olsdatter, Eksempelvik")
+        self.assertNotIn(eid, r["sterk"])
+
+    def test_omstavet_navn_kobles(self):
+        eid, r = self.sjekk("Fadder: Hans Hansen, Eksempelvik", "Fadder: Hans Hanssen, Eksempelvik")
+        self.assertIn(eid, r["sterk"])
+
     def test_tekstretting_funksjon(self):
         self.assertTrue(hid.tekstretting("Døpt «Ola»", "Døpt «Ola.»"))
         self.assertFalse(hid.tekstretting("gift", "ikke gift"))

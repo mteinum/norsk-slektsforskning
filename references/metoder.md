@@ -68,9 +68,9 @@ Venner, medarbeidere og naboer (Friends, Associates, Neighbors):
 
 ## Svenske soldatnavn og patronymikon
 
-- En svensk soldat fikk ofte et soldatnavn (f.eks. «Stenberg», «Bång») knyttet til roten eller
+- En svensk soldat fikk ofte et soldatnavn (f.eks. «Lindgren», «Ek») knyttet til roten eller
   kompaniet. Det kunne følge mannen etter avskjed, gå videre til neste soldat på samme rote, eller
-  bli brukt av barna. Finn derfor patronymikonet (Anders **Nilsson**) i husförhörslängd,
+  bli brukt av barna. Finn derfor patronymikonet (Per **Olsson**) i husförhörslängd,
   vigselbok og generalmönsterrulla før du sammenligner med norske kilder.
 - Samme mann kan stå med patronymikon i én kilde og soldatnavn i en annen. Ikke forkast en
   kandidat fordi navnene er ulike; dokumenter hvordan de henger sammen.

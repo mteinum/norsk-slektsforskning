@@ -138,7 +138,7 @@ Lese sidene:
 
 **Gjenreisning (Finnmark og Nord-Troms)**
 - Lokalaviser 1946–50 trykte byggenemndenes lister over permanente boliger med eier, størrelse (kvm), etasjer og status («innfl.», «under bygg»). Søk «Gjenreisinga i <kommune>» med datofilter.
-- Vennskapskommunenes aviser (f.eks. Hamar for Sørvær) skrev om hjelpesendinger og komiteer.
+- Vennskapskommunenes aviser (f.eks. en vennskapsby som tok ansvar for et nedbrent fiskevær) skrev om hjelpesendinger og komiteer.
 - Branntakster etter 1946 beskriver nybygg med mål, rom og verdier. Krigsskadetakster 1943–44 står i de samme protokollene.
 
 **Negative resultater**
@@ -161,6 +161,13 @@ Lese sidene:
 **LaTeX-bok**
 - `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
 - biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).
+
+## Arkivbestillinger og originaldokumenter
+
+- Før alle planlagte henvendelser i et register: `scripts/arkivbestilling.py register.csv init|add|set|list|check|md`. Faste felt (ID, institusjon, land, kontakt, signatur, beskrivelse, personer, forskningsspørsmål, prioritet, status, datoer, kostnad, publiseringsrettigheter, lokal fil) og statusflyten Identifisert → Utkast klart → Godkjent → Sendt → Avventer svar → Tilbud mottatt → Bestilt → Mottatt → Transkribert → Analysert → Integrert. `check` kontrollerer status, datoer og at utkastfilene finnes. Verktøyet sender ingenting.
+- Henvendelser sendes bare etter at brukeren har godkjent mottaker og tekst. Kontroller kontaktadressen på institusjonens egen nettside før sending. Be alltid om kopi av *hele* mappa (omslag, baksider, påtegninger, løse ark), pris, behandlingstid og vilkår for gjengivelse.
+- Katalogpost ≠ dokument: en signatur for en fangemappe er ikke selve dommen. Skill mellom K (katalog), O (original lest), sekundær database og lokalhistorie.
+- Mottak av kopier: se `references/mottak-av-arkivleveranser.md` (uendrede originaler, SHA-256, sidekart, transkripsjon og oversettelse i separate filer, usikre ord merket, ingen KI-rekonstruksjon i transkripsjonen).
 
 ## Adresser
 

@@ -21,6 +21,7 @@ import argparse, json, os, sys
 def les(fil):
     if fil.endswith(".jsonl"):
         s = {"input": 0, "cache_creation": 0, "cache_read": 0, "output": 0, "runder": 0, "listepris_usd": None, "modeller": set()}
+        sett = set()   # samme svar (message.id) kan stå i flere linjer, én per innholdsblokk
         for linje in open(fil, encoding="utf-8"):
             try:
                 d = json.loads(linje)
@@ -28,8 +29,9 @@ def les(fil):
                 continue
             m = d.get("message") or {}
             u = m.get("usage") if isinstance(m, dict) else None
-            if not u:
+            if not u or m.get("id") in sett:
                 continue
+            sett.add(m.get("id"))
             s["runder"] += 1
             s["input"] += u.get("input_tokens", 0)
             s["cache_creation"] += u.get("cache_creation_input_tokens", 0)

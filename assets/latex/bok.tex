@@ -13,6 +13,7 @@
 % kildelenker blir [K12] på papir; adressene står i vedlegget bakerst
 \newcommand{\kilde}[2]{\,{\footnotesize\sffamily\color{brun}[K#1]}}
 \usepackage{slekt}
+\input{oppsett}
 
 % ---------------------------------------------------------------- side og overskrifter
 \usepackage[automark,headsepline=0.4pt]{scrlayer-scrpage}
@@ -59,13 +60,13 @@
   \vspace*{0.08\textheight}
   {\color{graa}\large SLEKTA TIL\par}
   \vspace{4mm}
-  {\fontsize{34}{40}\selectfont\color{brun} Ola Nordmann\par}
+  {\fontsize{34}{40}\selectfont\color{brun} \Hovedperson\par}
   \vspace{8mm}
-  {\Large Fem generasjoner fra Hasvik, Helgeland og Tromsø\par}
+  {\Large \Undertittel\par}
   \vspace{0.06\textheight}
   \includegraphics[height=0.45\textheight]{kart_oversikt.png}\par
   \vfill
-  {\large Kari Nordmann\par}
+  {\large \Forfatter\par}
   \vspace{2mm}
   {\color{graa}Desember 2026\par}
 \end{titlepage}
@@ -74,14 +75,14 @@
 \thispagestyle{empty}
 \null\vfill
 {\footnotesize\setlength{\parskip}{0.6\baselineskip}
-\textbf{Slekta til Ola Nordmann}\\
-Fem generasjoner fra Hasvik, Helgeland og Tromsø
+\textbf{Slekta til \Hovedperson}\\
+\Undertittel
 
-Samlet og satt av Kari Nordmann, desember 2026. Prøvetrykk.
+Samlet og satt av \Forfatter, \Dato. Prøvetrykk.
 
 Opplysningene er hentet fra kirkebøker, folketellinger, tingbøker, skifteprotokoller og branntakster i Arkivverkets Digitalarkivet (digitalarkivet.no), og fra Håkon H. Olsen: \emph{Bygdebok for Hasvik} (1965), lest i Nasjonalbibliotekets Bokhylla. Utsnittene fra bygdeboka er gjengitt til privat bruk. Stedsnavnforklaringer etter Oluf Rygh: \emph{Norske Gaardnavne}. Historisk bakgrunn fra Store norske leksikon og Wikipedia.
 
-Fotografier: oppgi museum, samling og lisens her (f.eks. DigitaltMuseum, CC BY-NC-SA; Nasjonalbiblioteket, fri bruk).
+\Fotokreditt
 
 Kart: \textcopyright{} OpenStreetMap-bidragsytere (ODbL). Koordinater fra Kartverkets stedsnavnregister.
 
@@ -90,7 +91,7 @@ Opplysninger om levende personer er ikke hentet fra arkivene.
 Satt med EB Garamond og Source Sans Pro i \LaTeX.\par}
 
 \chapter*{Forord}
-Denne boka samler det som er funnet om slekta til Ola Nordmann, fem generasjoner bakover på farssiden og morssiden. Beskriv her hvor linjene kommer fra og hvor de møtes.
+Denne boka samler det som er funnet om slekta til \Hovedperson, fem generasjoner bakover på farssiden og morssiden. \Linjene
 
 Målet har vært å vise hva kildene faktisk sier. Ved hver opplysning står det hvor den kommer fra, og mange steder er det tatt med et utsnitt av originalen med avskrift. Der kildene er uenige, eller der en kobling bygger på tolkning, står det tydelig.
 
@@ -98,10 +99,10 @@ Mye er fortsatt ukjent. Boka er en begynnelse, og rettelser og tillegg, som minn
 
 \bigskip
 \noindent Desember 2026\\
-Kari Nordmann
+\Forfatter
 
 \chapter*{Slik leser du boka}
-\textbf{Anenummer.} Ola er nr.~1. Faren til en person med nummer $n$ har nummer $2n$, og moren har $2n+1$. Menn har derfor partall og kvinner oddetall. Foreldrene er nr.~2--3, besteforeldrene nr.~4--7, oldeforeldrene nr.~8--15 og tippoldeforeldrene nr.~16--31. Hver person har egen del i boka, og anetavla ligger som utbrettsark bakerst.
+\textbf{Anenummer.} \Fornavn{} er nr.~1. Faren til en person med nummer $n$ har nummer $2n$, og moren har $2n+1$. Menn har derfor partall og kvinner oddetall. Foreldrene er nr.~2--3, besteforeldrene nr.~4--7, oldeforeldrene nr.~8--15 og tippoldeforeldrene nr.~16--31. Hver person har egen del i boka, og anetavla ligger som utbrettsark bakerst.
 
 \textbf{Hvor sikkert er det?} Hver opplysning er merket:\par
 \begin{tabular}{@{}ll@{}}
@@ -157,7 +158,7 @@ Kildene er ordnet etter type og satt opp etter APA 7.
 \printbibliography[keyword=litteratur,heading=subbibliography,title={Litteratur og nettsteder}]
 
 \chapter{Kildene på nett}
-Nettadressene til postene og sidene det vises til med {\sffamily\color{brun}[K]}-nummer på personsidene. Kolonnen «Aner» viser hvilke personer posten gjelder. Adressene gjaldt i desember 2026.
+Nettadressene til postene og sidene det vises til med {\sffamily\color{brun}[K]}-nummer på personsidene. Kolonnen «Aner» viser hvilke personer posten gjelder. Adressene gjaldt i \Dato.
 \input{generert/lenker}
 
 \fyllfire

@@ -7,6 +7,8 @@ description: Slektsforskning og eiendomshistorie i norske arkiver (Digitalarkive
 
 Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et typisk eksempel: bygdeboka sa at en mann kjøpte en plass i 1855, men tingboka viste at han kjøpte den i 1862 av en handelsmann for 276 Spd.
 
+**Lokale tillegg:** Hvis `lokal.md` finnes i denne mappa, les den først. Den inneholder brukerens egne eksempler og innstillinger og går foran eksemplene her. Les også `CLAUDE.md` i prosjektmappa for opplysninger om prosjektet (hovedperson, steder, kilder).
+
 ## Regler
 
 - **Ikke gjett.** Skill mellom det som står i kilden, det du tolker, og det du ikke fant.
@@ -105,7 +107,7 @@ Lese sidene:
 - Facebook-grupper og MyHeritage: les bare det brukeren ber om, ikke lagre opplysninger om levende personer. Opplysninger fra slektstrær merkes T til de er kontrollert mot kilder. Lag heller et utkast til innlegg som brukeren legger ut selv.
 
 **LaTeX-bok**
-- `assets/latex/`: `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
+- `assets/latex/`: navn, undertittel, forfatter, fotokreditt og omslag settes i prosjektets `bok-oppsett.tex` (se `bok-oppsett-eksempel.tex`). Malen selv endres ikke. `lag_latex.py` lager kapitler og `kilder.bib` fra personsidedataene. `slekt.sty` har felles stil, `bok.tex` er trykkmalen (scrbook, tosidig, BCOR, utfylling til sidetall delbart med 4), `tavle-a3.tex` anetavla som utbrettsark, `omslag.tex`, `lag.sh` bygger alt og lager e-postutgave med Ghostscript (`/ebook`, vedlegg må være under 10 MB).
 - biblatex-apa: kirkebøker som `@misc` med `organization`, aviser som `@article` med `entrysubtype = {nonacademic}` for full dato, leksikon som `@inreference`. Doble anførselstegn i tekst må byttes ut (babel norsk bruker `"`).
 
 ## Adresser

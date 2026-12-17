@@ -10,6 +10,12 @@ Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketel
 git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/norsk-slektsforskning
 ```
 
+## Egne eksempler og innstillinger
+
+- **`lokal.md`** i skillmappa leses først hvis den finnes, og publiseres ikke (står i `.gitignore`). Legg egne eksempler og arbeidsvaner der.
+- **`CLAUDE.md`** i prosjektmappa: hovedperson, steder og kilder for det konkrete prosjektet.
+- **`bok-oppsett.tex`** i prosjektets `latex/`-mappe: navn, undertittel, forfatter, fotokreditt og omslag til boka. Se `assets/latex/bok-oppsett-eksempel.tex`.
+
 ## Innhold
 
 - `SKILL.md`: fremgangsmåte, regler og erfaringer.

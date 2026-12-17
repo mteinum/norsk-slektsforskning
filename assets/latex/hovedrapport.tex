@@ -1,4 +1,4 @@
-% Anetavle for Ola Nordmann: LaTeX-versjon.
+% Anetavle: skjermversjon.
 % Bygg:  python3 lag_latex.py && latexmk -lualatex hovedrapport.tex
 % Innholdet i generert/ og kilder.bib lages av lag_latex.py fra ../kode (personer.py og HTML-kapitlene).
 \documentclass[a4paper,11pt,oneside,parskip=half]{scrreprt}
@@ -10,10 +10,11 @@
 \usepackage[autostyle]{csquotes}
 \usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage{slekt}
+\input{oppsett}
 
-\title{Anetavle for Ola Nordmann}
+\title{Anetavle for \Hovedperson}
 \subtitle{Fem generasjoner}
-\author{Sammenstilt fra Digitalarkivet og Bygdebok for Hasvik}
+\author{\Kildegrunnlag}
 \date{Desember 2026}
 
 \begin{document}
@@ -24,7 +25,7 @@
 \begin{landscape}
 \phantomsection\addcontentsline{toc}{chapter}{Anetavle}
 \thispagestyle{empty}
-\noindent{\sffamily\Large\bfseries Anetavle for Ola Nordmann}\par\smallskip
+\noindent{\sffamily\Large\bfseries Anetavle for \Hovedperson}\par\smallskip
 \begin{center}
 \resizebox*{!}{\dimexpr\textheight-2.6cm}{\input{generert/anetavle}}
 \end{center}

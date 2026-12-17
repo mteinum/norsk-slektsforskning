@@ -114,7 +114,7 @@ Lese sidene:
 **Lokalhistorie og avissøk med dato**
 - `scripts/nb-bok-sok.py URN ORD …` gir sidenumrene der ordene står i en NB-bok. Les sidene enkeltvis etterpå. Tilgang «NB» betyr bare i Nasjonalbibliotekets lokaler: ikke hent sidebilder da, selv om bildetjenesten svarer.
 - `scripts/nb-avis-periode.py 'SØK' FRA TIL` søker i aviser med datofilter (ÅÅÅÅMMDD). Det er nyttig for dødsannonser rett etter en kjent dødsdato.
-- Tilnavn eller gård: et «stedsnavn» i kirkeboka kan være et tilnavn etter faren (f.eks. «Bang» etter Anders Bangen). Les vielsen med fedrenes navn før du leter etter gården.
+- Tilnavn eller gård: et «stedsnavn» i kirkeboka kan være et tilnavn etter faren (f.eks. et bostedsnavn som egentlig er farens tilnavn). Les vielsen med fedrenes navn før du leter etter gården.
 
 **Uindekserte protokoller (branntakst, oppmåling, fangeprotokoller)**
 - Kartlegg før du blar: antall bilder (`scripts/da-antall.sh KILDE`, binærsøk på visningssider), stikkprøver hvert 20. bilde for år og sted, og hvordan en post begynner (håndskrevet «År 19.. den … ble branntakst holdt over …» eller trykt skjema med hode på høyresida).
@@ -134,7 +134,7 @@ Lese sidene:
 - Svenske kilder: Riksarkivet (sok.riksarkivet.se, gratis) og ArkivDigital (abonnement, ikke kjøp uten avtale). Navneformer: Andersson/Andersen, Henrik/Henric.
 
 **Tilnavn eller sted?**
-- Et tilnavn som «Bang/Bangen» kan være både bostedsnavn og farens navn. Sjekk om andre, ubeslektede personer har samme bosted. Da er det trolig et sted.
+- Et tilnavn kan være både bostedsnavn og farens navn. Sjekk om andre, ubeslektede personer har samme bosted. Da er det trolig et sted.
 
 **Gjenreisning (Finnmark og Nord-Troms)**
 - Lokalaviser 1946–50 trykte byggenemndenes lister over permanente boliger med eier, størrelse (kvm), etasjer og status («innfl.», «under bygg»). Søk «Gjenreisinga i <kommune>» med datofilter.
@@ -151,7 +151,7 @@ Lese sidene:
 **Arkivkataloger og utenlandske arkiver**
 - Arkivportalen: `scripts/arkivportalen-tre.py URN [dybde]` lister katalogtreet via `/api/entity/<urn>/children` (URN fra `/api/search?text=`). Det er nyttig for å finne den konkrete esken (f.eks. hvilken eske et søknadsnummer ligger i) og for privatarkiver etter nøkkelpersoner.
 - Riksarkivet (Sverige): `https://data.riksarkivet.se/api/records?text=…` er åpent og gir blant annet et fødselsregister med farens navn for en del sogn. Bruk det til kandidatlister, ikke til identifisering.
-- Tyske fangemapper: Deutsche Digitale Bibliothek (DDB) har katalogposter for bl.a. Brandenburgisches Landeshauptarchiv (Rep. 161 NS-Archiv, Zuchthaus Luckau, personmapper med dom og domstol). DDB gir 403 for skript, men kan søkes i nettleseren (søk «Etternavn Fengsel», varier fornavnet: Filip/Philipp). Staatsarchiv Hamburg 242-1 II gjelder Fuhlsbüttel. Arolsen har lister over overføringer Akershus → Fuhlsbüttel 1941–44.
+- Tyske fangemapper: Deutsche Digitale Bibliothek (DDB) har katalogposter for bl.a. Brandenburgisches Landeshauptarchiv (Rep. 161 NS-Archiv, Zuchthaus Luckau, personmapper med dom og domstol). DDB gir 403 for skript, men kan søkes i nettleseren (søk «Etternavn Fengsel», varier fornavnet etter tysk skrivemåte, f.eks. Ola/Olaf, Per/Peter). Staatsarchiv Hamburg 242-1 II gjelder Fuhlsbüttel. Arolsen har lister over overføringer Akershus → Fuhlsbüttel 1941–44.
 - Fanger.no: personprofilen (`/persons/<nr>`) er vanlig HTML når adressen er kjent, med tidslinje for fangesteder og kildefane. Søket er en app og må gjøres i nettleseren.
 - Når nettleserautomatisering ikke virker (JavaScript slått av, nye vinduer feiler): åpne søkeadressen i Safari med AppleScript, ta skjermbilde med `screencapture -l <vindu-id>` og la brukeren klikke. Hold deg innenfor det brukeren selv kunne gjort.
 

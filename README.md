@@ -212,3 +212,13 @@ python3 -m unittest discover -s tests -v
 ```
 
 Testene sjekker syntaks i skriptene, arkivbestillingsregisteret, bevisvurderingen og at LaTeX-malen er stedsnøytral. For å sjekke at ingen familiedata har kommet inn i de generelle filene, legg navnene som skal sperres i `tests/sperreliste.local` (én per linje). Fila er ikke i git.
+
+### Godkjenne den aktive Chrome-fanen (macOS)
+
+I stedet for å finne en numerisk fane-ID kan du si til Claude at den får bruke fanen du har åpen (for eksempel Riksarkivets bildvisning etter at du har løst captcha). Claude kjører da
+
+```
+python3 scripts/nettleservalg.py --aktiv-fane --domener riksarkivet.se
+```
+
+som bare leser ID og domene for den aktive fanen, sjekker domenet mot oppdraget og holder ID-en i en midlertidig fil for økten. Lukker du fanen eller navigerer til et annet nettsted, stopper bruken. Manuell modus og eksplisitt `TAB` virker som før. Nettleserens sikkerhetsinnstillinger endres ikke; AppleScript krever at du selv har slått på «Allow JavaScript from Apple Events» i Chrome.

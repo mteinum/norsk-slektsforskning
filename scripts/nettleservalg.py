@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import subprocess
+import tempfile
+from urllib.parse import urlparse
 
 
 def velg(*, chrome=False, applescript=False, manuell=False):
@@ -27,6 +30,77 @@ def velg(*, chrome=False, applescript=False, manuell=False):
     return "applescript", "Lokale krav oppfylt. Fane og Chrome-tillatelse er ikke testet."
 
 
+# --- Aktiv fane etter eksplisitt godkjenning -------------------------------------------------
+# Brukeren slipper å finne en numerisk TAB-ID. Bare ID og domene for den aktive fanen i det fremste
+# Chrome-vinduet hentes; andre faner kartlegges ikke. ID-en skrives ikke til stdout, men til en
+# midlertidig fil (0600) som slettes med --slipp eller når kontrollen stopper.
+
+AS_AKTIV = 'tell application "Google Chrome" to get {id, URL} of active tab of front window'
+AS_FANE = ('tell application "Google Chrome"\n repeat with w in windows\n  repeat with t in tabs of w\n'
+           '   if (id of t as text) is "{id}" then return URL of t\n  end repeat\n end repeat\n'
+           ' return ""\nend tell')
+
+
+def _osascript(skript):
+    r = subprocess.run(["osascript", "-e", skript], capture_output=True, text=True, timeout=15)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip() or "osascript feilet")
+    return r.stdout.strip()
+
+
+def domene(url):
+    return (urlparse(url).hostname or "").lower()
+
+
+def domene_godkjent(url, domener):
+    vert = domene(url)
+    return bool(vert) and any(vert == d or vert.endswith("." + d) for d in domener)
+
+
+def aktiv_fane(domener, kjør=_osascript):
+    """Returner (id, domene) for aktiv fane hvis domenet er godkjent, ellers (None, grunn)."""
+    try:
+        svar = kjør(AS_AKTIV)
+    except Exception as e:  # Chrome lukket, ingen tillatelse til Apple Events osv.
+        return None, f"Fikk ikke lest aktiv fane: {e}"
+    fane_id, _, url = svar.partition(", ")
+    if not fane_id.strip().isdecimal():
+        return None, "Ugyldig svar fra Chrome."
+    if not domene_godkjent(url, domener):
+        return None, f"Aktiv fane har domenet «{domene(url)}», som ikke er godkjent for oppdraget."
+    return fane_id.strip(), domene(url)
+
+
+def kontroller_fane(fane_id, domener, kjør=_osascript):
+    """«ok» hvis fanen finnes og fortsatt er på et godkjent domene, ellers en stoppgrunn."""
+    if not str(fane_id).isdecimal():
+        return "stopp: ugyldig fane-ID"
+    try:
+        url = kjør(AS_FANE.replace("{id}", str(fane_id)))
+    except Exception as e:
+        return f"stopp: {e}"
+    if not url:
+        return "stopp: fanen er lukket"
+    if not domene_godkjent(url, domener):
+        return f"stopp: fanen har navigert til «{domene(url)}», som ikke er godkjent"
+    return "ok"
+
+
+def lagre_midlertidig(fane_id):
+    d = tempfile.mkdtemp(prefix="nettleservalg-")
+    fil = os.path.join(d, "fane")
+    fd = os.open(fil, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(str(fane_id))
+    return fil
+
+
+def slipp(fil):
+    if fil and os.path.basename(os.path.dirname(fil)).startswith("nettleservalg-") and os.path.exists(fil):
+        os.remove(fil)
+        os.rmdir(os.path.dirname(fil))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chrome", action="store_true",
@@ -35,7 +109,35 @@ def main():
                         help="Brukeren har uttrykkelig tillatt AppleScript for valgt TAB.")
     parser.add_argument("--manuell", action="store_true",
                         help="Utelukk all nettleserstyring, også når andre flagg er satt.")
-    kanal, grunn = velg(**vars(parser.parse_args()))
+    parser.add_argument("--aktiv-fane", action="store_true",
+                        help="Brukeren har uttrykkelig godkjent bruk av den aktive Chrome-fanen for oppdraget.")
+    parser.add_argument("--domener", default="",
+                        help="Kommaseparerte domener oppdraget gjelder (f.eks. riksarkivet.se).")
+    parser.add_argument("--kontroller-fane", metavar="FIL", help="Kontroller fanen i FIL før bruk.")
+    parser.add_argument("--slipp", metavar="FIL", help="Slett den midlertidige fanefila.")
+    a = parser.parse_args()
+    domener = [d.strip().lower() for d in a.domener.split(",") if d.strip()]
+    if a.slipp:
+        slipp(a.slipp); print(json.dumps({"sluppet": True})); return
+    if a.kontroller_fane:
+        if not os.path.exists(a.kontroller_fane):
+            print(json.dumps({"status": "stopp: fanefila finnes ikke"}, ensure_ascii=False)); return
+        status = kontroller_fane(open(a.kontroller_fane).read().strip(), domener)
+        if status != "ok":
+            slipp(a.kontroller_fane)
+        print(json.dumps({"status": status}, ensure_ascii=False)); return
+    if a.aktiv_fane and not a.manuell:
+        if platform.system() != "Darwin" or not shutil.which("osascript"):
+            print(json.dumps({"kanal": "manuell", "grunn": "AppleScript krever macOS og osascript."}, ensure_ascii=False)); return
+        if not domener:
+            print(json.dumps({"kanal": "manuell", "grunn": "Oppgi --domener for oppdraget."}, ensure_ascii=False)); return
+        fane_id, info = aktiv_fane(domener)
+        if not fane_id:
+            print(json.dumps({"kanal": "manuell", "grunn": info}, ensure_ascii=False)); return
+        fil = lagre_midlertidig(fane_id)
+        print(json.dumps({"kanal": "applescript", "grunn": f"Aktiv fane på {info} er godkjent av brukeren for dette oppdraget.",
+                          "domene": info, "fanefil": fil}, ensure_ascii=False)); return
+    kanal, grunn = velg(chrome=a.chrome, applescript=a.applescript, manuell=a.manuell)
     print(json.dumps({"kanal": kanal, "grunn": grunn}, ensure_ascii=False))
 
 

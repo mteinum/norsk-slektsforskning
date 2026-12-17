@@ -43,3 +43,14 @@ python3 -m unittest discover -s tests -v
 
 Testene sjekker syntaks i skriptene, arkivbestillingsregisteret, bevisvurderingen og at LaTeX-malen er stedsnøytral. For å sjekke at ingen familiedata har kommet inn i de generelle filene, legg navnene som skal sperres i `tests/sperreliste.local` (én per linje). Fila er ikke i git.
 
+## Spesialistagenter (Claude Code-subagenter)
+
+Mappa `agents/` har elleve fagroller (arkivarer for Norge og Sverige, krigshistoriker, avisforsker, paleograf, genealog, historisk geograf, fotohistoriker, fagfelle, redaktør og datarevisor). Installer dem i et prosjekt:
+
+```
+python3 scripts/installer-agenter.py plan    --prosjekt ~/mitt-prosjekt   # tørrkjøring
+python3 scripts/installer-agenter.py install --prosjekt ~/mitt-prosjekt
+```
+
+Lokale endringer overskrives ikke. Se `references/agent-workflows.md`.
+

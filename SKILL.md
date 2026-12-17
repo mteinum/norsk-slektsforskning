@@ -19,6 +19,10 @@ Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et ty
 - **Digitalarkivet:** Hent ett bilde om gangen med minst 6 sekunders pause. Ved HTTP 503 skal du stoppe, vente og prøve igjen senere. Omgå aldri sperrer.
 - Hvis et nettsted krever innlogging, stopp og si fra til brukeren.
 
+## Spesialistagenter
+
+Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
+
 ## Kildene og hva de brukes til
 
 | Kilde | Brukes til | Merknad |

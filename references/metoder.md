@@ -66,6 +66,62 @@ Venner, medarbeidere og naboer (Friends, Associates, Neighbors):
   den samtidige tapsmeldingen, krigsdagboka eller gravregisteret. Skill hendelsesdato,
   rapporteringsdato, funndato og dødsdato.
 
+## Svenske soldatnavn og patronymikon
+
+- En svensk soldat fikk ofte et soldatnavn (f.eks. «Stenberg», «Bång») knyttet til roten eller
+  kompaniet. Det kunne følge mannen etter avskjed, gå videre til neste soldat på samme rote, eller
+  bli brukt av barna. Finn derfor patronymikonet (Anders **Nilsson**) i husförhörslängd,
+  vigselbok og generalmönsterrulla før du sammenligner med norske kilder.
+- Samme mann kan stå med patronymikon i én kilde og soldatnavn i en annen. Ikke forkast en
+  kandidat fordi navnene er ulike; dokumenter hvordan de henger sammen.
+- Et soldatnavn i en norsk kilde («Anders Bangen») kan også være et tilnavn skriveren har
+  overført fra sønnen. Prøv begge forklaringene.
+
+## Migrasjon Sverige–Norge (Nordkalotten)
+
+- Innflyttere til Finnmark kom ofte fra Torne- og Kalixdalen, via Karesuando–Kautokeino–Alta,
+  Skibotn/Lyngen eller sjøveien. Rutene er muligheter til de er dokumentert for personen.
+- Finn et nettverk: faddere, forlovere, vitner og naboer som også kom fra Sverige/Finland.
+  Hvor de er født, avgrenser søket. Et nettverk viser miljø, ikke slektskap.
+- Svensk utflyttningslängd og norsk innflyttingsliste dekker ofte ikke sesongarbeidere og
+  ulovlige innflyttere. Manglende innførsel er ikke bevis.
+
+## Forskning via første ektefelle
+
+- En første kone som døde tidlig, kan gi opplysninger mannen selv mangler: hennes dåp,
+  foreldre, begravelse og skiftet etter henne (som ofte nevner mannens forhold og hans
+  slektninger som verger eller vitner).
+- Vielsen etter at første kone døde, har ofte en merknad om skifte («lovligt Skifte holdt»).
+  Finn skiftet.
+- Kontroller at mannen i første og andre vielse er samme person (alder, bosted, navneform,
+  forlovere) før du bruker opplysningene samlet.
+
+## Konkursbo og handelssteder
+
+- Oppbudsbo og konkursbo etter kjøpmenn lister kreditorer, skyldnere, ansatte, leietakere,
+  båter og eiendommer. Det kan forklare bostedsnavn som «hos X» eller «X-gården».
+- Kontroller tidslinjen: et tilnavn etter et handelssted må passe med når stedet var i drift
+  og hvem som eide det.
+
+## Hjemstavnsrett og fattigvesen
+
+- Når en enke med barn fikk understøttelse, måtte fattigkommisjonen avgjøre hvem som hadde
+  forsørgelsesplikt. For utlendinger kunne det føre til korrespondanse om mannens fødested,
+  hjemstavn eller statsborgerskap. Søk i fattigkommisjonens forhandlingsprotokoller og
+  korrespondanse, og i byfogdens og amtets arkiver.
+
+## Omregning av anenumre
+
+- Når et tre med hovedperson P (nr. 1) skal inn i treet til P sitt barn, flyttes alle anene én
+  generasjon ut: på farssiden blir n til n + 2^⌊log₂ n⌋, på morssiden til n + 2·2^⌊log₂ n⌋.
+  Se `scripts/slektskontroll.py: anenummer_i_barnets_tre`. Ikke bruk «2 × n».
+
+## Identitetskontroll av navnelike personer
+
+- Før du slår sammen to innførsler: sammenlign fødselsår (med usikkerhet), fødested, foreldre,
+  ektefelle, barn, bosted over tid, yrke, faddere og forlovere. Skriv hva som stemmer, hva som
+  ikke stemmer og hva som mangler. To like navn i samme by og tid er ikke nok.
+
 ## Svensk, finsk og kvensk opphav
 
 - Finn først et konkret sted i norske kilder (vielse, innflyttingsliste, folketelling, skifte,

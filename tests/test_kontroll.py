@@ -95,6 +95,19 @@ class Betegnelser(unittest.TestCase):
         self.assertIn("slektskapsbetegnelse", koder(sk.kontroller(P), "feil"))
 
 
+class Omregning(unittest.TestCase):
+    def test_farslinje(self):
+        self.assertEqual([sk.anenummer_i_barnets_tre(n) for n in (1, 2, 3, 4, 5, 6, 7, 8, 15)],
+                         [2, 4, 5, 8, 9, 10, 11, 16, 23])
+
+    def test_morslinje(self):
+        self.assertEqual([sk.anenummer_i_barnets_tre(n, "mor") for n in (1, 2, 3, 4, 7)], [3, 6, 7, 12, 15])
+
+    def test_ugyldig(self):
+        with self.assertRaises(ValueError):
+            sk.anenummer_i_barnets_tre(0)
+
+
 class Kildemodell(unittest.TestCase):
     def siter(self, k):
         return [("ft1910", ""), ("ft1920", "")] if k == "FT 1910 og 1920" else [(k.split(",")[0].lower(), "")]

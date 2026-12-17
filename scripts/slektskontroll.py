@@ -186,3 +186,13 @@ def betegnelse(nr):
         kjønn = "Tippoldefar" if s[3] == "far" else "Tippoldemor"
         return f"{kjønn} ({s[0]}{s[1]}s {s[2]}{s[3]})"
     return " ".join(s)
+
+
+def anenummer_i_barnets_tre(n, side="far"):
+    """Omregner anenummer n i en persons tre til nummeret i barnets tre (barnet er nr. 1).
+    Personen blir nr. 2 (side="far") eller nr. 3 (side="mor"); hver ane flyttes én generasjon ut.
+    far: n + 2^⌊log₂ n⌋   mor: n + 2·2^⌊log₂ n⌋"""
+    if not isinstance(n, int) or n < 1:
+        raise ValueError("Anenummer må være et positivt heltall")
+    topp = 1 << (n.bit_length() - 1)
+    return n + topp if side == "far" else n + 2 * topp

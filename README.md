@@ -6,6 +6,8 @@ En [Claude Code](https://claude.com/claude-code)-skill for slektsforskning og ei
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og pantebøker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).
 
+**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag) eller [se hva de elleve agentene gjør](#hvilken-agent-trenger-du).
+
 ## Forutsetninger
 
 **En vanlig Mac med Intel-prosessor eller Apple Silicon er det enkleste valget** hvis du vil bruke alle skriptene. Claude Code krever minst macOS 13 og 4 GB RAM på Mac. For store skannede kirkeboksider og samtidig arbeid i nettleseren anbefaler vi 16 GB RAM. Det er en praktisk anbefaling. Skillen krever ingen egen GPU. Sett av plass til lokale kildebilder og eventuelt en full TeX-installasjon.
@@ -56,6 +58,96 @@ Med [Homebrew](https://brew.sh/) på Mac kan du installere PDF-verktøyene utenf
 git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/norsk-slektsforskning
 ```
 
+## Fra første spørsmål til ferdig slektsbok
+
+En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsmåte. Du kan bruke skillen alene til å planlegge et arkivsøk eller vurdere en kilde. For større oppgaver kan du installere elleve valgfrie **spesialistagenter**. Hver agent er en hjelper som arbeider i en egen kontekst med en avgrenset oppgave, egne instrukser og utvalgte verktøy.
+
+Du skriver på norsk til Claude i prosjektmappa. Claude kan velge en passende agent ut fra spørsmålet ditt, eller du kan be om en bestemt agent ved navn. Du trenger bare å starte én samtale.
+
+### Installer agentene i et prosjekt
+
+Kjør kommandoene i **terminalen** etter at du har installert skillen. Her bruker vi `~/min-slekt`. Har du allerede en prosjektmappe, bytter du den ut i første linje.
+
+```sh
+prosjekt="$HOME/min-slekt"
+mkdir -p "$prosjekt"
+cd "$prosjekt"
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/installer-agenter.py plan --prosjekt .
+```
+
+`plan` viser hva som vil skje uten å endre filer. Første gang skal du se elleve agenter merket `ny`. Kjør så følgende i samme terminalvindu.
+
+```sh
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/installer-agenter.py install --prosjekt .
+claude
+```
+
+Agentene ligger nå i `.claude/agents/` i prosjektmappa. Neste gang holder det å gå til mappa med `cd ~/min-slekt` og starte `claude` der.
+
+### Prøv ditt første oppdrag
+
+Lim inn teksten under **i samtalen med Claude**. Du trenger ingen egne slektsdata eller arkivkonto for å prøve.
+
+> Bruk evidence-reviewer til å vurdere dette oppdiktede eksempelet. Ved en dåp i 1846 står Ole Hansen som fadder. Barnets far heter Peder Hansen. En slektsbok kaller dem brødre og viser bare til dåpen. Hva taler for og imot at de var brødre? Hvilken kilde ville du undersøkt først? Svar kort, uten nettsøk eller filendringer.
+
+Se etter `evidence-reviewer` i Claude Code mens oppdraget kjører. Et godt svar forklarer at dåpen viser hvem som var fadder. Felles etternavn og fadderskap alene avgjør ikke om mennene var brødre. Et skifte der begge er nevnt som sønner, kan gi sterkere belegg.
+
+**Finner ikke Claude agenten?** Avslutt Claude Code og kjør dette i terminalen fra prosjektmappa.
+
+```sh
+pwd
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/installer-agenter.py status --prosjekt .
+```
+
+Sjekk at du står i riktig mappe. Hvis agentene står som `ny`, må du kjøre installasjonskommandoen der. Start deretter `claude` på nytt.
+
+### Slik samarbeider agentene
+
+Anta at du har funnet to personer med samme navn. Selv om navnet i kirkeboka er lett å lese, kan det være vanskelig å avgjøre hvem innførselen gjelder. Derfor skiller vi mellom **hva som står på siden**, **hvem det gjelder** og **hva kilden kan bevise**.
+
+```mermaid
+flowchart TD
+    A["Du spør Claude om to innførsler gjelder samme person"] --> B["Arkivaren finner originalkildene"]
+    B --> C["Paleografen leser håndskriften"]
+    B --> D["Geografen undersøker bostedene"]
+    C --> E["Genealogen sammenligner personene"]
+    D --> E
+    E --> F["Fagfellen prøver alternative forklaringer"]
+    F --> G["Claude oppsummerer belegg og usikkerhet for deg"]
+```
+
+Dette er én mulig arbeidsflyt. Claude i hovedsamtalen er forskningsleder og samler svarene. Til en enkel oppgave holder det ofte med én agent. Hvert ekstra oppdrag bruker av Claude-kvoten din eller koster penger ved API-bruk.
+
+Ved vanskelig håndskrift kan du be om to **blindlesninger**. Gi begge paleografene samme bilde med et nøytralt filnavn, uten å røpe forventet navn eller tidligere lesning. To lesninger kan avdekke en feiltolkning. De teller fortsatt som én historisk kilde.
+
+### Hvilken agent trenger du?
+
+Navnene i tabellen er de du kan bruke i samtalen. Klikk på et navn for å lese instruksene til agenten. Sonnet og Opus er Claude-modellene som er valgt som standard.
+
+| Når du lurer på … | Agent | Modell |
+|---|---|---|
+| Hvor finner jeg dåpen, folketellingen eller skiftet i Norge? | [`norwegian-archivist`](agents/norwegian-archivist.md) | Sonnet |
+| Hvordan følger jeg en familie gjennom svenske husforhør og flyttelister? | [`swedish-archivist`](agents/swedish-archivist.md) | Sonnet |
+| Hva kan et fangekort fortelle om dommen og soningstiden? | [`war-historian`](agents/war-historian.md) | Opus |
+| Gjengir to aviser den samme dødsannonsen eller reportasjen? | [`newspaper-researcher`](agents/newspaper-researcher.md) | Sonnet |
+| Hva står det i den håndskrevne merknaden i margen? | [`paleographer`](agents/paleographer.md) | Opus |
+| Er brudgommen i kirkeboka den samme personen som i folketellingen? | [`genealogist`](agents/genealogist.md) | Opus |
+| Hvilken gård er dette, og hvilket sogn lå den i den gangen? | [`historical-geographer`](agents/historical-geographer.md) | Sonnet |
+| Hva kan fotografens stempel, klærne og bygningene si om når bildet ble tatt? | [`photo-historian`](agents/photo-historian.md) | Sonnet |
+| Hvilke bevis støtter slektskapet, og hva taler imot? | [`evidence-reviewer`](agents/evidence-reviewer.md) | Opus |
+| Hvordan kan jeg fortelle historien uten å skjule usikkerheten? | [`book-editor`](agents/book-editor.md) | Sonnet |
+| Stemmer datoene, kildehenvisningene og koblingene mellom personer og hendelser? | [`data-auditor`](agents/data-auditor.md) | Sonnet |
+
+### Gå videre med en egen kilde
+
+Legg et bilde av en historisk kirkebokside i prosjektmappa som `side.jpg`. Velg en innførsel om avdøde personer. Prøv deretter dette i Claude Code.
+
+> Bruk paleographer til å lese den første hele innførselen på side.jpg. Gjengi skrivemåten i originalen og marker usikre ord med [?]. Forklar så teksten på moderne norsk. Vis meg resultatet før du går videre.
+
+Ta vare på arkivlenken, sidetallet og originalbildet sammen med lesningen. Da kan du kontrollere funnet senere.
+
+Les mer om [hvordan oppdrag fordeles](references/agent-workflows.md), [hvordan bevis vurderes](references/research-protocol.md) og [hvordan håndskrift leses](references/transcription.md).
+
 ## Egne eksempler og innstillinger
 
 - **`lokal.md`** i skillmappa leses først hvis den finnes, og publiseres ikke (står i `.gitignore`). Legg egne eksempler og arbeidsvaner der.
@@ -89,16 +181,3 @@ python3 -m unittest discover -s tests -v
 ```
 
 Testene sjekker syntaks i skriptene, arkivbestillingsregisteret, bevisvurderingen og at LaTeX-malen er stedsnøytral. For å sjekke at ingen familiedata har kommet inn i de generelle filene, legg navnene som skal sperres i `tests/sperreliste.local` (én per linje). Fila er ikke i git.
-
-## Spesialistagenter (Claude Code-subagenter)
-
-Mappa `agents/` har elleve fagroller (arkivarer for Norge og Sverige, krigshistoriker, avisforsker, paleograf, genealog, historisk geograf, fotohistoriker, fagfelle, redaktør og datarevisor). Installer dem i et prosjekt:
-
-```sh
-cd ~/.claude/skills/norsk-slektsforskning
-python3 scripts/installer-agenter.py plan    --prosjekt ~/mitt-prosjekt   # tørrkjøring
-python3 scripts/installer-agenter.py install --prosjekt ~/mitt-prosjekt
-```
-
-Lokale endringer overskrives ikke. Se `references/agent-workflows.md`.
-

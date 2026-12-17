@@ -1,53 +1,81 @@
 #!/usr/bin/env python3
-"""Permanente ID-er for hendelser og kilder, uten å endre dataformatet.
+"""Permanente ID-er for hendelser og kilder (versjon 2), uten å endre dataformatet.
 
-Problem: Hendelser lagres som tupler (dato, tekst, kilde, url, S/B/T) i en liste per person.
+Hendelser lagres som tupler (dato, tekst, kilde, url, S/B/T[, "EVT-…"]) i en liste per person.
 Rekkefølge, tekst og dato kan endres ved redigering, så de kan ikke brukes som identitet.
+ID-registeret (JSON) ligger ved siden av dataene:
 
-Løsning: et lite ID-register (JSON) ved siden av dataene:
-
-  {"neste_hendelse": 249, "neste_kilde": 174,
+  {"versjon": 2, "neste_hendelse": 249, "neste_kilde": 174,
    "hendelser": {"EVT-000001": {"nr": 2, "dato": "...", "kilde": "...", "url": "...", "tekst": "..."}},
    "kilder":    {"SRC-000001": {"nøkkel": "https://..."}},
-   "pensjonert": ["EVT-000017"]}
+   "pensjonert": ["EVT-000017"],
+   "logg": [{"id": "EVT-000005", "type": "sterk", "fra": {...}, "til": {...}}]}
 
+Regler (versjon 2)
 - En ID tildeles én gang og endres aldri. Pensjonerte ID-er gjenbrukes aldri.
-- Ved hver kjøring kobles dagens hendelser til registeret:
-  1. eksakt: samme person, dato, kilde, url og tekst
-  2. ellers beste kandidat hos samme person med samme kilde eller url, der enten datoen eller
-     teksten er lik, eller teksten er minst 60 % lik. Det gjør at ID-en overlever både
-     tekstretting og datorettelse, og omsortering.
-  3. uten treff får hendelsen en ny ID.
-  Registrerte hendelser som ikke lenger finnes, pensjoneres.
-- Kilde-ID: nøkkelen er url hvis den finnes, ellers kildeteksten (normalisert).
-- Registeret oppdateres bare når noe er nytt, og skrives sortert, slik at det blir deterministisk.
+- En hendelse kan bære ID-en selv som 6. element i tupelen. Den er da autoritativ.
+- Ellers kobles hendelsen til registeret slik:
+  1. eksakt: samme person, dato, kilde, url og tekst (identiske dubletter kobles i ID-rekkefølge
+     og rapporteres)
+  2. sterk: samme person, kilde og url, og enten samme tekst (datoen er rettet) eller samme dato
+     og tekst som er minst 85 % lik (tekstretting). Bare når kandidaten er entydig begge veier.
+  3. alt annet (samme dato men annen tekst, flytting til annen person, endret kilde eller url,
+     splitting, sammenslåing, flere mulige kandidater) kobles ALDRI automatisk. Det rapporteres
+     som «uavklart» med forslag, og må avgjøres eksplisitt med `koblinger` eller `pensjoner`.
+- En forsvunnet ID uten noen kandidat pensjoneres (hendelsen er slettet). En forsvunnet ID med
+  en mulig kandidat er uavklart; `koble()` kaster da TvetydigKobling.
+- Kilde-ID: nøkkelen er url hvis den finnes, ellers kildeteksten (normalisert). Det er en
+  kildehenvisning, ikke et dokument. Se references/kildemodell.md.
+
+Versjon 1 (lik dato eller tekstlikhet ≥ 60 % var nok) kunne gi en slettet hendelses ID til en
+helt annen påstand med samme person, dato og kilde. Versjon 2 leser versjon 1-registre uendret.
 
 Bruk som modul:
-  reg = last(sti); par = koble(reg, personer); lagre(reg, sti)
+  reg = last(sti); r = analyser(reg, personer)       # ren, endrer ingenting
+  par = anvend(reg, r, koblinger={"EVT-…": "h:abcd1234"}, pensjoner=["EVT-…"])
+  lagre(reg, sti)
+  # eller kort: par = koble(reg, personer)  (kaster TvetydigKobling ved uavklarte)
   par -> liste av (event_id, source_id, nr, hendelsestuple)
-"""
-import json, os, re, difflib
 
-TERSKEL = 0.6
+Kommandolinje (tørrkjøring er standard):
+  hendelses_id.py DATA.py REGISTER.json [--variabel P] [--skriv] [--rapport UT.md]
+                  [--koble EVT-000001=h:abcd1234] [--pensjoner EVT-000002]
+Avslutningskode: 0 alt koblet, 1 tørrkjøring med uavklarte/feil, 2 avbrutt skriving.
+"""
+import json, os, re, sys, difflib, hashlib, argparse
+
+STERK = 0.85      # tekstlikhet for automatisk kobling når dato, kilde og url er like
+FORSLAG = 0.5     # under dette foreslås ikke kandidaten
+VERSJON = 2
+
+
+class TvetydigKobling(Exception):
+    pass
 
 
 def tom():
-    return {"neste_hendelse": 1, "neste_kilde": 1, "hendelser": {}, "kilder": {}, "pensjonert": []}
+    return {"versjon": VERSJON, "neste_hendelse": 1, "neste_kilde": 1, "hendelser": {}, "kilder": {},
+            "pensjonert": [], "logg": []}
 
 
 def last(sti):
     if not os.path.exists(sti):
         return tom()
     with open(sti, encoding="utf-8") as f:
-        return json.load(f)
+        reg = json.load(f)
+    reg.setdefault("pensjonert", []); reg.setdefault("logg", [])
+    return reg
 
 
 def lagre(reg, sti):
     reg = dict(reg)
+    reg["versjon"] = VERSJON
     reg["hendelser"] = dict(sorted(reg["hendelser"].items()))
     reg["kilder"] = dict(sorted(reg["kilder"].items()))
     reg["pensjonert"] = sorted(set(reg["pensjonert"]))
-    tekst = json.dumps(reg, ensure_ascii=False, indent=1, sort_keys=False) + "\n"
+    reg.setdefault("logg", [])
+    rek = ["versjon", "neste_hendelse", "neste_kilde", "hendelser", "kilder", "pensjonert", "logg"]
+    tekst = json.dumps({k: reg[k] for k in rek}, ensure_ascii=False, indent=1) + "\n"
     if os.path.exists(sti) and open(sti, encoding="utf-8").read() == tekst:
         return False
     with open(sti, "w", encoding="utf-8") as f:
@@ -61,6 +89,20 @@ def kildenøkkel(kilde, url):
     return re.sub(r"\s+", " ", kilde or "").strip().lower()
 
 
+def avtrykk(nr, h):
+    return {"nr": nr, "dato": h[0], "kilde": h[2], "url": h[3] or "", "tekst": h[1]}
+
+
+def hash_for(nr, h):
+    a = avtrykk(nr, h)
+    s = "\x1f".join(str(a[k]) for k in ("nr", "dato", "kilde", "url", "tekst"))
+    return "h:" + hashlib.sha1(s.encode("utf-8")).hexdigest()[:8]
+
+
+def _nøkkel(a):
+    return json.dumps(a, sort_keys=True, ensure_ascii=False)
+
+
 def _likhet(a, b):
     return difflib.SequenceMatcher(None, a or "", b or "").ratio()
 
@@ -71,47 +113,116 @@ def _ny(reg, felt, prefiks):
     return f"{prefiks}-{n:06d}"
 
 
-def koble(reg, personer):
-    """personer: liste av dict med 'nr' og 'hendelser' (tupler). Returnerer liste av
-    (event_id, source_id, nr, hendelse) i dataenes rekkefølge. Endrer reg på stedet."""
-    # kilde-ID-er
-    kilde_id = {v["nøkkel"]: k for k, v in reg["kilder"].items()}
-    # kandidater per person
-    ledige = {}
-    for eid, v in reg["hendelser"].items():
-        ledige.setdefault(v["nr"], {})[eid] = v
-    resultat = []
-    brukt = set()
+def _eksplisitt(h):
+    return h[5] if len(h) > 5 and isinstance(h[5], str) and h[5].startswith("EVT-") else None
+
+
+def _vurder(v, nr, h):
+    """Forholdet mellom et lagret avtrykk v og en hendelse: (type, poeng) eller (None, 0)."""
+    samme_kilde = v["kilde"] == h[2] and (v.get("url") or "") == (h[3] or "")
+    lik = _likhet(v["tekst"], h[1])
+    if v["nr"] == nr and samme_kilde:
+        if v["tekst"] == h[1]:
+            return "sterk", 2.0            # bare datoen er rettet
+        if v["dato"] == h[0] and lik >= STERK:
+            return "sterk", 1.0 + lik      # tekstretting
+        if v["dato"] == h[0] or lik >= FORSLAG:
+            return "svak", lik
+        return None, 0
+    if v["nr"] != nr and samme_kilde and v["tekst"] == h[1] and v["dato"] == h[0]:
+        return "flyttet", 1.0              # til en annen person
+    delvis = v["kilde"] == h[2] or (bool(v.get("url")) and v.get("url") == (h[3] or ""))
+    if v["nr"] == nr and delvis and (lik >= STERK or v["dato"] == h[0] and lik >= FORSLAG):
+        return "kildeendring", lik         # kildehenvisning eller url er endret
+    return None, 0
+
+
+def analyser(reg, personer):
+    """Ren analyse (endrer ikke reg)."""
     alle = [(p["nr"], h) for p in personer for h in p["hendelser"]]
-    # runde 1: eksakte treff
-    tildelt = {}
+    hendelser = reg["hendelser"]
+    pensjonert = set(reg.get("pensjonert", []))
+    tildelt, feil, dubletter, brukt = {}, [], [], set()
+    for i, (nr, h) in enumerate(alle):           # 0: eksplisitte ID-er i dataene
+        eid = _eksplisitt(h)
+        if not eid:
+            continue
+        if eid in pensjonert:
+            feil.append(f"{eid} er pensjonert og kan ikke brukes igjen")
+        elif eid in brukt:
+            feil.append(f"{eid} er brukt på flere hendelser")
+        else:
+            tildelt[i] = (eid, "eksplisitt"); brukt.add(eid)
+    per_avtrykk = {}                              # 1: eksakte avtrykk, lavest ID først
+    for eid in sorted(hendelser):
+        if eid not in brukt:
+            per_avtrykk.setdefault(_nøkkel(hendelser[eid]), []).append(eid)
+    teller = {}
     for i, (nr, h) in enumerate(alle):
-        for eid, v in ledige.get(nr, {}).items():
-            if eid in brukt:
-                continue
-            if (v["dato"], v["kilde"], v.get("url") or "", v["tekst"]) == (h[0], h[2], h[3] or "", h[1]):
-                tildelt[i] = eid; brukt.add(eid); break
-    # runde 2: beste fuzzy treff
-    for i, (nr, h) in enumerate(alle):
+        k = _nøkkel(avtrykk(nr, h))
+        teller.setdefault(k, []).append(i)
         if i in tildelt:
             continue
-        best, bestpoeng = None, 0.0
-        for eid, v in ledige.get(nr, {}).items():
-            if eid in brukt:
-                continue
-            samme_kilde = v["kilde"] == h[2] or ((v.get("url") or "") and v.get("url") == h[3])
-            if not samme_kilde:
-                continue
-            lik = _likhet(v["tekst"], h[1])
-            poeng = lik + (0.5 if v["dato"] == h[0] else 0)
-            if (v["dato"] == h[0] or lik >= TERSKEL) and poeng > bestpoeng:
-                best, bestpoeng = eid, poeng
-        if best:
-            tildelt[i] = best; brukt.add(best)
-    # runde 3: nye ID-er, og oppdater lagret fingeravtrykk
+        kø = per_avtrykk.get(k)
+        if kø:
+            eid = kø.pop(0); tildelt[i] = (eid, "eksakt"); brukt.add(eid)
+    for ii in teller.values():
+        if len(ii) > 1:
+            dubletter.append({"hash": hash_for(*alle[ii[0]]), "antall": len(ii)})
+    forsvunne = [eid for eid in sorted(hendelser) if eid not in brukt]   # 2: kandidater
+    nye = [i for i in range(len(alle)) if i not in tildelt]
+    kand, omvendt = {}, {}
+    for eid in forsvunne:
+        for i in nye:
+            t, p = _vurder(hendelser[eid], *alle[i])
+            if t:
+                kand.setdefault(eid, []).append((t, p, i))
+                omvendt.setdefault(i, []).append((t, p, eid))
+    sterk = {eid: ks[0][2] for eid, ks in kand.items()
+             if len(ks) == 1 and ks[0][0] == "sterk" and len(omvendt[ks[0][2]]) == 1}
+    uavklart = {eid: sorted(ks, key=lambda x: (-x[1], x[2])) for eid, ks in kand.items() if eid not in sterk}
+    return {"alle": alle, "tildelt": tildelt, "sterk": sterk, "uavklart": uavklart,
+            "nye": [i for i in nye if i not in sterk.values()],
+            "pensjoneres": [eid for eid in forsvunne if eid not in kand],
+            "dubletter": dubletter, "feil": feil}
+
+
+def anvend(reg, r, koblinger=None, pensjoner=None):
+    """Oppdater registeret etter analysen. koblinger {EVT: "h:…"} bekrefter uavklarte koblinger,
+    pensjoner [EVT] pensjonerer dem. Uten avgjørelse kastes TvetydigKobling (registeret uendret)."""
+    koblinger, pensjoner = dict(koblinger or {}), set(pensjoner or [])
+    if r["feil"]:
+        raise TvetydigKobling("; ".join(r["feil"]))
+    alle = r["alle"]
+    hashes = {}
+    for i in range(len(alle)):
+        hashes.setdefault(hash_for(*alle[i]), i)
+    tildelt = {i: eid for i, (eid, _) in r["tildelt"].items()}
+    logg = []
+    for eid, i in sorted(r["sterk"].items()):
+        tildelt[i] = eid
+        logg.append({"id": eid, "type": "sterk", "fra": reg["hendelser"][eid], "til": avtrykk(*alle[i])})
+    rest = []
+    for eid in sorted(r["uavklart"]):
+        if eid in koblinger:
+            i = hashes.get(koblinger[eid])
+            if i is None or i in tildelt:
+                raise TvetydigKobling(f"{eid}: {koblinger[eid]} finnes ikke eller er allerede koblet")
+            tildelt[i] = eid
+            logg.append({"id": eid, "type": "bekreftet", "fra": reg["hendelser"][eid], "til": avtrykk(*alle[i])})
+        elif eid in pensjoner:
+            logg.append({"id": eid, "type": "pensjonert", "fra": reg["hendelser"][eid]})
+        else:
+            rest.append(eid)
+    if rest:
+        raise TvetydigKobling("uavklarte ID-er: " + ", ".join(rest)
+                              + ". Kjør tørrkjøring og avgjør med koblinger/--koble eller pensjoner/--pensjoner")
+    reg["logg"].extend(logg)
+    kilde_id = {v["nøkkel"]: k for k, v in reg["kilder"].items()}
+    brukt, resultat = set(), []
     for i, (nr, h) in enumerate(alle):
         eid = tildelt.get(i) or _ny(reg, "neste_hendelse", "EVT")
-        reg["hendelser"][eid] = {"nr": nr, "dato": h[0], "kilde": h[2], "url": h[3] or "", "tekst": h[1]}
+        reg["hendelser"][eid] = avtrykk(nr, h)
         brukt.add(eid)
         nøkkel = kildenøkkel(h[2], h[3])
         sid = kilde_id.get(nøkkel)
@@ -120,9 +231,100 @@ def koble(reg, personer):
             reg["kilder"][sid] = {"nøkkel": nøkkel}
             kilde_id[nøkkel] = sid
         resultat.append((eid, sid, nr, h))
-    # pensjoner hendelser som ikke finnes lenger
     for eid in list(reg["hendelser"]):
         if eid not in brukt:
             reg["pensjonert"].append(eid)
             del reg["hendelser"][eid]
     return resultat
+
+
+def koble(reg, personer, koblinger=None, pensjoner=None):
+    """Analyser og anvend i ett. Kaster TvetydigKobling hvis noe må avgjøres manuelt."""
+    return anvend(reg, analyser(reg, personer), koblinger, pensjoner)
+
+
+def rapport(reg, r):
+    """Kontrollrapport (markdown) for en analyse."""
+    alle, ut = r["alle"], []
+    typer = [t for _, t in r["tildelt"].values()]
+    ut.append("# Kontrollrapport for hendelses-ID-er\n")
+    for navn, verdi in [("Hendelser i dataene", len(alle)), ("ID-er i registeret", len(reg["hendelser"])),
+                        ("Pensjonerte ID-er", len(reg.get("pensjonert", []))),
+                        ("Eksplisitte ID-er i dataene", typer.count("eksplisitt")), ("Eksakte treff", typer.count("eksakt")),
+                        ("Sterke koblinger (automatisk)", len(r["sterk"])), ("Uavklarte", len(r["uavklart"])),
+                        ("Pensjoneres (slettet, ingen kandidat)", len(r["pensjoneres"])), ("Nye hendelser", len(r["nye"])),
+                        ("Identiske dubletter", len(r["dubletter"])), ("Feil", len(r["feil"]))]:
+        ut.append(f"- {navn}: {verdi}")
+    ut += [f"- FEIL: {f}" for f in r["feil"]]
+    if r["dubletter"]:
+        ut.append("\n## Identiske hendelser\n")
+        ut += [f"- {d['hash']}: {d['antall']} like" for d in r["dubletter"]]
+    if r["sterk"]:
+        ut.append("\n## Sterke koblinger\n")
+        for eid, i in sorted(r["sterk"].items()):
+            v = reg["hendelser"][eid]; nr, h = alle[i]
+            ut.append(f"- {eid} (nr {nr}): «{v['dato']} | {v['tekst'][:70]}» → «{h[0]} | {h[1][:70]}»")
+    if r["uavklart"]:
+        ut.append("\n## Uavklarte (må avgjøres)\n")
+        for eid, ks in sorted(r["uavklart"].items()):
+            v = reg["hendelser"][eid]
+            ut.append(f"- {eid} (nr {v['nr']}, {v['dato']}, «{v['tekst'][:70]}»):")
+            for t, p, i in ks:
+                nr, h = alle[i]
+                ut.append(f"  - {t} {p:.2f}: --koble {eid}={hash_for(nr, h)}  (nr {nr}, {h[0]}, «{h[1][:70]}»)")
+            ut.append(f"  - eller: --pensjoner {eid}")
+    if r["pensjoneres"]:
+        ut.append("\n## Pensjoneres\n")
+        for eid in r["pensjoneres"]:
+            v = reg["hendelser"][eid]
+            ut.append(f"- {eid} (nr {v['nr']}, {v['dato']}, «{v['tekst'][:70]}»)")
+    if r["nye"]:
+        ut.append("\n## Nye hendelser\n")
+        for i in r["nye"]:
+            nr, h = alle[i]
+            ut.append(f"- {hash_for(nr, h)} (nr {nr}, {h[0]}, «{h[1][:70]}»)")
+    return "\n".join(ut) + "\n"
+
+
+def _main(argv=None):
+    import runpy, io, contextlib, copy
+    a = argparse.ArgumentParser(description="Tørrkjøring og migrering av hendelses-ID-er")
+    a.add_argument("data"); a.add_argument("register")
+    a.add_argument("--variabel", default="P")
+    a.add_argument("--skriv", action="store_true", help="oppdater registeret (ellers bare tørrkjøring)")
+    a.add_argument("--rapport")
+    a.add_argument("--koble", action="append", default=[], metavar="EVT=h:hash")
+    a.add_argument("--pensjoner", action="append", default=[], metavar="EVT")
+    x = a.parse_args(argv)
+    data = os.path.abspath(x.data)
+    cwd = os.getcwd(); os.chdir(os.path.dirname(data))
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            P = runpy.run_path(data)[x.variabel]
+    finally:
+        os.chdir(cwd)
+    reg = last(x.register)
+    før = set(reg["hendelser"])
+    r = analyser(reg, P)
+    tekst = rapport(reg, r)
+    if x.rapport:
+        with open(x.rapport, "w", encoding="utf-8") as f:
+            f.write(tekst)
+    print(tekst)
+    if not x.skriv:
+        print("Tørrkjøring: registeret er ikke endret.")
+        return 1 if (r["uavklart"] or r["feil"]) else 0
+    ny = copy.deepcopy(reg)
+    try:
+        anvend(ny, r, dict(k.split("=", 1) for k in x.koble), x.pensjoner)
+    except TvetydigKobling as e:
+        print("Avbrutt:", e); return 2
+    tapt = før - set(ny["hendelser"]) - set(ny["pensjonert"])
+    if tapt:
+        print("Avbrutt: ID-er ville forsvinne uten pensjonering:", sorted(tapt)); return 2
+    print("Registeret oppdatert." if lagre(ny, x.register) else "Registeret var allerede oppdatert.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main())

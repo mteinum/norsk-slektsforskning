@@ -34,8 +34,12 @@ class Ider(unittest.TestCase):
 
     def test_stabil_ved_tekstendring(self):
         reg = hid.tom(); a = ider(hid.koble(reg, data()))
-        d = data(); d[0]["hendelser"][1] = ("1920", "Fisker og småbruker", "FT 1920", "https://e.x/2", "S")
-        self.assertEqual(a, ider(hid.koble(reg, d)))
+        # versjon 2: en større tekstendring kobles bare etter eksplisitt bekreftelse
+        ny = ("1920", "Fisker og småbruker", "FT 1920", "https://e.x/2", "S")
+        d = data(); d[0]["hendelser"][1] = ny
+        with self.assertRaises(hid.TvetydigKobling):
+            hid.koble(copy.deepcopy(reg), d)
+        self.assertEqual(a, ider(hid.koble(reg, d, koblinger={a[(1, "FT 1920")]: hid.hash_for(1, ny)})))
 
     def test_stabil_ved_datoendring(self):
         reg = hid.tom(); a = ider(hid.koble(reg, data()))

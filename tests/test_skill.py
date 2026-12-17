@@ -118,6 +118,29 @@ class Bevisvurdering(unittest.TestCase):
         self.assertEqual(self.m.samlet({"bevis": 4, "identitet": 2}), 2)
 
 
+class Kildeavhengighet(unittest.TestCase):
+    def setUp(self):
+        self.m = last("bevisvurdering", os.path.join(ROT, "scripts", "bevisvurdering.py"))
+
+    def test_felles_opphav_teller_en_gang(self):
+        v = [{"avhengighetstype": "felles_opphav", "opphav": "tapsliste X"},
+             {"avhengighetstype": "felles_opphav", "opphav": "tapsliste X"},
+             {"avhengighetstype": "avledet", "opphav": "tapsliste X"}]
+        self.assertEqual(self.m.uavhengige(v), 1)
+
+    def test_uavhengige_telles_hver(self):
+        v = [{"avhengighetstype": "original", "kilde_id": "SRC-1"}, {"avhengighetstype": "uavhengig", "kilde_id": "SRC-2"},
+             {"avhengighetstype": "ukjent", "kilde_id": "SRC-3"}]
+        self.assertEqual(self.m.uavhengige(v), 2)
+
+    def test_ugyldig_type_og_dato(self):
+        f, a = self.m.valider({"kildetype": "B", "bevis": 2, "begrunnelse": "x", "avhengighetstype": "kanskje", "vurdert": "17.12.2026"})
+        self.assertTrue(any("avhengighetstype" in x for x in f))
+        self.assertTrue(any("vurdert" in x for x in f))
+        _, a = self.m.valider({"kildetype": "B", "bevis": 2, "begrunnelse": "x", "avhengighetstype": "avledet"})
+        self.assertTrue(any("opphav" in x for x in a))
+
+
 class LatexMal(unittest.TestCase):
     def test_mal_har_bare_generelle_bibposter(self):
         t = open(os.path.join(ROT, "assets", "latex", "lag_latex.py"), encoding="utf-8").read()

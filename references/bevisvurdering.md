@@ -31,3 +31,24 @@ Skalaen 0–4 er en arbeidsskala for prosjektet, ikke en etablert genealogisk st
 - Ved bevis eller identitet ≤ 2: skriv hvem som sier det («ifølge …»), ikke det som fakta.
 - Ikke omklassifiser alle hendelser mekanisk. Vurder dem når de faktisk gjennomgås.
 - Ikke la en original være automatisk pålitelig. Vurder hvem som skrev, når og hvorfor.
+
+## Kildeavhengighet
+
+Tre gjengivelser av ett dokument er ikke tre uavhengige kilder. Hver vurdering kan derfor ha:
+
+| avhengighetstype | betyr | eksempel (generelt) |
+|---|---|---|
+| original | kilden er selv opphavet | kirkebokinnførselen |
+| avledet | gjengir en annen kilde | Digitalarkivets transkripsjon av innførselen; en bok som siterer et brev |
+| felles_opphav | bygger på samme opphav som en annen kilde | to aviser som trykker samme pressetekst; flere nettdatabaser fra samme tapsliste; bøker og foredrag av samme forfatter |
+| uavhengig | eget opphav | en folketelling og en kirkebok for samme person |
+| ukjent | ikke vurdert | et register som ikke oppgir kilde |
+
+`opphav` sier hva en avledet kilde eller en kilde med felles opphav bygger på. `uavhengige()` teller hvor mange uavhengige opphav en påstand har. Avhengige kilder teller én gang, og ukjent avhengighet teller ikke.
+
+Typiske feller: et slektstre som bygger på bygdeboka, en transkripsjon og bildet den er laget fra, en lokalhistoriker som skriver om samme hendelse i flere bøker, og nettsteder som deler samme database.
+
+## Permanente ID-er
+
+Vurderinger knyttes til hendelser og kilder med permanente ID-er (`EVT-000001`, `SRC-000001`), ikke til radnummer, dato eller tekst. Se `scripts/hendelses_id.py`: et ID-register ved siden av dataene kobler hendelser til ID-er også etter tekst- og datoretting og omsortering. Slettede ID-er gjenbrukes aldri.
+

@@ -21,6 +21,16 @@ Felter i en vurdering (alle valgfrie unntatt kildetype, bevis og begrunnelse):
   motstrid     tekst: hvilke kilder sier noe annet
   avhengighet  tekst: bygger kilden på en annen kilde som allerede er brukt?
   begrunnelse  tekst (påkrevd)
+  avhengighetstype  original | avledet | felles_opphav | uavhengig | ukjent
+               original      = kilden er selv opphavet (et dokument, en innførsel)
+               avledet       = gjengir en annen kilde (avskrift, transkripsjon, bok som siterer)
+               felles_opphav = bygger på samme opphav som en annen brukt kilde (to aviser med
+                               samme pressetekst, tre nettsteder fra samme tapsliste)
+               uavhengig     = eget opphav, uavhengig av de andre kildene for påstanden
+               ukjent        = ikke vurdert eller ikke mulig å avgjøre
+  opphav       tekst eller kilde-ID: hva en avledet/felles-opphav-kilde bygger på
+  vurdert      dato for siste vurdering (ÅÅÅÅ-MM-DD)
+  kilde_id     valgfri kilde-ID når vurderingen gjelder én av flere kilder til samme hendelse
 
 Prinsipper (inspirert av Genealogical Proof Standard, ikke en offisiell implementasjon):
 - En originalkilde er ikke automatisk pålitelig; vurder hvem som skrev og hvorfor.
@@ -29,7 +39,9 @@ Prinsipper (inspirert av Genealogical Proof Standard, ikke en offisiell implemen
 - Den svakeste av bevis og identitet avgjør hvor bastant teksten kan være.
 - Avhengige kilder teller ikke som uavhengig bekreftelse.
 """
+import re
 KILDETYPER = {"O", "A", "K", "B", "M", "R"}
+AVHENGIGHET = {"original", "avledet", "felles_opphav", "uavhengig", "ukjent"}
 SKALA = range(0, 5)
 SBT = {"S", "B", "T"}
 PAAKREVD = ("kildetype", "bevis", "begrunnelse")
@@ -48,6 +60,13 @@ def valider(v, sbt=None):
     for k in ("bevis", "identitet"):
         if k in v and v[k] not in SKALA:
             feil.append(f"{k} må være 0–4, ikke {v[k]!r}")
+    at = v.get("avhengighetstype")
+    if at is not None and at not in AVHENGIGHET:
+        feil.append(f"ugyldig avhengighetstype {at!r}")
+    if at in ("avledet", "felles_opphav") and not v.get("opphav"):
+        adv.append(f"avhengighetstype {at} uten opphav")
+    if "vurdert" in v and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v["vurdert"])):
+        feil.append("vurdert må være ÅÅÅÅ-MM-DD")
     if sbt is not None and sbt not in SBT:
         feil.append(f"ugyldig S/B/T {sbt!r}")
     if kt in FORVENTET_SBT and sbt in SBT and sbt not in FORVENTET_SBT[kt]:
@@ -66,3 +85,16 @@ def samlet(v):
 
 if __name__ == "__main__":
     print(__doc__)
+
+
+def uavhengige(vurderinger):
+    """Antall uavhengige opphav blant flere vurderinger av samme påstand: kilder med samme
+    opphav (felles_opphav/avledet) telles én gang. Ukjent avhengighet telles ikke som uavhengig."""
+    opphav = set()
+    for v in vurderinger:
+        at = v.get("avhengighetstype", "ukjent")
+        if at in ("original", "uavhengig"):
+            opphav.add(v.get("kilde_id") or v.get("begrunnelse"))
+        elif at in ("avledet", "felles_opphav"):
+            opphav.add(v.get("opphav"))
+    return len(opphav)

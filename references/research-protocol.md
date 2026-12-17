@@ -33,6 +33,23 @@ bare de referansene oppdraget ditt trenger. Ikke les hele forskningsarkivet.
 | `identity_confidence` | Er personen i kilden den samme som i slektstreet? | 0–4 (prosjektets `identitet`) |
 | `conclusion_confidence` | Holder den genealogiske konklusjonen? | 0–4 (prosjektets `bevis`) |
 
+## Status for hypoteser
+
+Bruk én av disse, og begrunn den. Ikke bland status for en hypotese med bevisstyrken til én kilde.
+
+| Status | Betyr | Krav |
+|---|---|---|
+| Dokumentert | Hypotesen står direkte i en pålitelig kilde | Original lest; identitet ≥ 3 |
+| Sannsynlig | Flere uavhengige indisier peker samme vei, ingen motstrid | Minst to uavhengige opphav |
+| Mulig | Forenlig med kildene og har minst ett positivt indisium | – |
+| Utilstrekkelig dokumentert | Verken støttet eller motsagt av kildene som er lest | Oppgi hva som mangler |
+| Svekket | Det finnes opplysninger som gjør den mindre sannsynlig, men ikke umulig | Nevn opplysningene |
+| Avkreftet | Konkrete motbevis gjør den **uforenlig** med dokumentasjonen | Nevn motbeviset og kilden |
+
+Fravær av en opplysning (et manglende farsnavn, en person som ikke var forlover) er aldri motbevis i seg
+selv. Det kan i beste fall svekke en hypotese. Undersøk alltid argumentene **for** en hypotese like
+grundig som argumentene mot.
+
 Kildetypen følger prosjektets kategorier: S/B/T for hendelsen, og O/A/K/B/M/R for kilden
 (se `bevisvurdering.md`). Ikke innfør nye kategorier.
 
@@ -80,6 +97,44 @@ eller lagret i cachen.
 - Alle påstander i resultatet har en kildehenvisning eller er merket som tolkning.
 - Usikre lesninger er merket på ordnivå.
 - Blokkerte spor er beskrevet med årsak (innlogging, captcha, sperre, ikke skannet).
+
+## Oppdragspakker og tokenbudsjett
+
+Hovedagenten lager en liten pakke per oppdrag (`scripts/oppdragspakke.py`), slik at spesialisten ikke leser
+hele forskningsarkivet:
+
+```
+oppdrag/<id>/
+  oppdrag.md            spørsmål, avgrensning, hva som allerede er lest, hvor svaret skal leveres
+  kilder.json           kilde-ID-er (SRC-…), arkivreferanser, url-er og cache-nøkler
+  observasjoner.json    relevante utdrag fra prosjektets data (ikke hele datasettet)
+  bilder/               lenker til bilder i kildecachen, med nøytrale filnavn
+  transkripsjoner/      tidligere lesninger (gis ikke til en blind paleograf)
+  resultater/           her skriver spesialisten
+```
+
+Store originalbilder dupliseres ikke: `bilder/` inneholder lenker (symlink) til `kildecache/`.
+
+Veiledende tokenbudsjett per oppdrag (inn-tokens, nye, uten cache-lesing). Budsjettet avbryter aldri
+verdifull forskning, men et oppdrag som går over, skal si hvorfor i sammenfatningen.
+
+| Agent | Budsjett |
+|---|---|
+| paleographer | 15–30k |
+| norwegian-/swedish-archivist, war-historian, newspaper-researcher, historical-geographer, photo-historian | 30–60k |
+| genealogist | 40–80k |
+| evidence-reviewer | 30–60k |
+| book-editor | 30–60k |
+| data-auditor | 20–50k |
+
+Mål forbruket med `scripts/agentbruk.py` (skiller input, output, cache creation, cache reads og beregnet
+listepris). Faktisk belastning på abonnement vises ikke i disse tallene; se `/usage`.
+
+## Blindlesning
+
+En lesning er **blind** bare hvis paleografen ikke kjenner forventet navn, tidligere lesning eller
+konklusjon. Filnavn og oppdragstekst skal være nøytrale (`side.jpg`, `utsnitt.jpg`, `utsnitt-2x.jpg`,
+`utsnitt-kontrast.jpg`). Hvis oppdraget røper forventet svar, registreres lesningen som **ikke blind**.
 
 ## Kildecache
 

@@ -44,6 +44,10 @@ Les først `{{SKILL_DIR}}/references/research-protocol.md` (regler, de tre sikke
 - Ingen e-post, skjemaer, bestillinger, betalinger eller kontoer. Ingen omgåelse av innlogging, captcha eller sperrer. Ingen arkivsøk på levende personer.
 - Lever resultatet i standardformatet og avslutt med en kort sammenfatning til hovedagenten.
 
+## Budsjett
+
+Veiledende 30–60k nye inn-tokens. Les oppdragspakken (`oppdrag.md`, `kilder.json`, `observasjoner.json`) i stedet for hele forskningsarkivet. Går du over budsjettet, si hvorfor i sammenfatningen. Budsjettet stopper ikke verdifull forskning.
+
 ## Ferdig når
 
 - Spørsmålet er besvart med kildebelegg, eller søkeomfanget er dokumentert så presist at arbeidet kan fortsette uten gjentakelse.

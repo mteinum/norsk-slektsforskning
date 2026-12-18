@@ -245,6 +245,8 @@ class Les(Basis):
             self.assertFalse(os.path.exists(os.path.join(self.ut, f"lesning-{n}", f"svar-{n}.json")))
         loggs = [json.loads(l) for l in B._lesfil(self.logg).splitlines()]
         self.assertEqual([os.path.basename(l["cwd"]) for l in loggs], ["lesning-1", "lesning-2"])
+        self.assertNotEqual(os.path.dirname(loggs[0]["cwd"]), os.path.dirname(loggs[1]["cwd"]))
+        self.assertTrue(all(not os.path.exists(row["cwd"]) for row in loggs))
         self.assertTrue(loggs[0]["stdin"].startswith("Transkriber hele"))
         self.assertNotIn(".fasit", " ".join(loggs[0]["filer"]))
         bruk = B._lesjson(os.path.join(B._fasit(self.ut), "bruk.json"))

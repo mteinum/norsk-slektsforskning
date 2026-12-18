@@ -82,6 +82,28 @@ def legg_til(d, fil, post):
     _skriv(p, data)
 
 
+def tilgjengelig(cache, nøkkel):
+    """Del verifiserte nøkler, aldri private filstier eller identifiserende merknader."""
+    from pathlib import Path
+    import hashlib
+    rot = Path(cache).resolve()
+    resultat = []
+    for navn, post in _json(rot / "index.json", {}).items():
+        if navn != nøkkel and not navn.startswith(nøkkel + "/"):
+            continue
+        fil = (rot / post["fil"]).resolve()
+        if rot not in fil.parents or not fil.is_file():
+            raise ValueError("Manglende eller ugyldig cachefil")
+        with fil.open("rb") as f:
+            h = hashlib.sha256()
+            for bit in iter(lambda: f.read(65536), b""):
+                h.update(bit)
+        if h.hexdigest() != post["sha256"]:
+            raise ValueError("Cachefilen har endret seg")
+        resultat.append(navn)
+    return sorted(resultat)
+
+
 def main(argv=None):
     a = argparse.ArgumentParser()
     s = a.add_subparsers(dest="k", required=True)
@@ -91,6 +113,7 @@ def main(argv=None):
     x.add_argument("--cache"); x.add_argument("--nokkel")
     x = s.add_parser("kilde"); x.add_argument("dir"); x.add_argument("--id", required=True)
     x.add_argument("--referanse", default=""); x.add_argument("--url", default=""); x.add_argument("--cache-nokkel", default="")
+    x.add_argument("--cache", help="List verifiserte nøkler i vanlig oppdragspakke")
     x = s.add_parser("observasjon"); x.add_argument("dir"); x.add_argument("--tekst", required=True)
     x.add_argument("--event", default=""); x.add_argument("--kilde", default="")
     v = a.parse_args(argv)
@@ -99,7 +122,15 @@ def main(argv=None):
     elif v.k == "bilde":
         print("\n".join(bilde(v.dir, v.kilde, v.utsnitt, v.cache, v.nokkel)))
     elif v.k == "kilde":
-        legg_til(v.dir, "kilder.json", {"source_id": v.id, "referanse": v.referanse, "url": v.url, "cache_nokkel": v.cache_nokkel})
+        rad = {"source_id": v.id, "referanse": v.referanse, "url": v.url, "cache_nokkel": v.cache_nokkel}
+        if v.cache:
+            with open(os.path.join(v.dir, "oppdrag.md"), encoding="utf-8") as f:
+                if "paleographer" in f.read().casefold():
+                    a.error("Kildeliste skal ikke følge blindleser")
+            if not v.cache_nokkel.strip("/ "):
+                a.error("Oppgi --cache-nokkel")
+            rad["tilgjengelig"] = tilgjengelig(v.cache, v.cache_nokkel.rstrip("/"))
+        legg_til(v.dir, "kilder.json", rad)
     else:
         legg_til(v.dir, "observasjoner.json", {"event_id": v.event, "source_id": v.kilde, "tekst": v.tekst})
     return 0

@@ -235,6 +235,12 @@ def systemprompt(skilldir=ROT):
 
 
 # ---------------------------------------------------------------- forbered
+def forurenset_sti(sti):
+    deler = os.path.realpath(sti).lower().split(os.sep)
+    return any(n in ("scratchpad", ".claude", "oppdrag") or
+               n.startswith(("claude-", "slekt-", "-users-", "-home-")) for n in deler)
+
+
 def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
     if not _ok_magick():
         raise SystemExit("feil: ImageMagick (magick) mangler")
@@ -243,6 +249,12 @@ def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
         raise SystemExit(f"feil: finner ikke {bilde}")
     if antall < 1:
         raise SystemExit("feil: --antall må være ≥ 1")
+    try:
+        termer = _les_termer(forventet) if forventet else []
+    except (OSError, UnicodeError):
+        raise SystemExit("feil: kan ikke lese --forventet-fil som UTF-8") from None
+    if ut and forurenset_sti(ut):
+        raise SystemExit("feil: prosjektspor i --ut. Bruk en nøytral midlertidig mappe.")
     if ut:
         ut = os.path.abspath(ut)
         if os.path.exists(ut) and os.listdir(ut):
@@ -299,7 +311,6 @@ def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
         lesere[navn] = sorted(os.listdir(d))
     shutil.rmtree(lag)
 
-    termer = _les_termer(forventet) if forventet else []
     _skriv(os.path.join(fasit, "forventet.txt"), "\n".join(termer) + ("\n" if termer else ""))
     manifest = {"verktoy": "blindlesning.py", "kilde": bilde, "sha256": sha256(bilde), "originalstorrelse": [bredde, høyde],
                 "utsnitt": [x0, y0, x1, y1] if utsnitt else None,
@@ -363,6 +374,9 @@ def kontroll(mappe, isolasjon="auto"):
     m = _manifest(mappe)
     termer = _termer(mappe)
     funn, advarsler, feil = [], [], []
+    if forurenset_sti(mappe):
+        funn.append({"leser": "alle", "sted": "prosjektsti", "term": "[skjult]",
+                     "funnet": "[skjult]", "type": "prosjektspor"})
     if not termer:
         advarsler.append("ingen forventede termer er registrert; lekkasje av navn/steder/datoer kan ikke kontrolleres")
     img_ok = _ok_magick()
@@ -533,8 +547,22 @@ def les(mappe, modell="opus", maks_usd=1.0, maks_runder=8, isolasjon="auto", cla
         d = os.path.join(mappe, navn)
         nr = navn.split("-")[1]
         start = datetime.datetime.now(datetime.timezone.utc)
-        p = subprocess.run(kommando, cwd=d, input=_lesfil(os.path.join(d, "instruks.txt")),
-                           capture_output=True, text=True, timeout=1800)
+        if not re.fullmatch(r"lesning-[1-9][0-9]*", navn) or os.path.islink(d):
+            raise SystemExit("feil: ugyldig lesemappe")
+        # Ny arbeidsmappe per leser. Verken fasit, øktsti eller andre svar følger med.
+        with tempfile.TemporaryDirectory(prefix="les-", dir="/tmp" if os.name == "posix" else None) as rot:
+            if any(_finn_oppover(rot)) or _lekkasjer(_termer(mappe), os.path.realpath(rot)):
+                raise SystemExit("feil: midlertidig lesesti er ikke nøytral")
+            cwd = os.path.join(rot, navn)
+            os.mkdir(cwd)
+            for f in (*BILDEFILER, *REFERANSER, "instruks.txt", "systemprompt.md"):
+                shutil.copyfile(os.path.join(d, f), os.path.join(cwd, f))
+            env = os.environ.copy()
+            for felt in ("OLDPWD", "CLAUDE_PROJECT_DIR", "INIT_CWD"):
+                env.pop(felt, None)
+            env["PWD"] = cwd
+            p = subprocess.run(kommando, cwd=cwd, env=env, input=_lesfil(os.path.join(cwd, "instruks.txt")),
+                               capture_output=True, text=True, timeout=1800)
         sti = os.path.join(_fasit(mappe), f"svar-{nr}.json")
         _skriv(sti, p.stdout)
         _skriv(os.path.join(_fasit(mappe), f"stderr-{nr}.txt"), p.stderr)

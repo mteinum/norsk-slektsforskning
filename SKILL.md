@@ -37,7 +37,7 @@ Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag
 
 Ved oppstart av en forskningsrunde leser du siste status og eventuelt `forskning/kildetilganger.md`. Noter startpunkt før endringer. Ved knapp kvote bruker du sparsom profil og utsetter bokproduksjon med mindre brukeren ber om den. Før sluttstatus og bokcommit skal `data-auditor` kontrollere endringene etter [rundeavslutning](references/agent-workflows.md#rundeavslutning).
 
-Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
+Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, family-reconstructor, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
 
 ## Kildene og hva de brukes til
 
@@ -219,3 +219,10 @@ Skjøde, Auctionsskjøde, Panteobligation, Kjøbesum, Spd. (spesidaler), ort, ß
 Begynn med svaret på spørsmålene i 2–4 setninger. Deretter kommer en tidslinje eller tabell (opplysning, kilde, side og lenke, sikkerhet), uenighetene mellom kildene og det som fortsatt er ukjent, med forslag til hvor man kan lete videre. Legg ved utsnitt av kildene med bildetekster.
 
 Til PDF: skriv HTML og kjør `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf=UT.pdf file:///sti/rapport.html`. Bruk `max-height` på bildene, så det ikke blir én side per bilde. Se over sidene med `pdftoppm -r 45 -png`.
+
+## Avstemming og videreføring
+
+- Bruk family-reconstructor før genealogist ved uklare søskenflokker. Se [kandidatfamilier, kildeopphav og rundelogg](references/familier.md). Hold eksterne tips tilbake i første pass.
+- Bruk oppdragspakke.py kilde med --cache og --cache-nokkel for tidligere bilder og utsnitt. Før leveranser under samme nøkkel med egne undernøkler. Ikke vis fasit eller kildeliste til blindlesere.
+- Sjekk faktisk agentstatus før omstart. En ventende skallkommando eller en forsinket sluttmelding avgjør ikke om agenten fortsatt arbeider.
+- Ved avvist bilde, sjekk [tilgang og bildenummer](references/arkivtilgang.md). Hold alle nettleserhandlinger hos hovedagenten.

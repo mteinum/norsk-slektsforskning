@@ -77,13 +77,29 @@ def tidsrom(verdi):
     return start, date(år, måned, calendar.monthrange(år, måned)[1])
 
 
-def avvik(data):
+def opphavsgrupper(rad, streng=False):
+    """Tell bare eksplisitt relevante og uavhengig vurderte opplysninger i nytt format."""
+    opphav = rad.get("opphav", [])
+    if not isinstance(opphav, list):
+        return set()
+    if all(isinstance(v, str) for v in opphav):
+        return set() if streng else {v.strip().casefold() for v in opphav if v.strip()}
+    grupper = set()
+    for v in opphav:
+        if not isinstance(v, dict) or not all(isinstance(v.get(k), str) and v[k].strip()
+                                              for k in ("gruppe", "kilde", "grunn")):
+            raise ValueError("Oppgi gruppe, kilde og grunn for hvert opphav")
+        if v.get("støtter_kobling") is True and v.get("uavhengig") is True:
+            grupper.add(v["gruppe"].strip().casefold())
+    return grupper
+
+
+def avvik(data, streng=False):
     personer, koblinger = modell(data)
     funn = []
     for nr, a in koblinger.items():
         if a["status"] == "sannsynlig":
-            opphav = a.get("opphav", [])
-            if not isinstance(opphav, list) or len({v.strip().casefold() for v in opphav if v.strip()}) < 2 or a.get("motstrid"):
+            if len(opphavsgrupper(a, streng)) < 2 or a.get("motstrid"):
                 funn.append(f"Nr. {nr} trenger kontroll av uavhengige opphav og motstrid")
     grupper = {}
     for i, rad in enumerate(data.get("PASTANDER", []), 1):
@@ -136,11 +152,15 @@ def main():
     g = a.add_mutually_exclusive_group()
     g.add_argument("--skriv", type=Path, help="oppdater generert .tex-fil")
     g.add_argument("--sjekk", type=Path, help="sjekk tidligere generert .tex-fil")
+    a.add_argument("--streng", action="store_true", help="Krev grupperte opphav for sannsynlig anetap")
     x = a.parse_args()
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             data = runpy.run_path(str(x.data))
-        feil = avvik(data)
+        if any(r.get("status") == "sannsynlig" and isinstance(r.get("opphav"), list)
+               and any(isinstance(v, str) for v in r["opphav"]) for r in data.get("ANETAP", [])):
+            print("Tekstliste med opphav. Uavhengighet er ikke kontrollert. Bruk --streng.", file=sys.stderr)
+        feil = avvik(data, streng=x.streng)
         if feil:
             print("\n".join(feil), file=sys.stderr)
             return 1

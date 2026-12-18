@@ -17,7 +17,7 @@ class Oppstart(unittest.TestCase):
             cmd.append("--opprett")
             r = subprocess.run(cmd, capture_output=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(len(list((rot / ".claude/agents").glob("*.md"))), 12)
+            self.assertEqual(len(list((rot / ".claude/agents").glob("*.md"))), 13)
             self.assertFalse((rot / ".claude/settings.json").exists())
             self.assertEqual(subprocess.check_output(["git", "remote"], cwd=rot), b"")
             fil = rot / "privat/ny fil.txt"

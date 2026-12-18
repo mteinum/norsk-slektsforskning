@@ -157,3 +157,7 @@ En utledet dato er aldri en transkripsjon.
 
 Lovlig lagrede originalbilder legges i prosjektets cache med metadata, slik at de ikke hentes to ganger
 (se `scripts/kildecache.py`). Før du henter et bilde: slå det opp i cachen.
+
+## Avstemming før levering
+
+Oppgi om du selv leste bildet, brukte en tidligere lesning med referanse til utsnitt eller bare leste en transkripsjon. Gjengi feltets ordlyd. Forskningslederen kontrollerer side, nummer og dato mot utsnittet. Ved null treff oppgi forventet dekning, tidsrom, meldepraksis, uleste deler og alternativ registrering. Vurder fraværets betydning separat for sted, identitet og slektskap. En sperret side er et hull i søket.

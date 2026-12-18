@@ -34,6 +34,7 @@ code.claude.com/docs/en/sub-agents (desember 2026).
 | war-historian | opus | samme | tapsmeldinger, fangearkiver, domstoler, krigsdagbøker | å tilskrive personer kamphandlinger uten kilde |
 | newspaper-researcher | sonnet | samme | NB-aviser, annonser, felles opphav | bøker med NB-tilgang |
 | paleographer | opus | Read, Bash, Write | diplomatisk transkripsjon, blindlesning | søk, identitetsvurdering |
+| family-reconstructor | sonnet | Read | søsken, barnetall og kandidatfamilier | nye kildesøk og avgjørelser om aner |
 | genealogist | opus | Read, Grep, Glob, Bash, Write | identitet, husstander, FAN, motstrid | store arkivsøk |
 | historical-geographer | sonnet | Read, Grep, Glob, Bash, Write, WebFetch, WebSearch | steder, eiendom, grenser, GeoJSON | personidentifikasjon |
 | photo-historian | sonnet | samme | datering, proveniens, metadata | identifikasjon ved utseende |

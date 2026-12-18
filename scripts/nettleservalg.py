@@ -120,7 +120,35 @@ def slipp(fil):
         os.rmdir(os.path.dirname(fil))
 
 
+def valgt_url(url, domener, kjør=_osascript):
+    """Søk kun etter én uttrykkelig valgt offentlig HTTPS-adresse uten parametre."""
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+(?:/[A-Za-z0-9_./~-]*)?", url) or not domene_godkjent(url, domener):
+        return None, "Velg en HTTPS-adresse på godkjent domene uten parametre."
+    skript = '''set funnet to ""
+tell application "Google Chrome"
+  repeat with vindu in windows
+    repeat with f in tabs of vindu
+      considering case
+        if (URL of f as text) is equal to "ADRESSE" then
+          if funnet is not "" then return "flere"
+          set funnet to (id of f as text)
+        end if
+      end considering
+    end repeat
+  end repeat
+end tell
+return funnet'''
+    try:
+        svar = kjør(skript.replace("ADRESSE", url))
+    except Exception:
+        return None, "Fanesøk feilet."
+    if not re.fullmatch("[1-9][0-9]*", svar):
+        return None, "Forventet nøyaktig én fane med valgt URL."
+    return svar, domene(url)
+
+
 def main():
+    import sys
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chrome", action="store_true",
                         help="Claude har funnet Claude in Chrome-verktøy i denne økten.")
@@ -128,7 +156,9 @@ def main():
                         help="Brukeren har uttrykkelig tillatt AppleScript for valgt TAB.")
     parser.add_argument("--manuell", action="store_true",
                         help="Utelukk all nettleserstyring, også når andre flagg er satt.")
-    parser.add_argument("--aktiv-fane", action="store_true",
+    valg = parser.add_mutually_exclusive_group()
+    valg.add_argument("--valgt-url", action="store_true", help="Med godkjenning, les eksakt URL fra standard input.")
+    valg.add_argument("--aktiv-fane", action="store_true",
                         help="Brukeren har uttrykkelig godkjent bruk av den aktive Chrome-fanen for oppdraget.")
     parser.add_argument("--domener", default="",
                         help="Kommaseparerte domener oppdraget gjelder (f.eks. riksarkivet.se).")
@@ -145,16 +175,18 @@ def main():
         if status != "ok":
             slipp(a.kontroller_fane)
         print(json.dumps({"status": status}, ensure_ascii=False)); return
-    if a.aktiv_fane and not a.manuell:
+    if (a.aktiv_fane or a.valgt_url) and not a.manuell:
         if platform.system() != "Darwin" or not shutil.which("osascript"):
             print(json.dumps({"kanal": "manuell", "grunn": "AppleScript krever macOS og osascript."}, ensure_ascii=False)); return
         if not domener:
             print(json.dumps({"kanal": "manuell", "grunn": "Oppgi --domener for oppdraget."}, ensure_ascii=False)); return
-        fane_id, info = aktiv_fane(domener)
+        if a.valgt_url and not a.applescript:
+            parser.error("--valgt-url krever --applescript")
+        fane_id, info = valgt_url(sys.stdin.readline().strip(), domener) if a.valgt_url else aktiv_fane(domener)
         if not fane_id:
             print(json.dumps({"kanal": "manuell", "grunn": info}, ensure_ascii=False)); return
         fil = lagre_midlertidig(fane_id)
-        print(json.dumps({"kanal": "applescript", "grunn": f"Aktiv fane på {info} er godkjent av brukeren for dette oppdraget.",
+        print(json.dumps({"kanal": "applescript", "grunn": f"Valgt fane på {info} er godkjent av brukeren for dette oppdraget.",
                           "domene": info, "fanefil": fil}, ensure_ascii=False)); return
     kanal, grunn = velg(chrome=a.chrome, applescript=a.applescript, manuell=a.manuell)
     print(json.dumps({"kanal": kanal, "grunn": grunn}, ensure_ascii=False))

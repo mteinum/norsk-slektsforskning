@@ -6,7 +6,7 @@ AG = os.path.join(ROT, "agents")
 INST = os.path.join(ROT, "scripts", "installer-agenter.py")
 
 FORVENTET = {"norwegian-archivist", "swedish-archivist", "finnish-archivist", "war-historian", "newspaper-researcher",
-             "paleographer", "genealogist", "historical-geographer", "photo-historian",
+             "paleographer", "family-reconstructor", "genealogist", "historical-geographer", "photo-historian",
              "evidence-reviewer", "book-editor", "data-auditor"}
 MODELLER = {"sonnet", "opus", "haiku", "fable", "inherit"}
 VERKTØY = {"Read", "Grep", "Glob", "Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch",

@@ -12,6 +12,7 @@ Bruk:
 Statusflyt: Identifisert → Utkast klart → Godkjent → Sendt → Avventer svar → Tilbud mottatt
             → Bestilt → Mottatt → Transkribert → Analysert → Integrert
 «Sendt» krever «Dato sendt»; status etter «Avventer svar» krever «Dato besvart».
+«Lokal filreferanse» regnes fra mappen som inneholder CSV-filen. Skill flere stier med semikolon.
 Verktøyet sender ingenting. Det fører bare registeret.
 """
 import csv, os, re, sys
@@ -55,6 +56,8 @@ def sjekk(fil, rader):
     base = os.path.dirname(os.path.abspath(fil))
     for r in rader:
         i = r["ID"]
+        if not i.strip() or i.strip().startswith("-"):
+            feil.append("Tom eller ugyldig ID")
         if i in sett:
             feil.append(f"{i}: duplikat-ID")
         sett.add(i)
@@ -81,9 +84,19 @@ def sjekk(fil, rader):
 
 
 def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     fil, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+    if cmd in ("add", "set"):
+        if not args or not args[0].strip() or args[0].strip().startswith("-"):
+            sys.exit("Oppgi en ID som ikke begynner med bindestrek.")
+        if any(p.startswith("ID=") or "=" not in p for p in args[1:]):
+            sys.exit("Bruk felt=verdi. ID oppgis bare som eget argument.")
+    elif cmd in ("init", "check", "md") and args:
+        sys.exit(__doc__)
     rader = les(fil)
     if cmd == "init":
         if rader:

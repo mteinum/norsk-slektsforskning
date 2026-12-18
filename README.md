@@ -67,7 +67,7 @@ Claude bruker nettleserens innloggede økter. Gi bare tilgang til nettstedene du
 
 **3. Kjøre JavaScript i en bestemt Chrome-fane på Mac** – for avansert bruk
 
-[chrome-js.sh](scripts/chrome-js.sh) bruker AppleScript (`osascript`) og en fane-ID. Skriptet krever ingen Chrome-utvidelse, men forutsetter at nettleserstyring er tillatt. Bare denne metoden krever «Allow JavaScript from Apple Events» i Chrome. Slå av innstillingen etter bruk. På en administrert maskin bør du avklare dette med IT før du aktiverer det.
+[chrome-js.sh](scripts/chrome-js.sh) bruker AppleScript (`osascript`) og en fane-ID. Skriptet krever ingen Chrome-utvidelse, men forutsetter at nettleserstyring er tillatt. Bare denne metoden krever «Allow JavaScript from Apple Events» i Chrome. Slå av innstillingen etter bruk.
 
 ### For å bygge slektsboka
 

@@ -79,7 +79,10 @@ def main():
     parser.add_argument("grunnlag", type=Path)
     parser.add_argument("--data", type=Path, default=Path("kode/personer.py"))
     parser.add_argument("--session", help="Valgfri Claude-økt for kostnad ved slutt")
+    parser.add_argument("--funn", type=Path, help="Lokal JSON-logg for kun denne runden")
     args = parser.parse_args()
+    if args.funn and args.kommando != "slutt":
+        parser.error("--funn brukes ved slutt")
     if args.session and args.kommando != "slutt":
         parser.error("--session brukes ved slutt")
     try:
@@ -92,6 +95,9 @@ def main():
             return
         før = json.loads(args.grunnlag.read_text(encoding="utf-8"))
         resultat = sammenlign(før, nå)
+        if args.funn:
+            valider = runpy.run_path(str(Path(__file__).with_name("forskningslogg.py")))["kontroller"]
+            resultat["loggposter"] = valider(json.loads(args.funn.read_text(encoding="utf-8")))
         if args.session:
             cmd = [sys.executable, Path(__file__).with_name("agentbruk.py"), "--session", args.session,
                    "--fra", før["utc"], "--til", nå["utc"], "--format", "json", "--uten-kandidater"]

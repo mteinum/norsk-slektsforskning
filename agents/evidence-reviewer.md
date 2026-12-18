@@ -54,3 +54,5 @@ Veiledende 30–60k nye inn-tokens. Les oppdragspakken (`oppdrag.md`, `kilder.js
 - Spørsmålet er besvart med kildebelegg, eller søkeomfanget er dokumentert så presist at arbeidet kan fortsette uten gjentakelse.
 - Usikkerhet er angitt separat for transkripsjon, identitet og konklusjon.
 - Blokkerte spor har årsak og forslag til lovlig alternativ.
+
+Kontroller om hvert opphav støtter selve påstanden eller bare en forutsetning. Samle avskrifter og felles informanter. Begrunn eventuelle ukjente avhengigheter, og prøv konklusjonen uten det svakeste opphavet. Se `{{SKILL_DIR}}/references/familier.md`.

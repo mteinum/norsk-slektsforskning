@@ -6,7 +6,7 @@ En [Claude Code](https://claude.com/claude-code)-skill for slektsforskning og ei
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og pantebøker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).
 
-**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag), [se hva de tolv agentene gjør](#hvilken-agent-trenger-du) eller [les hva det koster](#hva-koster-det-å-bruke-denne-skillen).
+**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag), [se hva de tretten agentene gjør](#hvilken-agent-trenger-du) eller [les hva det koster](#hva-koster-det-å-bruke-denne-skillen).
 
 ## Forutsetninger
 
@@ -93,7 +93,7 @@ git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/nors
 
 ## Fra første spørsmål til ferdig slektsbok
 
-En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsmåte. Du kan bruke skillen alene til å planlegge et arkivsøk eller vurdere en kilde. For større oppgaver kan du installere tolv valgfrie **spesialistagenter**. Hver agent er en hjelper som arbeider i en egen kontekst med en avgrenset oppgave, egne instrukser og utvalgte verktøy.
+En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsmåte. Du kan bruke skillen alene til å planlegge et arkivsøk eller vurdere en kilde. For større oppgaver kan du installere tretten valgfrie **spesialistagenter**. Hver agent er en hjelper som arbeider i en egen kontekst med en avgrenset oppgave, egne instrukser og utvalgte verktøy.
 
 Du skriver på norsk til Claude i prosjektmappa. Claude kan velge en passende agent ut fra spørsmålet ditt, eller du kan be om en bestemt agent ved navn. Du trenger bare å starte én samtale.
 
@@ -123,7 +123,7 @@ cd "$prosjekt"
 python3 ~/.claude/skills/norsk-slektsforskning/scripts/installer-agenter.py plan --prosjekt .
 ```
 
-`plan` viser hva som vil skje uten å endre filer. Første gang skal du se tolv agenter merket `ny`. Kjør så følgende i samme terminalvindu.
+`plan` viser hva som vil skje uten å endre filer. Første gang skal du se tretten agenter merket `ny`. Kjør så følgende i samme terminalvindu.
 
 ```sh
 python3 ~/.claude/skills/norsk-slektsforskning/scripts/installer-agenter.py install --prosjekt .
@@ -189,6 +189,7 @@ Navnene i tabellen er de du kan bruke i samtalen. Klikk på et navn for å lese 
 | Hvor finner jeg dåpen, folketellingen eller skiftet i Norge? | [`norwegian-archivist`](agents/norwegian-archivist.md) | Sonnet |
 | Hvordan følger jeg en familie gjennom svenske husforhør og flyttelister? | [`swedish-archivist`](agents/swedish-archivist.md) | Sonnet |
 | Hvordan finner jeg riktig finsk sogn og følger en familie i kirkebøkene? | [`finnish-archivist`](agents/finnish-archivist.md) · [Kildeguide](references/finnish-archives.md) | Sonnet |
+| Hvordan kan jeg rekonstruere en søskenflokk eller kandidatfamilie? | [`family-reconstructor`](agents/family-reconstructor.md) | Sonnet |
 | Hva kan et fangekort fortelle om dommen og soningstiden? | [`war-historian`](agents/war-historian.md) | Opus |
 | Gjengir to aviser den samme dødsannonsen eller reportasjen? | [`newspaper-researcher`](agents/newspaper-researcher.md) | Sonnet |
 | Hva står det i den håndskrevne merknaden i margen? | [`paleographer`](agents/paleographer.md) | Opus |
@@ -353,3 +354,9 @@ python3 scripts/nettleservalg.py --aktiv-fane --domener riksarkivet.se
 ```
 
 som bare leser ID og vertsnavn for den aktive fanen (hele URL-en hentes ikke ut av Chrome), sjekker domenet mot oppdraget og holder ID-en i en midlertidig fil for økten. Lukker du fanen eller navigerer til et annet nettsted, stopper bruken. Manuell modus og eksplisitt `TAB` virker som før. Nettleserens sikkerhetsinnstillinger endres ikke; AppleScript krever at du selv har slått på «Allow JavaScript from Apple Events» i Chrome.
+
+## Når slektstreet har hull
+
+Be family-reconstructor lage en kandidatfamilie med alternative forklaringer før du sammenligner med andre slektstrær. [Eksempler og kommandoer](references/familier.md) viser hvordan du kan føre et søk uten treff, importere eksterne tips og kontrollere om to kilder bygger på samme opplysning. [Bilder og tilgang](references/arkivtilgang.md) forklarer visninger og fanegodkjenning.
+
+Bruk nøytral midlertidig mappe ved blindlesning. Prosjektstier kan røpe svaret. Standardmodus kan fortsatt laste brukerprofilen. Streng isolasjon krever egen API-nøkkel og kan koste penger.

@@ -57,8 +57,9 @@ Begrensninger (les dette):
   * Read-verktøyet er ikke sandkasset til cwd i vår kontroll; .fasit/ ligger i samme overmappe og kan i
     prinsippet leses hvis en leser gjetter stien. Lesemappenes stier inneholder ikke «.fasit», og systemprompten
     nevner den ikke, men dette er ikke en teknisk sperre.
-  * Delstrengkontrollen (≥4 tegn) gir falske positive for vanlige ord; det er bevisst (feil på den trygge siden).
-    I de kopierte referansefilene sjekkes bare hele termer, ikke delstrenger.
+  * Delstrengkontrollen (≥4 tegn) brukes på stier, filnavn, bildemetadata og ukjente filer i lesemappene.
+    Verktøyets egne faste tekster (instruks, systemprompt, referansekopier) og brukerens CLAUDE.md, memory og
+    skills sjekkes mot hele termer, fordi delstrenger der gir falske treff i vanlige ord («jeld» i «gjelder»).
   * En blindlesning med modell er aldri en uavhengig kilde: N lesninger av samme innførsel er én historisk kilde.
   * Sammenligningen er ordnivå (difflib) på diplomatisk del av svaret; den finner seksjonen med en enkel
     overskriftsheuristikk («diplomatisk» … «normalis»/«oversett»), ellers brukes hele svaret.
@@ -68,6 +69,7 @@ import argparse, datetime, difflib, glob, hashlib, json, os, re, shutil, shlex, 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BILDEFILER = ["bilde.jpg", "bilde-utsnitt.jpg", "bilde-utsnitt-2x.jpg", "bilde-kontrast.jpg"]
 REFERANSER = ["transcription.md"]   # research-protocol.md utelates: genealogiske eksempler og hypoteser kan påvirke lesningen
+VERKTOYTEKSTER = set(REFERANSER) | {"instruks.txt", "systemprompt.md"}
 FASIT = ".fasit"   # prefiks; den faktiske mappen får en tilfeldig endelse (.fasit-<hex>) som ikke kan gjettes
 
 
@@ -225,7 +227,8 @@ def systemprompt(skilldir=ROT):
               "markert med ramme), bilde-utsnitt.jpg, bilde-utsnitt-2x.jpg (forstørret), bilde-kontrast.jpg, "
               "og transcription.md. research-protocol.md er utelatt med vilje; hopp over henvisninger til den. Det finnes ingen oppdragspakke. Les ingenting utenfor "
               "arbeidsmappen. Begynn svaret med «blind: ja» eller «blind: nei» og skriv først den diplomatiske "
-              "transkripsjonen under overskriften «Diplomatisk transkripsjon», deretter «Normalisert» og «Norsk».\n")
+              "transkripsjonen under overskriften «Diplomatisk transkripsjon» i en kodeblokk (```), med linjeskift som i "
+              "originalen og kommentarer utenfor blokken, deretter «Normalisert» og «Norsk».\n")
     if ROT in tekst or os.path.expanduser("~") in tekst:
         raise SystemExit("feil: systemprompten inneholder stier")
     return tekst
@@ -399,9 +402,12 @@ def kontroll(mappe, isolasjon="auto"):
                     continue
                 if ROT in tekst or os.path.expanduser("~") in tekst:
                     funn.append({"leser": navn, "sted": f"sti i {rel}", "term": "(sti)", "funnet": "sti til skill/hjem", "type": "hel"})
-                ref = nm in REFERANSER
-                for t, f, typ in _lekkasjer(termer, tekst, delstrenger=not ref):
-                    funn.append({"leser": navn, "sted": f"tekst i {rel}" + (" (referansekopi, bare hele termer)" if ref else ""),
+                # Verktøyets egne faste tekster (instruks, systemprompt, referansekopier) sjekkes mot hele termer:
+                # delstrenger på 4 tegn gir falske treff i vanlige ord («jeld» i «gjelder»). Andre filer i
+                # lesemappen, stier, filnavn og metadata sjekkes også for delstrenger.
+                egen = nm in VERKTOYTEKSTER
+                for t, f, typ in _lekkasjer(termer, tekst, delstrenger=not egen):
+                    funn.append({"leser": navn, "sted": f"tekst i {rel}" + (" (verktøytekst, hele termer)" if egen else ""),
                                  "term": t, "funnet": f, "type": typ})
     # (b) git / CLAUDE.md oppover
     git, cl = _finn_oppover(mappe)
@@ -573,7 +579,34 @@ def diplomatisk(tekst):
         return linjer
     slutt = next((i for i in range(start + 1, len(linjer))
                   if re.search(r"normalis|oversett|norsk$", linjer[i], re.I) and len(linjer[i]) < 80), len(linjer))
-    return [l for l in linjer[start + 1:slutt] if l.strip() and not re.fullmatch(r"[-=_*\s]+", l)]
+    seksjon = linjer[start + 1:slutt]
+    # Foretrekk transkripsjonen i kodeblokk (```) eller `backticks`: kommentarer og bokstavsammenligninger
+    # som leseren skriver i samme seksjon, skal ikke inngå i ordnivå-sammenligningen.
+    blokk, inne = [], False
+    for l in seksjon:
+        if l.strip().startswith("```"):
+            inne = not inne
+            continue
+        if inne and l.strip():
+            blokk.append(l)
+    if blokk:
+        return blokk
+    # Inline-kode: bare spennene i første avsnitt som har kode (senere kommentarer kan sitere ord i backticks).
+    kode, avsnitt_har_kode = [], False
+    for l in seksjon:
+        if not l.strip():
+            if avsnitt_har_kode:
+                break
+            continue
+        spenn = [m_ for m_ in re.findall(r"`([^`]+)`", l) if len(m_.split()) >= 3]
+        if spenn:
+            kode += spenn
+            avsnitt_har_kode = True
+        elif avsnitt_har_kode:
+            break
+    if kode:
+        return [d for k in kode for d in k.split(" | ")]
+    return [l for l in seksjon if l.strip() and not re.fullmatch(r"[-=_*\s]+", l)]
 
 
 def tokens(linjer):

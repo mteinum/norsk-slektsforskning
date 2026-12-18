@@ -8,11 +8,12 @@
 
 ## Før v0.1.0 (release-blokkere, prioritert)
 
-1. **Merge av PR #5** (`utvikling/v0.1`) etter gjennomgang. Sluttkontroll gjennomført (266 tester på Python
-   3.9–3.15, ren installasjon, oppgradering, personvern).
-2. **Røyktest av `blindlesning.py les --kjor` med ekte `claude -p`** (én lesning, ca. 0,3 USD; krever godkjenning).
-   Flagg og JSON-format er bare testet mot en simulert `claude` og en tidligere manuell kjøring. Test både standard
-   og, hvis API-nøkkel finnes, streng isolasjon (`--bare`).
+1. ~~Merge av PR #5~~ Merget (b680dc4). Gjenstår: gjennomgang og merge av rettelsene fra røyktesten (lokal gren
+   `fix/blindlesning-delstreng`), deretter tag og release.
+2. ~~Røyktest av `blindlesning.py les --kjor` med ekte `claude -p`~~ Gjort 18.12.2026 (standard isolasjon, Opus,
+   syntetisk bilde): returkode 0, 0,197 USD, 6 runder, transkripsjon lik fasiten, grad B2. Den avdekket to feil som er
+   rettet (falsk delstrenglekkasje, kommentarer i diplomatisk uttrekk). Streng isolasjon (`--bare`) er ikke røyktestet
+   (krever API-nøkkel).
 3. ~~Gjennomgå README fra en ny brukers ståsted~~ Gjort i sluttkontrollen (ren klon, midlertidig HOME og
    prosjekt, alle lokale lenker og ankre OK).
 
@@ -25,6 +26,9 @@
 - P2 `agentbruk.py`: samme advarsel gjentas én gang per motstridende melding; slå sammen med antall.
 - P3 `agentbruk.py --session --tilknyttet svar.json`: samme kjørings JSONL kan stå som usikker kandidat (telles ikke).
 - P3 `tests/test_aktiv_fane.py`: ResourceWarning (fil ikke lukket) i én test.
+- P2 `blindlesning.py kontroller`: advar når lesemappas sti inneholder et git-repos navn, brukernavnet eller deler av
+  brukerens e-post (røyktesten: stien og e-posten røpet slektsnavnet; graden ble likevel riktig B2).
+- P3 `blindlesning.py sammenlign`: markdown viser kostnad med ulike antall desimaler (0.1966856 / 0.197).
 
 ## Bør gjøres (ikke blokkerende)
 

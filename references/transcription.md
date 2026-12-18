@@ -81,6 +81,11 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
 
 Kontrollen er statisk: den ser hva som ligger i mappene og brukerens filer, ikke hva en kjøring faktisk lastet.
 
+**Velg en nøytral plassering.** Leseren ser stien til arbeidsmappa. Bruk standardplasseringen (systemets
+midlertidige mappe, `mktemp -d`), ikke en mappe hvis sti inneholder prosjektnavn, slektsnavn eller brukernavn.
+I røyktesten (desember 2026) la operatøren lesemappa under en midlertidig mappe oppkalt etter slektsprosjektet,
+og leseren meldte at stien og brukerens e-post inneholdt et slektsnavn. Kontrollen ser bare etter de oppgitte termene.
+
 **Blindhetsgrader** (verktøyets vurdering; registreres for hver lesning):
 
 | Grad | Betydning | Begrensning |

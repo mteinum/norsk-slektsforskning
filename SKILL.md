@@ -67,6 +67,7 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
 - `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
 - `da-q.sh "param=…&param=…"` søker også i folketellingene, med lenker til `/en/census/person/`. Nyttige felter er `firstname`, `lastname`, `birth_year_from`/`to`, `birth_place`, `domicile`, `event_year_from`/`to` og `related_first_name`. `birth_date` og jokertegn virker ikke. **Viktig:** søket viser bare de første treffene på landsbasis. Bruk derfor alltid fylkesfilter `c%5B%5D=18` (Nordland), `19` (Troms) eller `20` (Finnmark), kildetype `sc%5B%5D=kb` (kirkebøker) eller `ft` (folketellinger) og rolle `roles%5B%5D=barn`, `brudgom` eller `brur`. Da kommer de lokale treffene fram. I treff med fødselsdato kan du søke etter selve datoen med grep, for eksempel `1846-09-09`. En husstand finner du ved å åpne personlenken og lese «Residents».
+- `csvkontroll.py fil.csv [--unik K] [--dato K] [--obligatorisk K] [--tillatt K=a,b] [--ref K=annen.csv:K]` eller `--spec spec.json`: kontrollerer kolonneantall, skilletegn, sitering, unike nøkler, datoer, obligatoriske felt, tillatte verdier og kryssreferanser; exit 1 ved funn.
 - `chrome-js.sh` er valgfritt på macOS og krever «Allow JavaScript from Apple Events». Bruk bare ved kanal `applescript` som beskrevet over.
 
 Lese sidene:

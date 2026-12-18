@@ -39,6 +39,8 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - `scripts/blindlesning.py`: verktøyets egne faste tekster (instruks, systemprompt, referansekopier) sjekkes mot hele
   termer; delstrengsøk ga falske lekkasjer i vanlige ord («jeld» i «gjelder») og stoppet gyldige kjøringer. Stier,
   filnavn, metadata og ukjente filer i lesemappene sjekkes fortsatt også for delstrenger.
+- `scripts/blindlesning.py sammenlign`: den diplomatiske transkripsjonen hentes fra kodeblokk eller første avsnitt med
+  `backticks`, slik at leserens kommentarer ikke gir falske ordavvik; systemprompten ber om kodeblokk.
 - `scripts/kirkekalender.py`: flere ulike betegnelser i samme tekst gir alternativer med datoer i stedet for et
   valgt svar; flere navn på samme dag teller som én.
 - README: verktøyene vist med installert sti, blindhetsgradene og tørrkjøring før betalte kall.

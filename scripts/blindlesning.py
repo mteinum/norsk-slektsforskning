@@ -227,7 +227,8 @@ def systemprompt(skilldir=ROT):
               "markert med ramme), bilde-utsnitt.jpg, bilde-utsnitt-2x.jpg (forstørret), bilde-kontrast.jpg, "
               "og transcription.md. research-protocol.md er utelatt med vilje; hopp over henvisninger til den. Det finnes ingen oppdragspakke. Les ingenting utenfor "
               "arbeidsmappen. Begynn svaret med «blind: ja» eller «blind: nei» og skriv først den diplomatiske "
-              "transkripsjonen under overskriften «Diplomatisk transkripsjon», deretter «Normalisert» og «Norsk».\n")
+              "transkripsjonen under overskriften «Diplomatisk transkripsjon» i en kodeblokk (```), med linjeskift som i "
+              "originalen og kommentarer utenfor blokken, deretter «Normalisert» og «Norsk».\n")
     if ROT in tekst or os.path.expanduser("~") in tekst:
         raise SystemExit("feil: systemprompten inneholder stier")
     return tekst
@@ -578,7 +579,34 @@ def diplomatisk(tekst):
         return linjer
     slutt = next((i for i in range(start + 1, len(linjer))
                   if re.search(r"normalis|oversett|norsk$", linjer[i], re.I) and len(linjer[i]) < 80), len(linjer))
-    return [l for l in linjer[start + 1:slutt] if l.strip() and not re.fullmatch(r"[-=_*\s]+", l)]
+    seksjon = linjer[start + 1:slutt]
+    # Foretrekk transkripsjonen i kodeblokk (```) eller `backticks`: kommentarer og bokstavsammenligninger
+    # som leseren skriver i samme seksjon, skal ikke inngå i ordnivå-sammenligningen.
+    blokk, inne = [], False
+    for l in seksjon:
+        if l.strip().startswith("```"):
+            inne = not inne
+            continue
+        if inne and l.strip():
+            blokk.append(l)
+    if blokk:
+        return blokk
+    # Inline-kode: bare spennene i første avsnitt som har kode (senere kommentarer kan sitere ord i backticks).
+    kode, avsnitt_har_kode = [], False
+    for l in seksjon:
+        if not l.strip():
+            if avsnitt_har_kode:
+                break
+            continue
+        spenn = [m_ for m_ in re.findall(r"`([^`]+)`", l) if len(m_.split()) >= 3]
+        if spenn:
+            kode += spenn
+            avsnitt_har_kode = True
+        elif avsnitt_har_kode:
+            break
+    if kode:
+        return [d for k in kode for d in k.split(" | ")]
+    return [l for l in seksjon if l.strip() and not re.fullmatch(r"[-=_*\s]+", l)]
 
 
 def tokens(linjer):

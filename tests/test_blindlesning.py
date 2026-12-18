@@ -422,3 +422,18 @@ class TekstfilerBareHeleTermer(Basis):
         d = os.path.join(self.ut, "lesning-1")
         os.rename(os.path.join(d, "bilde.jpg"), os.path.join(d, "bilde-fjeldq.jpg"))
         self.assertTrue(any("filnavn" in f["sted"] for f in B.kontroll(self.ut)["lekkasjer"]))
+
+
+class DiplomatiskUttrekk(unittest.TestCase):
+    def test_kommentarer_utenfor_transkripsjonen_tas_ikke_med(self):
+        svar = ("blind: ja\n## Diplomatisk transkripsjon\n\n`Anno 1801 døbt Per | Fadd: Ole Ols.`\n\n"
+                "Jeg fant ingen usikre bokstaver. Året står i `Døbte Anno 1801` over.\n## Normalisert\nAnno 1801\n")
+        self.assertEqual(B.diplomatisk(svar), ["Anno 1801 døbt Per", "Fadd: Ole Ols."])
+
+    def test_kodeblokk(self):
+        svar = "## Diplomatisk transkripsjon\n```\nAnno 1801 døbt\nPer Ols.\n```\nKommentar her.\n## Normalisert\nx\n"
+        self.assertEqual(B.diplomatisk(svar), ["Anno 1801 døbt", "Per Ols."])
+
+    def test_uten_kode_som_for(self):
+        svar = "## Diplomatisk transkripsjon\nAnno 1801 døbt\nPer Ols.\n## Normalisert\nx\n"
+        self.assertEqual(B.diplomatisk(svar), ["Anno 1801 døbt", "Per Ols."])

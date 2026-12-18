@@ -51,7 +51,7 @@ Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når 
 
 **1. Åpne kilden selv** – enklest å prøve, også uten nettleserutvidelser
 
-Åpne kirkeboka i nettleseren. Hvis arkivets vilkår og arbeidsplassens regler tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.
+Åpne kirkeboka i nettleseren. Hvis arkivets vilkår tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.
 
 > Les innførsel nr. 12 i side.jpg. Gjengi teksten slik den står, og merk usikre ord med [?]. Bruk bare bildet, uten nettsøk.
 

@@ -140,6 +140,37 @@ class TestPris(Hjelp):
         self.assertAlmostEqual(d["sum"]["kjent_delsum_usd"]["lav"], 20.0)
         self.assertIsNone(d["sum"]["total_usd"])
 
+    def test_manglende_grunnlag_gir_ikke_grønt_lys(self):
+        kjent = melding("a", "claude-opus-5-5", inp=1_000_000)
+        for p in [self.fil("tom", ""), self.fil("feil", "ikke json"),
+                  self.fil("ukjent", "{}"), self.jsonl("modell", [melding("a", "ukjent", inp=1)]),
+                  self.jsonl("delvis", [kjent], ekstra='{"message":'),
+                  self.jsonl("ugyldig", [kjent], ekstra="feil\n")]:
+            with self.subTest(p=p):
+                d = self.data(p, "--budsjett-usd", "5", "--valuta", "NOK", "--kurs", "10")
+                self.assertFalse(d["sum"]["fullstendig"])
+                self.assertIsNone(d["sum"]["total_usd"])
+                self.assertIsNone(d["sum"]["total_valuta"])
+                self.assertIsNone(d["budsjett"]["overskredet"])
+                self.assertIsNone(d["budsjett"]["avvik_usd"])
+
+    def test_delvis_sum_kan_bevise_overskridelse(self):
+        p = self.jsonl("delvis", [melding("a", "claude-opus-5-5", inp=1_000_000)], ekstra="{")
+        d = self.data(p, "--budsjett-usd", "3", "--budsjett-agent", "delvis=5", "--budsjett", "delvis=2000000")
+        self.assertTrue(d["budsjett"]["overskredet"])
+        self.assertIsNone(d["filer"][0]["budsjett_usd"]["overskredet"])
+        self.assertEqual(d["filer"][0]["budsjett_tokens"]["status"], "kan ikke avgjøres")
+        for fmt in ("markdown", "tekst"):
+            r = self.kjør(p, "--format", fmt, "--budsjett-usd", "5")
+            self.assertIn("kan ikke avgjøres", r.stdout)
+            self.assertNotIn("innenfor", r.stdout)
+
+    def test_budsjett_med_cacheintervall(self):
+        p = self.jsonl("cache", [melding("a", "claude-opus-5-5", cc=1_000_000)])
+        for grense, forventet in [(4, True), (5, None), (7, None), (8, False)]:
+            d = self.data(p, "--budsjett-usd", str(grense))
+            self.assertIs(d["budsjett"]["overskredet"], forventet)
+
     def test_cache_5m_og_1h_fra_felt(self):
         p = self.jsonl("c.jsonl", [melding("a", "claude-opus-5-5", cc=2_000_000, c5=1_000_000, c1=1_000_000)])
         e = self.data(p)["filer"][0]["estimert_usd"]

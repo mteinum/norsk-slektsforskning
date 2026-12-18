@@ -118,6 +118,19 @@ python3 scripts/agentbruk.py ~/.claude/projects/<prosjekt>/<økt>/subagents/agen
 | Budsjett i en oppdragspakke eller prompt («maks 40 verktøykall», «ca. 4 USD») | **Nei**, veiledende. Agenten forsøker å holde det, men kan gå over |
 | `agentbruk.py --budsjett…` | **Nei**, bare rapportering i etterkant |
 
+**Slik leser du budsjettstatusen**
+
+- **Innenfor** krever at alle filer har et brukbart prisgrunnlag og at høyeste estimat er innenfor grensen.
+- **Overskredet** betyr at selv det laveste kjente beløpet overstiger grensen.
+- **Kan ikke avgjøres** vises ellers, for eksempel når et prisintervall går på begge sider av grensen.
+
+Ved en tom fil, avbrutt logg eller ukjent modell viser rapporten den kjente delsummen.
+JSON-feltene `total_usd`, `total_valuta` (ved omregning) og `brukt_usd_høy` blir da `null`.
+For både agentbudsjett og samlet dollarbudsjett betyr `overskredet: null` at status er uavklart.
+Sjekk dette før du tolker `false` som innenfor. Feltet `avvik_usd` krever ett entydig totalbeløp.
+Feltet `datatap` per fil viser om selve tokengrunnlaget er mangelfullt. Manglende modellpris
+alene påvirker bare beløpene.
+
 ## 8. Prisfil og reproduserbarhet
 
 Prisene ligger i `scripts/priser/anthropic-<dato>.json` (modell-ID, priser per million tokens for input, 5 min og 1 t

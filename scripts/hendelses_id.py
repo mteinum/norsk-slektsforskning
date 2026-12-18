@@ -41,9 +41,11 @@ Bruk som modul:
   # eller kort: par = koble(reg, personer)  (kaster TvetydigKobling ved uavklarte)
   par -> liste av (event_id, source_id, nr, hendelsestuple)
 
+--streng / streng=True: ingen automatisk «sterk» kobling (anbefalt når navn og påstander er viktige).
+
 Kommandolinje (tørrkjøring er standard):
   hendelses_id.py DATA.py REGISTER.json [--variabel P] [--skriv] [--rapport UT.md]
-                  [--koble EVT-000001=h:abcd1234] [--pensjoner EVT-000002]
+                  [--koble EVT-000001=h:abcd1234] [--pensjoner EVT-000002] [--streng]
 Avslutningskode: 0 alt koblet, 1 tørrkjøring med uavklarte/feil, 2 avbrutt skriving.
 """
 import json, os, re, sys, difflib, hashlib, argparse
@@ -115,11 +117,20 @@ NEGASJON = {"ikke", "ikkje", "ingen", "intet", "ikkeno", "uten", "aldri", "ej", 
 _ORD = re.compile(r"[\wÆØÅæøåÄÖäöÜüß]+", re.UNICODE)
 
 
+def _navnform(ord_):
+    """Navn sammenlignes uten store/små bokstaver og dobbeltskrivning (Hansen = Hanssen; diakritiske
+    tegn regnes som forskjell). Alle andre forskjeller (Christian/Christiana,
+    Karen/Karin, Ola/Ole) er et annet navn. Likhetsprosent brukes ikke: den skiller ikke omstaving
+    fra et annet, nesten likt navn."""
+    return re.sub(r"(.)\1+", r"\1", ord_.lower())
+
+
 def tekstretting(a, b):
     """Sant bare når b er en ren tekstretting av a: samme påstand, med endret staving,
     tegnsetting, [?]-markering eller små tillegg. Usant når et negasjonsord er lagt til
     eller fjernet, når et ord er byttet ut med et annet ord (ikke bare stavet om), når et tall er
-    endret (årstall, alder, beløp) eller når et navn er byttet med et annet navn (Karen → Karin)."""
+    endret (årstall, alder, beløp) eller når et navn er byttet med et annet navn (Karen → Karin, Christian → Christiana;
+    store-bokstav-ord må være like bortsett fra store/små og dobbeltskrivning)."""
     oa, ob = _ORD.findall(a or ""), _ORD.findall(b or "")
     wa, wb = [w.lower() for w in oa], [w.lower() for w in ob]
     if (set(wa) & NEGASJON) != (set(wb) & NEGASJON):
@@ -130,8 +141,8 @@ def tekstretting(a, b):
             for x, y, ox in zip(wa[i1:i2], wb[j1:j2], oa[i1:i2]):
                 if any(c.isdigit() for c in x + y):
                     return False    # endret tall (årstall, alder, beløp, dato) er en ny påstand
-                if ox[:1].isupper() and _likhet(x, y) < 0.9:
-                    return False    # et annet navn (Karen/Karin), ikke bare omstaving
+                if ox[:1].isupper() and _navnform(x) != _navnform(y):
+                    return False    # et annet navn (Karen/Karin, Christian/Christiana), ikke bare omstaving
                 if _likhet(x, y) < 0.75:
                     return False
             if (i2 - i1) != (j2 - j1):
@@ -171,8 +182,9 @@ def _vurder(v, nr, h):
     return None, 0
 
 
-def analyser(reg, personer):
-    """Ren analyse (endrer ikke reg)."""
+def analyser(reg, personer, streng=False):
+    """Ren analyse (endrer ikke reg). streng=True: ingen automatisk «sterk» kobling; alt som ikke er
+    eksakt eller eksplisitt blir uavklart og må avgjøres med koblinger (ingen heuristikk i det hele tatt)."""
     alle = [(p["nr"], h) for p in personer for h in p["hendelser"]]
     hendelser = reg["hendelser"]
     pensjonert = set(reg.get("pensjonert", []))
@@ -213,7 +225,7 @@ def analyser(reg, personer):
                 kand.setdefault(eid, []).append((t, p, i))
                 omvendt.setdefault(i, []).append((t, p, eid))
     sterk = {eid: ks[0][2] for eid, ks in kand.items()
-             if len(ks) == 1 and ks[0][0] == "sterk" and len(omvendt[ks[0][2]]) == 1}
+             if not streng and len(ks) == 1 and ks[0][0] == "sterk" and len(omvendt[ks[0][2]]) == 1}
     uavklart = {eid: sorted(ks, key=lambda x: (-x[1], x[2])) for eid, ks in kand.items() if eid not in sterk}
     return {"alle": alle, "tildelt": tildelt, "sterk": sterk, "uavklart": uavklart,
             "nye": [i for i in nye if i not in sterk.values()],
@@ -275,9 +287,9 @@ def anvend(reg, r, koblinger=None, pensjoner=None):
     return resultat
 
 
-def koble(reg, personer, koblinger=None, pensjoner=None):
+def koble(reg, personer, koblinger=None, pensjoner=None, streng=False):
     """Analyser og anvend i ett. Kaster TvetydigKobling hvis noe må avgjøres manuelt."""
-    return anvend(reg, analyser(reg, personer), koblinger, pensjoner)
+    return anvend(reg, analyser(reg, personer, streng), koblinger, pensjoner)
 
 
 def rapport(reg, r):
@@ -329,6 +341,7 @@ def _main(argv=None):
     a.add_argument("data"); a.add_argument("register")
     a.add_argument("--variabel", default="P")
     a.add_argument("--skriv", action="store_true", help="oppdater registeret (ellers bare tørrkjøring)")
+    a.add_argument("--streng", action="store_true", help="ingen automatiske koblinger utover eksakte treff og eksplisitte ID-er")
     a.add_argument("--rapport")
     a.add_argument("--koble", action="append", default=[], metavar="EVT=h:hash")
     a.add_argument("--pensjoner", action="append", default=[], metavar="EVT")
@@ -342,7 +355,7 @@ def _main(argv=None):
         os.chdir(cwd)
     reg = last(x.register)
     før = set(reg["hendelser"])
-    r = analyser(reg, P)
+    r = analyser(reg, P, x.streng)
     tekst = rapport(reg, r)
     if x.rapport:
         with open(x.rapport, "w", encoding="utf-8") as f:

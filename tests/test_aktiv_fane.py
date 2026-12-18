@@ -1,6 +1,7 @@
 """Aktiv fane etter eksplisitt godkjenning, testet med simulerte faner (ingen nettleser kontaktes)."""
-import os, runpy, unittest
+import contextlib, io, json, os, runpy, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROT = Path(__file__).resolve().parents[1]
 m = runpy.run_path(str(ROT / "scripts" / "nettleservalg.py"))
@@ -72,6 +73,106 @@ class AktivFane(unittest.TestCase):
     def test_eksisterende_modi_uendret(self):
         self.assertEqual(m["velg"](manuell=True, chrome=True)[0], "manuell")
         self.assertEqual(m["velg"]()[0], "manuell")
+
+
+HEMMELIG = "https://sok.riksarkivet.se/bildvisning/R0001?token=HEMMELIGTOKEN123&q=levende#frag-ABC"
+
+
+class VertsnavnBareAppleScript(unittest.TestCase):
+    """AppleScript skal returnere bare vertsnavn; ingen URL-deler skal vises eller lagres."""
+    D = ["riksarkivet.se"]
+    DELER = ("HEMMELIGTOKEN123", "levende", "frag-ABC", "bildvisning", "https://")
+
+    def test_applescript_henter_ikke_full_url_ut_av_chrome(self):
+        for skript in (m["AS_AKTIV"], m["AS_FANE"]):
+            self.assertIn("my vert(URL of", skript)
+            self.assertNotIn("{id, URL}", skript)
+            self.assertNotIn("then return URL of", skript)
+
+    @unittest.skipUnless(shutil.which("osascript") and sys.platform == "darwin", "krever osascript")
+    def test_applescript_handler_gir_bare_vert(self):
+        fasit = {HEMMELIG: "sok.riksarkivet.se", "https://u:p@a.b.no:8080/x?y=1": "a.b.no",
+                 "https://h.no?q=1": "h.no", "https://h.no#f": "h.no", "about:blank": "", "": ""}
+        for url, vert in fasit.items():
+            r = subprocess.run(["osascript", "-e", m["AS_VERT"] + 'return my vert("%s")' % url],
+                               capture_output=True, text=True, timeout=15)
+            self.assertEqual(r.stdout.strip(), vert, url)
+
+    def _kjør_main(self, argv, fake):
+        ut, feil = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", ["nettleservalg.py"] + argv), patch("platform.system", return_value="Darwin"), \
+                patch("shutil.which", return_value="/usr/bin/osascript"), patch.object(subprocess, "run", fake), \
+                contextlib.redirect_stdout(ut), contextlib.redirect_stderr(feil):
+            m["main"]()
+        return ut.getvalue(), feil.getvalue()
+
+    def _fake(self, svar_aktiv, svar_fane=None, stderr="", kode=0):
+        def fake(cmd, **kw):
+            skript = cmd[-1]
+            tekst = svar_aktiv if "active tab of front window" in skript else (svar_fane if svar_fane is not None else svar_aktiv.split(", ", 1)[-1])
+            return subprocess.CompletedProcess(cmd, kode, stdout=tekst + "\n", stderr=stderr)
+        return fake
+
+    def _sjekk_ingen_lekkasje(self, *tekster):
+        for t in tekster:
+            for del_ in self.DELER:
+                self.assertNotIn(del_, t)
+
+    def test_aktiv_fane_skriver_bare_id_til_fil_og_vert_til_stdout(self):
+        ut, feil = self._kjør_main(["--aktiv-fane", "--domener", "riksarkivet.se"], self._fake("77, sok.riksarkivet.se"))
+        d = json.loads(ut)
+        self.assertEqual(d["domene"], "sok.riksarkivet.se")
+        self._sjekk_ingen_lekkasje(ut, feil)
+        self.assertEqual(oct(os.stat(d["fanefil"]).st_mode & 0o777), "0o600")
+        self.assertEqual(open(d["fanefil"]).read(), "77")
+        # kontroll og slipp
+        ut2, feil2 = self._kjør_main(["--kontroller-fane", d["fanefil"], "--domener", "riksarkivet.se"], self._fake("77, sok.riksarkivet.se"))
+        self.assertEqual(json.loads(ut2)["status"], "ok")
+        self._kjør_main(["--slipp", d["fanefil"]], self._fake(""))
+        self.assertFalse(os.path.exists(d["fanefil"]))
+
+    def test_forsvar_i_dybden_selv_om_chrome_skulle_gi_full_url(self):
+        ut, feil = self._kjør_main(["--aktiv-fane", "--domener", "riksarkivet.se"], self._fake("78, " + HEMMELIG))
+        d = json.loads(ut)
+        self.assertEqual(d["domene"], "sok.riksarkivet.se")
+        self._sjekk_ingen_lekkasje(ut, feil, open(d["fanefil"]).read())
+        self._kjør_main(["--slipp", d["fanefil"]], self._fake(""))
+
+    def test_avvist_domene_og_navigert_fane_viser_bare_vert(self):
+        ut, feil = self._kjør_main(["--aktiv-fane", "--domener", "riksarkivet.se"],
+                                   self._fake("5, https://evil.example.com/a?token=HEMMELIGTOKEN123#frag-ABC"))
+        self.assertIn("evil.example.com", ut)
+        self._sjekk_ingen_lekkasje(ut, feil)
+        fil = m["lagre_midlertidig"]("5")
+        ut, feil = self._kjør_main(["--kontroller-fane", fil, "--domener", "riksarkivet.se"],
+                                   self._fake("5, x", svar_fane="https://evil.example.com/bildvisning/?token=HEMMELIGTOKEN123#frag-ABC"))
+        self.assertIn("navigert", ut)
+        self._sjekk_ingen_lekkasje(ut, feil)
+        self.assertFalse(os.path.exists(fil))     # stopp sletter fanefila
+
+    def test_feilmeldinger_inneholder_ikke_url(self):
+        # osascript feiler med stderr som inneholder en URL
+        ut, feil = self._kjør_main(["--aktiv-fane", "--domener", "riksarkivet.se"],
+                                   self._fake("", stderr="execution error: " + HEMMELIG + " (-1728)", kode=1))
+        self._sjekk_ingen_lekkasje(ut, feil)
+        # unntak med URL i meldingen
+        def kaster(_):
+            raise RuntimeError("feil ved " + HEMMELIG)
+        fid, grunn = m["aktiv_fane"](self.D, kaster)
+        self.assertIsNone(fid); self._sjekk_ingen_lekkasje(grunn)
+        self._sjekk_ingen_lekkasje(m["kontroller_fane"]("9", self.D, kaster))
+
+    def test_lukket_fane_stopper(self):
+        fil = m["lagre_midlertidig"]("6")
+        ut, _ = self._kjør_main(["--kontroller-fane", fil, "--domener", "riksarkivet.se"], self._fake("6, x", svar_fane=""))
+        self.assertIn("lukket", ut)
+        self.assertFalse(os.path.exists(fil))
+
+    def test_domene_returnerer_aldri_sti_eller_query(self):
+        for verdi in (HEMMELIG, "sok.riksarkivet.se", "https://u:p@sok.riksarkivet.se:8080/x?y"):
+            self.assertEqual(m["domene"](verdi), "sok.riksarkivet.se")
+        self.assertFalse(m["domene_godkjent"]("https://evil.com/?r=riksarkivet.se", self.D))
+        self.assertFalse(m["domene_godkjent"]("evil.com", self.D))
 
 
 if __name__ == "__main__":

@@ -208,6 +208,43 @@ class EndretPastand(unittest.TestCase):
         eid, r = self.sjekk("Fadder: Karen Olsdatter, Eksempelvik", "Fadder: Karin Olsdatter, Eksempelvik")
         self.assertNotIn(eid, r["sterk"])
 
+    def test_christian_christiana_kobles_ikke(self):
+        """Ekstern test runde 8: «Christian» → «Christiana» ga automatisk samme ID fordi
+        navnevernet brukte _likhet < 0.9 (ordlikheten er 0.947) og hele teksten er > 85 % lik."""
+        gammel, ny = "Far til barnet er Christian Hansen", "Far til barnet er Christiana Hansen"
+        self.assertGreater(hid._likhet("christian", "christiana"), 0.9)    # derfor slapp det gjennom
+        self.assertGreater(hid._likhet(gammel, ny), hid.STERK)
+        eid, r = self.sjekk(gammel, ny)
+        self.assertNotIn(eid, r["sterk"])
+        self.assertIn(eid, r["uavklart"])
+        with self.assertRaises(hid.TvetydigKobling):
+            hid.koble(self._reg(gammel), p7(("01.01.1900", ny, X, None, "S")))
+
+    def _reg(self, tekst):
+        reg = hid.tom()
+        hid.koble(reg, p7(("01.01.1900", tekst, X, None, "S")))
+        return reg
+
+    def test_andre_nesten_like_navn_kobles_ikke(self):
+        for a, b in (("Anna", "Annas"), ("Johan", "Johanne"), ("Ola", "Ole"), ("Marie", "Maria"), ("Kristen", "Kristin")):
+            self.assertFalse(hid.tekstretting(f"Fadder: {a} Hansen, Eksempelvik", f"Fadder: {b} Hansen, Eksempelvik"), (a, b))
+
+    def test_dobbeltskrivning_og_store_bokstaver_er_omstaving(self):
+        self.assertTrue(hid.tekstretting("Fadder: Hans Hansen", "Fadder: Hans Hanssen"))
+        self.assertTrue(hid.tekstretting("Fadder: Hans Hansen", "Fadder: HANS Hansen"))
+
+    def test_streng_modus_kobler_aldri_automatisk(self):
+        reg = hid.tom()
+        eid = hid.koble(reg, p7(("01.01.1900", "Døpt «Ola»", X, None, "S")))[0][0]
+        ny = p7(("01.01.1900", "Døpt «Ola.»", X, None, "S"))
+        self.assertIn(eid, hid.analyser(reg, ny)["sterk"])                  # standard: sterk
+        r = hid.analyser(reg, ny, streng=True)
+        self.assertEqual(r["sterk"], {}); self.assertIn(eid, r["uavklart"])
+        with self.assertRaises(hid.TvetydigKobling):
+            hid.koble(reg, ny, streng=True)
+        eks = hid.analyser(reg, p7(("01.01.1900", "Døpt «Ola»", X, None, "S")), streng=True)
+        self.assertEqual(len(eks["tildelt"]), 1)                            # eksakt treff virker
+
     def test_omstavet_navn_kobles(self):
         eid, r = self.sjekk("Fadder: Hans Hansen, Eksempelvik", "Fadder: Hans Hanssen, Eksempelvik")
         self.assertIn(eid, r["sterk"])

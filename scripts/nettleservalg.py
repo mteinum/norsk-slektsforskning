@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
@@ -31,25 +32,43 @@ def velg(*, chrome=False, applescript=False, manuell=False):
 
 
 # --- Aktiv fane etter eksplisitt godkjenning -------------------------------------------------
-# Brukeren slipper å finne en numerisk TAB-ID. Bare ID og domene for den aktive fanen i det fremste
-# Chrome-vinduet hentes; andre faner kartlegges ikke. ID-en skrives ikke til stdout, men til en
-# midlertidig fil (0600) som slettes med --slipp eller når kontrollen stopper.
+# Brukeren slipper å finne en numerisk TAB-ID. Bare ID og vertsnavn (domene) for den aktive fanen i det
+# fremste Chrome-vinduet hentes; andre faner kartlegges ikke. AppleScript trekker ut vertsnavnet selv
+# (uten sti, query, fragment, brukerinfo og port), så hele URL-en forlater aldri Chrome. ID-en skrives
+# ikke til stdout, men til en midlertidig fil (0600) som slettes med --slipp eller når kontrollen stopper.
 
-AS_AKTIV = 'tell application "Google Chrome" to get {id, URL} of active tab of front window'
-AS_FANE = ('tell application "Google Chrome"\n repeat with w in windows\n  repeat with t in tabs of w\n'
-           '   if (id of t as text) is "{id}" then return URL of t\n  end repeat\n end repeat\n'
+AS_VERT = ('on vert(u)\n set AppleScript\'s text item delimiters to {"/", "?", "#"}\n set d to text items of u\n'
+           ' if (count of d) < 3 then\n  set AppleScript\'s text item delimiters to ""\n  return ""\n end if\n'
+           ' set h to item 3 of d\n set AppleScript\'s text item delimiters to "@"\n set h to last text item of h\n'
+           ' set AppleScript\'s text item delimiters to ":"\n set h to first text item of h\n'
+           ' set AppleScript\'s text item delimiters to ""\n return h\nend vert\n')
+AS_AKTIV = AS_VERT + 'tell application "Google Chrome" to get {id, my vert(URL of active tab of front window)}'
+AS_FANE = (AS_VERT + 'tell application "Google Chrome"\n repeat with w in windows\n  repeat with t in tabs of w\n'
+           '   if (id of t as text) is "{id}" then return my vert(URL of t)\n  end repeat\n end repeat\n'
            ' return ""\nend tell')
+
+
+def _rens(tekst):
+    """Fjern alt som ligner en URL fra tekst som kan vises (feilmeldinger)."""
+    return re.sub(r"[A-Za-z][A-Za-z0-9+.-]*://\S+", "[url fjernet]", str(tekst))
 
 
 def _osascript(skript):
     r = subprocess.run(["osascript", "-e", skript], capture_output=True, text=True, timeout=15)
     if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or "osascript feilet")
+        raise RuntimeError(_rens(r.stderr.strip()) or "osascript feilet")
     return r.stdout.strip()
 
 
-def domene(url):
-    return (urlparse(url).hostname or "").lower()
+def domene(verdi):
+    """Vertsnavn fra et vertsnavn eller (forsvar i dybden) en full URL. Returnerer aldri sti eller query."""
+    v = (verdi or "").strip()
+    if "://" not in v:
+        v = "//" + v
+    try:
+        return (urlparse(v).hostname or "").lower()
+    except ValueError:
+        return ""
 
 
 def domene_godkjent(url, domener):
@@ -62,13 +81,13 @@ def aktiv_fane(domener, kjør=_osascript):
     try:
         svar = kjør(AS_AKTIV)
     except Exception as e:  # Chrome lukket, ingen tillatelse til Apple Events osv.
-        return None, f"Fikk ikke lest aktiv fane: {e}"
-    fane_id, _, url = svar.partition(", ")
+        return None, f"Fikk ikke lest aktiv fane: {_rens(e)}"
+    fane_id, _, vert = svar.partition(", ")
     if not fane_id.strip().isdecimal():
         return None, "Ugyldig svar fra Chrome."
-    if not domene_godkjent(url, domener):
-        return None, f"Aktiv fane har domenet «{domene(url)}», som ikke er godkjent for oppdraget."
-    return fane_id.strip(), domene(url)
+    if not domene_godkjent(vert, domener):
+        return None, f"Aktiv fane har domenet «{domene(vert)}», som ikke er godkjent for oppdraget."
+    return fane_id.strip(), domene(vert)
 
 
 def kontroller_fane(fane_id, domener, kjør=_osascript):
@@ -76,13 +95,13 @@ def kontroller_fane(fane_id, domener, kjør=_osascript):
     if not str(fane_id).isdecimal():
         return "stopp: ugyldig fane-ID"
     try:
-        url = kjør(AS_FANE.replace("{id}", str(fane_id)))
+        vert = kjør(AS_FANE.replace("{id}", str(fane_id)))
     except Exception as e:
-        return f"stopp: {e}"
-    if not url:
+        return f"stopp: {_rens(e)}"
+    if not vert:
         return "stopp: fanen er lukket"
-    if not domene_godkjent(url, domener):
-        return f"stopp: fanen har navigert til «{domene(url)}», som ikke er godkjent"
+    if not domene_godkjent(vert, domener):
+        return f"stopp: fanen har navigert til «{domene(vert)}», som ikke er godkjent"
     return "ok"
 
 

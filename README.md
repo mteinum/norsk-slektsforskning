@@ -221,4 +221,4 @@ I stedet for å finne en numerisk fane-ID kan du si til Claude at den får bruke
 python3 scripts/nettleservalg.py --aktiv-fane --domener riksarkivet.se
 ```
 
-som bare leser ID og domene for den aktive fanen, sjekker domenet mot oppdraget og holder ID-en i en midlertidig fil for økten. Lukker du fanen eller navigerer til et annet nettsted, stopper bruken. Manuell modus og eksplisitt `TAB` virker som før. Nettleserens sikkerhetsinnstillinger endres ikke; AppleScript krever at du selv har slått på «Allow JavaScript from Apple Events» i Chrome.
+som bare leser ID og vertsnavn for den aktive fanen (hele URL-en hentes ikke ut av Chrome), sjekker domenet mot oppdraget og holder ID-en i en midlertidig fil for økten. Lukker du fanen eller navigerer til et annet nettsted, stopper bruken. Manuell modus og eksplisitt `TAB` virker som før. Nettleserens sikkerhetsinnstillinger endres ikke; AppleScript krever at du selv har slått på «Allow JavaScript from Apple Events» i Chrome.

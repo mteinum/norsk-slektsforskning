@@ -598,7 +598,10 @@ def diplomatisk(tekst):
             if avsnitt_har_kode:
                 break
             continue
-        spenn = [m_ for m_ in re.findall(r"`([^`]+)`", l) if len(m_.split()) >= 3]
+        # Et navn eller et kort stedsnavn kan stå alene på en transkribert linje.
+        hel = re.fullmatch(r"`([^`]+)`", l.strip())
+        spenn = ([hel.group(1)] if hel else
+                 [ordlyd for ordlyd in re.findall(r"`([^`]+)`", l) if len(ordlyd.split()) >= 3])
         if spenn:
             kode += spenn
             avsnitt_har_kode = True

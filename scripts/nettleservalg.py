@@ -42,7 +42,7 @@ AS_VERT = ('on vert(u)\n set AppleScript\'s text item delimiters to {"/", "?", "
            ' set h to item 3 of d\n set AppleScript\'s text item delimiters to "@"\n set h to last text item of h\n'
            ' set AppleScript\'s text item delimiters to ":"\n set h to first text item of h\n'
            ' set AppleScript\'s text item delimiters to ""\n return h\nend vert\n')
-AS_AKTIV = AS_VERT + 'tell application "Google Chrome" to get {id, my vert(URL of active tab of front window)}'
+AS_AKTIV = AS_VERT + 'tell application "Google Chrome" to get {id of active tab of front window, my vert(URL of active tab of front window)}'
 AS_FANE = (AS_VERT + 'tell application "Google Chrome"\n repeat with w in windows\n  repeat with t in tabs of w\n'
            '   if (id of t as text) is "{id}" then return my vert(URL of t)\n  end repeat\n end repeat\n'
            ' return ""\nend tell')

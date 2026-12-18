@@ -29,7 +29,7 @@ Bare hovedagenten styrer en godkjent nettleser. Bare hovedagenten integrerer fun
 Bruk fagfelle ved nye aner og data-auditor før sluttstatus og bokcommit.
 Noter siste bilde, hull og neste oppslag. Vent med bokbygging til den er bestilt.
 
-Ingen søk på levende personer. Hold private opplysninger i privat/ utenfor Git.
+Ingen søk på levende personer. Hold privat/ utenfor Git som standard. Bare brukeren kan godkjenne unntak i et privat repo med manifest.
 Ikke send henvendelser eller publiser uten uttrykkelig godkjenning.
 """,
     "forskning/status.md": """# Forskningsstatus
@@ -49,24 +49,8 @@ Ingen passord, personlige lenker eller øktdata.
 | Tjeneste og offentlig startside | År og utgaver | Kanal | Vilkår for utsnitt og lagring |
 |---|---|---|---|
 """,
-    "tests/test_personvern.py": '''"""Kontroller Git-indeksen uten å skrive private filnavn i loggen."""
-from pathlib import Path
-import subprocess
-import unittest
+    "tests/test_personvern.py": (SKRIPT.parent / "assets/prosjekt/test_personvern.py").read_text(encoding="utf-8"),
 
-ROT = Path(__file__).resolve().parents[1]
-
-
-class Personvern(unittest.TestCase):
-    def test_privatområde(self):
-        def git(*args):
-            return subprocess.run(["git", "-C", str(ROT), *args], check=True,
-                                  stdout=subprocess.PIPE).stdout
-
-        git("check-ignore", "--no-index", "-q", "privat/ny fil.txt")
-        self.assertFalse(bool(git("ls-files", "-z", "--", "privat/")),
-                         "Private filer er lagt i Git-indeksen")
-''',
 }
 MAPPER = ("privat", "kildecache", "oppdrag", "forskning/sokelogger", "forskning/bevisvurderinger",
           "forskning/epost-utkast", "kode", "kart", "utsnitt")

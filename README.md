@@ -108,7 +108,7 @@ cd ~/min-slekt
 claude
 ```
 
-Verktøyet oppretter et lokalt Git-repo med prosjektinstrukser, statusfil, tilgangsoversikt og bestillingsregister. Det installerer og kontrollerer agentene. En test sjekker at Git ignorerer nye filer i `privat/` og at ingen filer der er sporet. Den sjekker ikke innholdet i andre mapper. Oppsettet gjør ingen modellkall eller commits og oppretter ingen GitHub-kobling. Bokmaler settes opp separat.
+Verktøyet oppretter et lokalt Git-repo med prosjektinstrukser, statusfil, tilgangsoversikt og bestillingsregister. Det installerer og kontrollerer agentene. En test sjekker at Git ignorerer nye filer i `privat/` og avviser sporede private filer uten et [eksplisitt manifest](references/privat-manifest.md). Den sjekker ikke innholdet i andre mapper. Oppsettet gjør ingen modellkall eller commits og oppretter ingen GitHub-kobling. Bokmaler settes opp separat.
 
 Gå videre til [første oppdrag](#prøv-ditt-første-oppdrag). For et eksisterende prosjekt kan du installere bare agentene som beskrevet nedenfor.
 

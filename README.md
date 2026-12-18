@@ -6,7 +6,7 @@ En [Claude Code](https://claude.com/claude-code)-skill for slektsforskning og ei
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og pantebøker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).
 
-**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag) eller [se hva de elleve agentene gjør](#hvilken-agent-trenger-du).
+**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag), [se hva de elleve agentene gjør](#hvilken-agent-trenger-du) eller [les hva det koster](#hva-koster-det-å-bruke-denne-skillen).
 
 ## Forutsetninger
 
@@ -178,6 +178,41 @@ Legg et bilde av en historisk kirkebokside i prosjektmappa som `side.jpg`. Velg 
 Ta vare på arkivlenken, sidetallet og originalbildet sammen med lesningen. Da kan du kontrollere funnet senere.
 
 Les mer om [hvordan oppdrag fordeles](references/agent-workflows.md), [hvordan bevis vurderes](references/research-protocol.md) og [hvordan håndskrift leses](references/transcription.md).
+
+## Hva koster det å bruke denne skillen?
+
+**Selve skillen er gratis** (MIT-lisens). Du trenger tilgang til [Claude Code](https://code.claude.com/docs/en/overview), enten gjennom et abonnement (Pro, Max, Ultra, Team eller Enterprise, se [claude.com/pricing](https://claude.com/pricing)) eller med betaling per bruk gjennom Claude API. På abonnement betaler du en fast pris med en brukskvote; med API betaler du for hvert token. Arkivene skillen bruker (Digitalarkivet, Riksarkivet, Nasjonalbiblioteket) er gratis.
+
+**Hva er et token?** Et token er en liten bit tekst (omtrent et kort ord eller en del av et ord). Claude måler alt den leser og skriver i tokens. **Bilder bruker også tokens:** et skannet kirkeboksoppslag i høy oppløsning kan koste opptil ca. 4 800 tokens hver gang det sendes. Et lite utsnitt av én innførsel koster bare noen hundre.
+
+**Hvorfor kan lange økter bli dyre?** En agent som arbeider i mange trinn, sender hele samtalen på nytt i hvert trinn, også bildene den allerede har sett. Flere agenter som arbeider parallelt, har hver sin samtale. **Prompt caching** gjør gjentakelsene billigere: første gang skrives innholdet til en cache (*cache creation*, 1,25 eller 2 ganger prisen for vanlig input, etter om cachen varer 5 minutter eller 1 time), senere leses det derfra (*cache read*, ca. en tjuendedel av prisen).
+
+**Et regneeksempel (målt):** én blindlesning av én kirkebokinnførsel med Claude Opus 5.5 brukte ca. 19 000 tokens skrevet til cache, 7 000 lest fra cache og 6 000 i svar. Med [API-listepris](https://platform.claude.com/docs/en/about-claude/pricing) blir det 19 366 × 8 + 6 970 × 0,20 + 6 039 × 20 = ca. 277 000 milliondeler av en dollar, altså **0,28 USD (ca. 2,80 kr)**.
+
+| Oppgave (målt i et privat prosjekt, desember 2026) | Modell | USD | NOK |
+|---|---|---:|---:|
+| Én blindlesning av én innførsel | Opus 5.5 | 0,28 | 2,8 |
+| To uavhengige blindlesninger | Opus 5.5 | 0,57 | 5,7 |
+| Avgrenset arkivsøk (24 bilder) | Sonnet 5.5 | 0,70 | 7,0 |
+| Genealogisk identitetsvurdering | Opus 5.5 | 1,25 | 12,6 |
+| Fagfellevurdering | Opus 5.5 | 0,60 | 6,0 |
+| Større forskningsrunde: 21 agentoppdrag + forskningslederen | Opus + Sonnet | 35,21 | 353,7 |
+
+Beløpene er beregnet **API-listepris** (kurs 10,0457 NOK/USD, Norges Bank 17.12.2026), ikke hva et abonnement belastes. Hele tabellen med tokens, prisgrunnlag og forbehold står i [references/costs-and-token-usage.md](references/costs-and-token-usage.md).
+
+**Følg med og sett grenser:**
+
+- Skriv **`/usage`** i Claude Code. Der ser du forbruket i økten. På abonnement er *Estimated cost* et beregnet beløp, ikke regningen din.
+- **`scripts/agentbruk.py`** regner ut tokens og kostnad fra lokale logger, også i kroner (`--valuta NOK --kurs …`). Det starter ingen nye modellkall.
+- **`claude -p --max-budget-usd 5`** stopper en kjøring i print-modus ved et beløp. Budsjetter du skriver i en prompt («maks fem bilder»), er bare veiledende.
+
+**Start forsiktig.** Begynn med ett lite, avgrenset oppdrag, for eksempel:
+
+> Undersøk én person i én kirkebok. Les maksimalt fem bilder. Rapporter funnene før du utvider søket.
+
+> Bruk maksimalt to spesialistagenter og rapporter estimert ressursbruk etter hvert oppdrag.
+
+Se også arbeidsprofilene *sparsom*, *standard* og *grundig* i [agent-workflows.md](references/agent-workflows.md#arbeidsprofiler-og-ressursbruk).
 
 ## Egne eksempler og innstillinger
 

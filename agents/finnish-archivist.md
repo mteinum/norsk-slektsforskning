@@ -39,6 +39,8 @@ vis hvilke ledd som fortsatt mangler.
    arkiv, serie, bind, side, bilde-ID og lesestatus. Merk usikre ledd og neste konkrete oppslag.
    Avslutt med protokollens standardformat.
 
+Hent åpne Astia-bilder direkte dersom oppdraget og tjenesten tillater det. Ved interaktivt HisKi-oppslag gir hovedagenten deg et avgrenset resultat. Kontroller tegnsett og behold original stavemåte. Følg daterte merknader og sidehenvisninger i neste bind før du konkluderer om utflytting.
+
 ## Referanser for oppdraget
 
 - `{{SKILL_DIR}}/references/finnish-archives.md` for kildevalg, søkeord og grenseflytting.

@@ -25,6 +25,12 @@ bare de referansene oppdraget ditt trenger. Ikke les hele forskningsarkivet.
     bevisvurderinger, historietekst, kilderegister, arkivbestillinger, genererte filer) endres bare
     av hovedagenten.
 
+## Kontroll per påstand
+
+- Noter hvem opplysningen stammer fra. Et register og originalen har felles opphav. To ulike dokumenter kan ha samme informant. En husholdning som identifiserer faren gir ikke automatisk et uavhengig belegg for moren. Vurder hver foreldrekobling separat, også ved anetap.
+- Ved datokonflikt, sammenlign originalene med kolonneoverskrifter og radgrenser. Skill dødsfall, begravelse og jordfestelse. Et tidsrom på bokomslaget sier ikke hvilke år en person var til stede. Test mot daterte, uforenlige opplysninger.
+- HTTP 403 alene forklarer ikke avslaget. Logg statuskode, synlig melding og faktisk forsøkte sider separat. Klassifiser en klausul bare ved uttrykkelig belegg. Ikke trekk slutninger om uprøvde bind.
+
 ## Tre slags sikkerhet (hold dem adskilt)
 
 | Felt | Spørsmål | Skala |

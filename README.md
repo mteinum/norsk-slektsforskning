@@ -166,6 +166,18 @@ Dette er én mulig arbeidsflyt. Claude i hovedsamtalen er forskningsleder og sam
 
 Ved vanskelig håndskrift kan du be om to **blindlesninger**. Gi begge paleografene samme bilde med et nøytralt filnavn, uten å røpe forventet navn eller tidligere lesning. To lesninger kan avdekke en feiltolkning. De teller fortsatt som én historisk kilde.
 
+### Når du har lite igjen av Claude-kvoten
+
+Start en ny samtale i prosjektmappa. Prøv denne bestillingen med ditt eget spørsmål.
+
+> Bruk sparsom profil. Finn ut hvor brudeparet bodde før vielsen. Les siste status og søkeloggen for dette paret. Velg det mest lovende oppslaget og bruk én arkivar om gangen. Stopp etter ti nye bilder eller ved en tilgangssperre. Oppgi hva som er lest og neste side. Vent med bok og kart.
+
+Velg Sonnet i hovedsamtalen hvis du vil bruke den som forskningsleder. Profilen endrer ingen modellinnstillinger. Du kan be om et anslag i dollar, men det sier ikke hvor mye abonnementskvote du har igjen.
+
+Ved avslutning av en forskningsrunde kontrollerer `data-auditor` endringene mot kildene og startpunktet. Det koster også tokens. Enkeltoppslag uten prosjektendringer kan besvares direkte. Se [arbeidsflyt og ressursbruk](references/agent-workflows.md).
+
+Har du avisabonnement? I [veiledningen for avisarkiver](references/avisarkiver.md) finner du en mal for å registrere hvilke år og utgaver du har tilgang til. Du logger inn selv.
+
 ### Hvilken agent trenger du?
 
 Navnene i tabellen er de du kan bruke i samtalen. Klikk på et navn for å lese instruksene til agenten. Sonnet og Opus er Claude-modellene som er valgt som standard.

@@ -11,6 +11,12 @@ Eksempler (generelle):
 - Et sammenstilt register (soldatregister, fangeregister) uten kildeangivelse per post kan ha avskriftsfeil. Kontroller dato mot primærkilder.
 - To bøker av samme forfatter teller ikke som to uavhengige kilder.
 
+## Informantavhengighet
+
+For hver påstand, noter kilden, hvem som ga opplysningen, mulig avskrift og hva den uttrykkelig sier. Ukjent informant gir usikker uavhengighet. Ved uenighet behold begge vurderingene med begrunnelse. Bruk det svakeste forsvarlige utsagnet inntil motstriden er vurdert. En tallverdi for en enkeltkilde bestemmer aldri automatisk hypotesens status etter [forskningsprotokollen](research-protocol.md).
+
+Ved anetap vurderes hver foreslått likhet for seg. En opplysning om en morbror skiller ikke alene mellom helsøsken og halvsøsken.
+
 ## Tilleggsmodell (bakoverkompatibel)
 
 Behold S/B/T på hendelsene. Legg vurderingen i en egen struktur som peker på hendelsen. Feltene og validering står i `scripts/bevisvurdering.py`:

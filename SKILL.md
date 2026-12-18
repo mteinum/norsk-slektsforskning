@@ -35,6 +35,8 @@ Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag
 
 ## Spesialistagenter
 
+Ved oppstart av en forskningsrunde leser du siste status og eventuelt `forskning/kildetilganger.md`. Noter startpunkt før endringer. Ved knapp kvote bruker du sparsom profil og utsetter bokproduksjon med mindre brukeren ber om den. Før sluttstatus og bokcommit skal `data-auditor` kontrollere endringene etter [rundeavslutning](references/agent-workflows.md#rundeavslutning).
+
 Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
 
 ## Kildene og hva de brukes til

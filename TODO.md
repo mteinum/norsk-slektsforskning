@@ -8,8 +8,8 @@
 
 ## Før v0.1.0 (release-blokkere, prioritert)
 
-1. **Merge av PR #5** (`utvikling/v0.1`) etter gjennomgang. Sluttkontroll gjennomført (266 tester på Python
-   3.9–3.15, ren installasjon, oppgradering, personvern).
+1. ~~Merge av PR #5~~ Merget (b680dc4). Gjenstår: gjennomgang og merge av rettelsene fra røyktesten (lokal gren
+   `fix/blindlesning-delstreng`), deretter tag og release.
 2. ~~Røyktest av `blindlesning.py les --kjor` med ekte `claude -p`~~ Gjort 18.12.2026 (standard isolasjon, Opus,
    syntetisk bilde): returkode 0, 0,197 USD, 6 runder, transkripsjon lik fasiten, grad B2. Den avdekket to feil som er
    rettet (falsk delstrenglekkasje, kommentarer i diplomatisk uttrekk). Streng isolasjon (`--bare`) er ikke røyktestet

@@ -238,3 +238,50 @@ class TestValutaOgBudsjett(Hjelp):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOkt(Hjelp):
+    def lag_okt(self):
+        pr = os.path.join(self.d, "projects")
+        proj = os.path.join(pr, "-tmp-prosjekt")
+        sub = os.path.join(proj, "okt-1", "subagents")
+        os.makedirs(sub)
+        hoved = melding("h1", "claude-opus-5-5", out=1_000_000); hoved["timestamp"] = "2026-01-01T10:00:00Z"
+        hoved2 = melding("h2", "claude-opus-5-5", out=0); hoved2["timestamp"] = "2026-01-01T12:00:00Z"
+        open(os.path.join(proj, "okt-1.jsonl"), "w").write(json.dumps(hoved) + "\n" + json.dumps(hoved2) + "\n")
+        u = melding("u1", "claude-sonnet-5-5", out=1_000_000, sidechain=True); u["timestamp"] = "2026-01-01T11:00:00Z"
+        open(os.path.join(sub, "agent-x.jsonl"), "w").write(json.dumps(u) + "\n")
+        json.dump({"agentType": "paleographer", "description": "syntetisk"}, open(os.path.join(sub, "agent-x.meta.json"), "w"))
+        annen = os.path.join(pr, "-tmp-annen"); os.makedirs(annen)
+        k = melding("k1", "claude-opus-5-5", out=10); k["timestamp"] = "2026-01-01T11:30:00Z"
+        open(os.path.join(annen, "okt-2.jsonl"), "w").write(json.dumps(k) + "\n")
+        utenfor = melding("k2", "claude-opus-5-5", out=10); utenfor["timestamp"] = "2026-02-01T00:00:00Z"
+        open(os.path.join(annen, "okt-3.jsonl"), "w").write(json.dumps(utenfor) + "\n")
+        return pr
+
+    def test_session_finner_hoved_og_underagenter(self):
+        pr = self.lag_okt()
+        r = self.kjør("--session", "okt-1", "--prosjekter", pr, "--format", "json", "--priser", PRISFIL)
+        d = json.loads(r.stdout)
+        self.assertEqual(set(d["per_rolle"]), {"hovedagent", "underagent"})
+        self.assertAlmostEqual(d["per_rolle"]["hovedagent"]["estimert_usd"]["lav"], 20.0)
+        self.assertAlmostEqual(d["per_rolle"]["underagent"]["estimert_usd"]["lav"], 10.0)
+        self.assertIn("paleographer", d["per_agenttype"])
+        self.assertAlmostEqual(d["sum"]["total_usd"]["lav"], 30.0)      # kandidater telles ikke
+        kand = [os.path.basename(k["fil"]) for k in d["usikre_kandidater"]]
+        self.assertEqual(kand, ["okt-2.jsonl"])                        # bare overlappende tidsrom
+
+    def test_tilknyttet_telles_med_egen_rolle(self):
+        pr = self.lag_okt()
+        t = self.fil("svar.json", json.dumps(resultat(cost=0.5)))
+        d = json.loads(self.kjør("--session", "okt-1", "--prosjekter", pr, "--tilknyttet", t, "--uten-kandidater",
+                                 "--format", "json", "--priser", PRISFIL).stdout)
+        self.assertIn("isolert (oppgitt)", d["per_rolle"])
+        self.assertEqual(d["usikre_kandidater"], [])
+
+    def test_ukjent_okt_er_feil(self):
+        pr = self.lag_okt()
+        self.assertNotEqual(self.kjør("--session", "finnes-ikke", "--prosjekter", pr).returncode, 0)
+
+    def test_ingen_filer_og_ingen_okt_er_feil(self):
+        self.assertNotEqual(self.kjør().returncode, 0)

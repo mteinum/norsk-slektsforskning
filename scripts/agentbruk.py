@@ -2,6 +2,10 @@
 """Mål tokenbruk og beregn kostnad for agentoppdrag.
 
   agentbruk.py FIL [FIL ...] [--priser PRISFIL] [--format markdown|json|tekst] [--fra ISO] [--til ISO]
+  agentbruk.py --session ØKT-ID [--tilknyttet FIL ...] [--prosjekter MAPPE] [--uten-kandidater] [samme valg]
+               (hovedagent: <prosjekt>/<økt>.jsonl; underagenter: <prosjekt>/<økt>/subagents/agent-*.jsonl;
+                isolerte kjøringer telles bare når de oppgis med --tilknyttet; andre økter med overlappende
+                tidsrom listes som «usikker tilknytning» og telles ikke)
                [--valuta NOK --kurs 10.00 [--kurs-kilde K] [--kurs-dato D]]
                [--budsjett NAVN=TOKENS] [--budsjett-agent NAVN=USD] [--budsjett-usd USD]
 
@@ -331,9 +335,60 @@ def overskredet(estimat, grense, fullstendig):
     return None
 
 
+def finn_okt(okt, prosjekter):
+    """Finn filene til en Claude Code-økt: hovedøkt <prosjekt>/<okt>.jsonl og underagenter
+    <prosjekt>/<okt>/subagents/agent-*.jsonl. Returnerer (hoved, [underagenter]); kaster ValueError hvis
+    økten ikke finnes eller finnes i flere prosjekter."""
+    treff = glob.glob(os.path.join(prosjekter, "*", f"{okt}.jsonl"))
+    if not treff:
+        raise ValueError(f"fant ingen økt {okt} under {prosjekter}")
+    if len(treff) > 1:
+        raise ValueError(f"økten {okt} finnes i flere prosjektmapper: " + ", ".join(treff))
+    hoved = treff[0]
+    under = sorted(glob.glob(os.path.join(hoved[:-len(".jsonl")], "subagents", "agent-*.jsonl")))
+    return hoved, under
+
+
+def _tidsrom(fil):
+    første = siste = None
+    with open(fil, encoding="utf-8", errors="replace") as f:
+        for linje in f:
+            try:
+                ts = json.loads(linje).get("timestamp")
+            except (json.JSONDecodeError, AttributeError):
+                continue
+            if ts:
+                første = første or ts
+                siste = ts
+    return første, siste
+
+
+def usikre_kandidater(hoved, under, prosjekter):
+    """Andre økter (hovedfiler) hvis tidsrom overlapper hovedøkten. De KAN være isolerte kjøringer startet
+    fra økten (f.eks. `claude -p`), men tilknytningen er ikke dokumentert: de listes, telles ikke."""
+    fra, til = _tidsrom(hoved)
+    if not fra:
+        return []
+    ut = []
+    kjente = {os.path.realpath(hoved)} | {os.path.realpath(u) for u in under}
+    for f in glob.glob(os.path.join(prosjekter, "*", "*.jsonl")):
+        if os.path.realpath(f) in kjente:
+            continue
+        a, b = _tidsrom(f)
+        if a and b and a <= til and b >= fra:
+            ut.append(f)
+    return sorted(ut)
+
+
 def main(argv=None):
     a = argparse.ArgumentParser(description="Tokenbruk og kostnad for agentoppdrag (se docstring).")
-    a.add_argument("filer", nargs="+")
+    a.add_argument("filer", nargs="*")
+    a.add_argument("--session", "--okt", dest="okt", help="Claude Code-øktens ID: finn hovedøkt og underagenter automatisk")
+    a.add_argument("--prosjekter", default=os.path.expanduser("~/.claude/projects"),
+                   help="mappen med Claude Codes prosjekttranskripsjoner (standard ~/.claude/projects)")
+    a.add_argument("--tilknyttet", action="append", default=[], metavar="FIL",
+                   help="isolert kjøring (f.eks. JSON fra claude -p) som dokumentert hører til økten")
+    a.add_argument("--uten-kandidater", action="store_true", help="ikke let etter usikre kandidater (raskere)")
     a.add_argument("--budsjett", action="append", default=[], metavar="NAVN=TOKENS",
                    help="budsjett for nye inn-tokens per agent (delstreng av filnavnet)")
     a.add_argument("--budsjett-agent", action="append", default=[], metavar="NAVN=USD")
@@ -347,6 +402,23 @@ def main(argv=None):
     a.add_argument("--fra", help="bare meldinger med timestamp >= denne (ISO 8601, UTC, f.eks. 2026-12-18T00:54:33Z)")
     a.add_argument("--til", help="bare meldinger med timestamp < denne (ISO 8601, UTC)")
     x = a.parse_args(argv)
+    roller, kandidater = {}, []
+    if x.okt:
+        try:
+            hoved, under = finn_okt(x.okt, x.prosjekter)
+        except ValueError as e:
+            a.error(str(e))
+        roller[os.path.realpath(hoved)] = "hovedagent"
+        for u in under:
+            roller[os.path.realpath(u)] = "underagent"
+        x.filer = [hoved] + under + x.filer
+        if not x.uten_kandidater:
+            kandidater = usikre_kandidater(hoved, under, x.prosjekter)
+    for t in x.tilknyttet:
+        roller[os.path.realpath(t)] = "isolert (oppgitt)"
+    x.filer = x.filer + x.tilknyttet
+    if not x.filer:
+        a.error("oppgi filer eller --session")
     if x.valuta and x.kurs is None:
         a.error("--valuta krever --kurs (ingen kurs hentes fra nett)")
     if x.kurs is not None and (not math.isfinite(x.kurs) or x.kurs <= 0):
@@ -370,6 +442,7 @@ def main(argv=None):
         if not os.path.exists(f):
             a.error(f"finnes ikke: {f}")
         r = beregn(les(f, sette_id, x.fra, x.til), priser)
+        r["rolle"] = roller.get(ekte, "oppgitt fil")
         nye = r["tokens"]["nye_inn"]
         b = next((v for k, v in budsjett.items() if k in r["navn"]), None)
         r["budsjett_tokens"] = None
@@ -382,6 +455,26 @@ def main(argv=None):
         r["budsjett_usd"] = None if bu is None else {"grense": bu, "overskredet": overskredet(r["estimert_usd"], bu, r["fullstendig"])}
         rader.append(r)
     sum_, per_modell = samle(rader, priser)
+
+    def grupper(nøkkel):
+        g = {}
+        for r in rader:
+            k = nøkkel(r)
+            e = g.setdefault(k, {"oppdrag": 0, "runder": 0, "nye_inn": 0, "cache_read": 0, "output": 0,
+                                 "estimert_usd": {"lav": 0.0, "høy": 0.0}, "fullstendig": True})
+            e["oppdrag"] += 1; e["runder"] += r["runder"]
+            for t in ("nye_inn", "cache_read", "output"):
+                e[t] += r["tokens"][t]
+            for t in ("lav", "høy"):
+                e["estimert_usd"][t] += r["estimert_usd"][t]
+            e["fullstendig"] = e["fullstendig"] and r["fullstendig"]
+        return g
+    per_rolle = grupper(lambda r: r["rolle"])
+    per_agenttype = grupper(lambda r: r["agenttype"] or ("hovedagent" if r["rolle"] == "hovedagent" else "(ukjent agenttype)"))
+    kand = []
+    for k in kandidater:
+        kr = beregn(les(k), priser)
+        kand.append({"fil": k, "estimert_usd": kr["estimert_usd"], "runder": kr["runder"], "fullstendig": kr["fullstendig"]})
     valuta = None
     if x.valuta:
         valuta = {"kode": x.valuta.upper(), "kurs": x.kurs, "kilde": x.kurs_kilde or "manuell", "dato": x.kurs_dato}
@@ -401,9 +494,10 @@ def main(argv=None):
 
     if x.format == "json":
         ut = {"prisgrunnlag": prisgrunnlag, "valuta": valuta, "budsjett": budsjett_sum, "sum": sum_,
-              "per_modell": per_modell,
+              "per_modell": per_modell, "per_rolle": per_rolle, "per_agenttype": per_agenttype,
+              "usikre_kandidater": kand,
               "filer": [{k: r[k] for k in ("fil", "navn", "agenttype", "beskrivelse", "format", "runder", "tokens", "rapportert_usd", "estimert_usd",
-                                         "ukjente_modeller", "fullstendig", "datatap", "advarsler", "budsjett_tokens", "budsjett_usd")}
+                                         "ukjente_modeller", "fullstendig", "datatap", "advarsler", "budsjett_tokens", "budsjett_usd", "rolle")}
                         | {"modeller": sorted(r["per_modell"])} for r in rader]}
         json.dump(ut, sys.stdout, ensure_ascii=False, indent=1); print(); return 0
 
@@ -461,6 +555,22 @@ def main(argv=None):
             e = _intervall(d["estimert_usd"]) if d["estimert_usd"] else "ingen pris"
             print(f"| {m} | {tt['input'] + tt['cache_creation']} | {tt['cache_read']} | {tt['output']} | {e} |"
                   if x.format == "markdown" else f"  {m}: nye inn {tt['input'] + tt['cache_creation']}, cache read {tt['cache_read']}, output {tt['output']}, {e} USD")
+    if len(per_rolle) > 1 or x.okt:
+        for tittel, g in (("Rolle", per_rolle), ("Agenttype", per_agenttype)):
+            print()
+            if x.format == "markdown":
+                print(f"| {tittel} | Oppdrag | Runder | Nye inn | Cache read | Output | Estimert USD |")
+                print("|---|---|---|---|---|---|---|")
+            for k, e in sorted(g.items(), key=lambda kv: -kv[1]["estimert_usd"]["høy"]):
+                est = _intervall(e["estimert_usd"]) + ("" if e["fullstendig"] else " (ufullstendig)")
+                print(f"| {k} | {e['oppdrag']} | {e['runder']} | {e['nye_inn']} | {e['cache_read']} | {e['output']} | {est} |"
+                      if x.format == "markdown" else f"  {tittel.lower()} {k}: {e['oppdrag']} oppdrag, {e['runder']} runder, {est} USD")
+    if kand:
+        print()
+        print("Usikker tilknytning (andre økter med overlappende tidsrom; ikke med i summen):")
+        for k in kand:
+            print(f"- {os.path.basename(os.path.dirname(k['fil']))}/{os.path.basename(k['fil'])}: {k['runder']} runder, "
+                  f"{_intervall(k['estimert_usd'])} USD" + ("" if k["fullstendig"] else " (ufullstendig)"))
     adv = [(r["navn"], w) for r in rader for w in r["advarsler"]]
     if adv:
         print()

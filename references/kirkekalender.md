@@ -5,6 +5,10 @@ og «Bededag» til datoer etter dansk-norske regler. Verktøyet er deterministis
 standardbiblioteket. Alle regler har en ID (f.eks. `NO_DK.bededag.paaske.v1`) og kilde-ID-er. Både
 reglene og kildene vises i utdataene.
 
+Ved flere ulike betegnelser, som «Bededag eller 4. søndag etter påske»,
+returnerer verktøyet `Tvetydig` med alternativer og avslutningskode 2.
+Synonymer for samme kirkelige dag teller som ett treff.
+
 **Bakgrunn:** «3. søndag etter påske 1791» ble en gang regnet om til en onsdag. Innførselen stod
 egentlig under «Bededag», altså store bededag fredag 20.05.1791. 3. søndag etter påske var søndag
 15.05.1791. Regn derfor aldri om en kirkelig betegnelse i hodet. Kjør verktøyet, og skriv både

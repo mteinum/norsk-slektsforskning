@@ -142,6 +142,19 @@ class TestFinnesIkke(unittest.TestCase):
             kk.oppslag(1792, "Søndag efter Nytaar")
 
 
+class TestFlereDager(unittest.TestCase):
+    def test_tvetydige_datoer(self):
+        for tekst in ("Bededag eller 4. søndag etter påske", "4. søndag etter påske / Bededag",
+                      "3. søndag etter påske eller 4. søndag etter påske"):
+            with self.assertRaises(kk.Tvetydig) as cm:
+                kk.oppslag(1791, tekst)
+            self.assertEqual(len(cm.exception.alternativer), 2)
+            self.assertIn("1791-05-22", " ".join(cm.exception.alternativer))
+
+    def test_synonymer_er_en_dag(self):
+        self.assertEqual(dato(1791, "3. søndag etter påske (Jubilate)"), "1791-05-15")
+
+
 class TestTvetydigOgUkjent(unittest.TestCase):
     def test_sondag_uten_referanse(self):
         with self.assertRaises(kk.Tvetydig) as cm:

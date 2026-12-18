@@ -648,32 +648,44 @@ HØYTID_ORD = re.compile(r"\b" + ORD_NO + r"\s+(juledag|paa?skedag|pin[dt]?z?sed
 LØS_SØNDAG = re.compile(r"\b" + ORD_NO + r"\s+" + SON + r"\b(?!\s+(?:" + ETTER + r"|i|in)\b)")
 
 
-def tolk(tekst):
-    """Finner én kirkelig betegnelse i teksten. Gir (nøkkel, treffet tekst).
-
-    Kaster Tvetydig når en søndag mangler referanse, og KirkekalenderFeil når ingen kjent
-    betegnelse finnes. Det gis aldri et forslag som svar.
-    """
-    t = normaliser(tekst)
-    f = HØYTID_ORD.search(t)
-    if f:
+def _treff(t, tekst):
+    # Sett sammensatte betegnelser før enkeltord slik at «2. juledag»
+    # ikke også gir treff på «juledag».
+    for f in HØYTID_ORD.finditer(t):
         n, dag = _tall(f.group(1)), f.group(2)
         grunn = "juledag" if dag.startswith("jul") else "paaskedag" if dag.startswith("pa") else "pinsedag"
         if n is not None and 1 <= n <= 3:
-            return (grunn if n == 1 else f"{grunn}_{n}"), f.group(0)
-        if n is not None:
+            yield f, grunn if n == 1 else f"{grunn}_{n}"
+        elif n is not None:
             raise FinnesIkke(f"«{tekst}»: det finnes ingen {n}. {grunn.replace('aa', 'å')}.")
     for anker, mønster in REL:
-        f = mønster.search(t)
-        if f:
+        for f in mønster.finditer(t):
             n = _tall(f.group(1))
-            if n is None or n < 1:
-                continue
-            return _rel_nokkel(anker, n, tekst), f.group(0)
+            if n is not None and n >= 1:
+                yield f, _rel_nokkel(anker, n, tekst)
     for mønster, nokkel in NAVN:
-        f = re.search(mønster, t)
-        if f:
-            return nokkel, f.group(0)
+        for f in re.finditer(mønster, t):
+            yield f, nokkel
+
+
+def tolk(tekst, dato_for=None):
+    """Finn alle ulike betegnelser. Flere navn på samme dag teller én gang."""
+    t = normaliser(tekst)
+    opptatt = set()
+    dager = {}
+    for f, nokkel in _treff(t, tekst):
+        span = range(*f.span())
+        if opptatt.isdisjoint(span):
+            opptatt.update(span)
+            dager.setdefault(nokkel, f.group().strip())
+    if len(dager) > 1:
+        alternativer = []
+        for nokkel, navn in dager.items():
+            dato = dato_for(nokkel) if dato_for else None
+            alternativer.append(f"{navn} ({dato})" if dato else navn)
+        raise Tvetydig(f"«{tekst}»: flere kirkelige betegnelser. Velg én.", alternativer)
+    if dager:
+        return next(iter(dager.items()))
     f = LØS_SØNDAG.search(t)
     if f and _tall(f.group(1)):
         n = _tall(f.group(1))
@@ -753,7 +765,16 @@ def _ikke_funnet(rs, aar, nokkel, tekst):
 def oppslag(aar, tekst, regelsett="NO_DK", aarstype="kalenderaar"):
     """Gir dato for en kirkelig betegnelse. aarstype: kalenderaar | kirkeaar | ukjent."""
     rs = hent_regelsett(regelsett)
-    nokkel, treff = tolk(tekst)
+    def dato_for(nøkkel):
+        år = aar - 1 if aarstype == "kirkeaar" and nøkkel in KIRKEAAR_FORSKJØVET else aar
+        if aarstype == "ukjent" and nøkkel in KIRKEAAR_FORSKJØVET:
+            return None
+        dag = _finn(rs, år, nøkkel)
+        if dag and dag["jdn"] is not None:
+            return _dato_ut(rs, dag["jdn"])["dato"]
+        return None
+
+    nokkel, treff = tolk(tekst, dato_for)
     brukt_aar = aar - 1 if (aarstype == "kirkeaar" and nokkel in KIRKEAAR_FORSKJØVET) else aar
     d = _finn(rs, brukt_aar, nokkel)
     if d is None:

@@ -58,3 +58,7 @@ Typiske feller: et slektstre som bygger på bygdeboka, en transkripsjon og bilde
 
 Vurderinger knyttes til hendelser og kilder med permanente ID-er (`EVT-000001`, `SRC-000001`), ikke til radnummer, dato eller tekst. Se `scripts/hendelses_id.py`: et ID-register ved siden av dataene kobler hendelser til ID-er også etter tekst- og datoretting og omsortering. Slettede ID-er gjenbrukes aldri.
 
+
+## Kontroller påstander før bokbygging
+
+[Anetabell og anetap](anetabell.md) viser hvordan du registrerer hver ekstra aneplass og sammenligner eksplisitte kildeutsagn om datoer og foreldre med `assets/latex/anetabell.py`.

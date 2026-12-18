@@ -8,8 +8,7 @@
 
 ## Før v0.1.0 (release-blokkere, prioritert)
 
-1. **PR #4 må merges** (hendelses-ID, deduplisering, ufullstendige kostnader). Arbeidsgrenen `utvikling/v0.1` bygger
-   på den; merge PR #4 først, deretter `utvikling/v0.1` (eller en PR fra den).
+1. **Uavhengig gjennomgang og merge av PR-en fra `utvikling/v0.1`** (PR #4 er allerede merget i `main`).
 2. **Røyktest av `blindlesning.py les --kjor` med ekte `claude -p`** (én lesning, ca. 0,3 USD; krever godkjenning).
    Flagg og JSON-format er bare testet mot en simulert `claude` og en tidligere manuell kjøring. Test både standard
    og, hvis API-nøkkel finnes, streng isolasjon (`--bare`).

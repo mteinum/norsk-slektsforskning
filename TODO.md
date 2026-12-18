@@ -1,0 +1,24 @@
+# TODO (norsk-slektsforskning)
+
+## scripts/blindlesning.py (ikke påbegynt)
+
+Behov fra en praktisk forskningsrunde (desember 2026), der fire paleografiske lesninger av samme dåpsinnførsel ble
+gjennomført:
+
+- **Lekkasje gjennom git-status:** Agenter som startes med Agent-verktøyet i prosjektmappa, får øktens git-status i
+  konteksten. Utsnitt med beskrivende filnavn i `utsnitt/` (f.eks. `r8_<sted>_dap<år>_<by>.jpg`) avslørte sted, år og
+  forventede navn. To paleografer oppdaget det selv og meldte «blind: nei». `oppdragspakke.py bilde` gir nøytrale
+  navn i pakken, men det hjelper ikke når andre filer i repoet har avslørende navn.
+- **Lekkasje gjennom oppdragsteksten:** Et spørsmål som «står det et ord som angir at det er flere barn» er ledende.
+- **Det som virket:** en egen mappe utenfor git (`claude -p --agent paleographer --allowedTools Read`), kopi av
+  agentdefinisjonen med referansestier skrevet om til lokale kopier, bildet som `bilde.jpg` (markert med ramme) og
+  `bilde-utsnitt.jpg`, og en fast, nøytral instruks. Kostnad ca. 0,3 USD per lesning (Opus).
+
+Skriptet bør:
+1. Lage en isolert mappe utenfor ethvert git-repo, med nøytrale filnavn, markert side og forstørret utsnitt.
+2. Kopiere paleograf-agenten og bare `transcription.md` og `research-protocol.md` dit, og kontrollere at ingen fil
+   eller sti i mappa inneholder forventede navn (liste gis av hovedagenten og brukes bare til kontrollen).
+3. Bruke en standardisert nøytral instruks (se `references/transcription.md`, «Standardinstruks for blindlesning»).
+4. Kjøre N uavhengige lesninger (`claude -p`, `--output-format json`), lagre svar, kostnad og blindhetserklæring.
+5. Lage en ordnivå-sammenligning (enighet mellom blinde lesninger, avvik, usikre ord) og merke ikke-blinde lesninger.
+6. Ha syntetiske tester (ingen personopplysninger) for lekkasjekontrollen og sammenligningen.

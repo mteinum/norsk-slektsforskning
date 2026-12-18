@@ -32,6 +32,30 @@ Når en lesning avgjør en slektskobling eller en identitet:
 5. To KI-lesninger av samme bilde er **én kilde** (samme original). De styrker lesningen, ikke
    antallet uavhengige belegg.
 
+### Isolasjon og standardinstruks
+
+Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen i konteksten, og filnavn i
+`utsnitt/` avslørte sted, år og forventede navn. Begge meldte `blind: nei`. Gjør derfor slik:
+
+- Kjør blindlesningen **utenfor prosjektets git-repo**, i en egen mappe med bare paleograf-agenten, lokale kopier av
+  `transcription.md` og `research-protocol.md`, og bildet. Eksempel:
+  `cd BLINDMAPPE && claude -p --agent paleographer --allowedTools Read --output-format json "<instruks>"`.
+- Gi bildene nøytrale navn: `bilde.jpg` (hele siden eller oppslaget, innførselen markert med ramme) og
+  `bilde-utsnitt.jpg` (forstørret). Ingen stedsnavn, år eller personnavn i filnavn, mappenavn eller instruks.
+- Still ingen ledende spørsmål (ikke «står det et ord som angir tvillinger?»).
+- Bruk denne instruksen ordrett:
+
+  > Transkriber hele den markerte innførselen i vedlagte kirkebokbilde så bokstavtro som mulig.
+  > Bevar original skrivemåte, tegnsetting, forkortelser og linjeskift.
+  > Marker usikre bokstaver og alternative lesninger.
+  > Oppgi deretter en normalisert transkripsjon på originalspråket og norsk oversettelse.
+  > Ikke søk i andre kilder. Ikke forsøk å identifisere personene utover det som står i dokumentet.
+
+- Registrer blindhetsgraden per lesning: **blind** (isolert, nøytral), **delvis blind** (nøytral instruks, men noe
+  kontekst kjent) eller **ikke blind**. Agentens egen `blind: ja/nei` er en del av registreringen.
+- Sammenlign på ordnivå: enighet mellom de blinde lesningene, opplysninger bare én har lest, uenighet, og ord som
+  fortsatt er usikre. Planlagt verktøy: `scripts/blindlesning.py` (se `TODO.md`).
+
 ## Språk og skrift
 
 - Gotisk kursiv (norsk/dansk 1700–1800-tall), svensk kurrent og tysk kurrent (Sütterlin etter 1915):

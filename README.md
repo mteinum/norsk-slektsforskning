@@ -181,29 +181,68 @@ Les mer om [hvordan oppdrag fordeles](references/agent-workflows.md), [hvordan b
 
 ### Tre hjelpeverktøy
 
-Verktøyene trenger bare Python 3 (og ImageMagick for bilder). De gjør ingen modellkall uten at du ber om det.
+Fra slektsprosjektet ditt kan du bruke den installerte kopien. Sett stien én gang i terminalen.
 
-- **Blindlesning** av en avgjørende innførsel, uten at leseren vet hva du leter etter:
+```sh
+SKILL="$HOME/.claude/skills/norsk-slektsforskning"
+```
 
-  ```sh
-  python3 scripts/blindlesning.py forbered --bilde side.jpg --utsnitt 120,340,1800,600 --antall 2
-  python3 scripts/blindlesning.py kontroller /sti/til/mappa   # sjekker lekkasjer, gratis
-  python3 scripts/blindlesning.py les /sti/til/mappa          # viser kommandoen; --kjor kjører (koster)
-  python3 scripts/blindlesning.py sammenlign /sti/til/mappa
-  ```
+#### Blindlesning
 
-- **Kirkekalender:** hvilken dato betyr «3. Sønd: efter Paaske» i 1791?
+En paleograf skal kunne lese en innførsel uten å få vite hvilket navn du leter etter.
+Du trenger ImageMagick 7 og et lokalt bilde. Legg ett forventet navn, sted eller årstall
+per linje i `termer.txt` for lekkasjekontrollen. Hold fila utenfor lesemappene.
 
-  ```sh
-  python3 scripts/kirkekalender.py 1791 "3. Sønd: efter Paaske"   # 1791-05-15 (søndag)
-  python3 scripts/kirkekalender.py --dato 1791-05-20                 # store bededag
-  ```
+| Grad | Hvilken informasjon kunne leseren ha? |
+|---|---|
+| B0 | Forventet svar var kjent, eller kontrollen fant en lekkasje. |
+| B1 | En nøytral instruks ble gitt i et eksisterende prosjekt. |
+| B2 | Leseren hadde egen mappe, men brukerprofilen kan ha vært synlig. Streng isolasjon uten kontrolltermer gir også B2. |
+| B3 | Leseren brukte streng isolasjon, og kontrollen fant ingen av de oppgitte termene. |
 
-  Datoen er *utledet* fra betegnelsen og skal ikke gjengis som om den stod i kirkeboka.
+Vanlig abonnementsinnlogging gir høyst B2. B3 krever `--isolasjon streng` eller automatisk
+valg av streng isolasjon med `ANTHROPIC_API_KEY`. Da brukes API-fakturering.
+Les mer om [begrensningene ved blindlesning](references/transcription.md).
 
-- **Kostnad for en økt:** `python3 scripts/agentbruk.py --session ØKT-ID --valuta NOK --kurs 10.05` (se [Hva koster det?](#hva-koster-det-å-bruke-denne-skillen)).
+**Forbered og kontroller uten modellkall.** Kjør eksemplet fra mappa med `side.jpg` og
+`termer.txt`. Tilpass utsnittet til bildet. Tallene angir venstre, øvre, høyre og nedre kant i piksler.
 
-Detaljer: [transcription.md](references/transcription.md), [kirkekalender.md](references/kirkekalender.md) og [costs-and-token-usage.md](references/costs-and-token-usage.md).
+```sh
+MAPPE=$(mktemp -d)
+python3 "$SKILL/scripts/blindlesning.py" forbered --bilde side.jpg \
+  --utsnitt 120,340,1800,600 --antall 2 --ut "$MAPPE" --forventet-fil termer.txt
+python3 "$SKILL/scripts/blindlesning.py" kontroller "$MAPPE"
+python3 "$SKILL/scripts/blindlesning.py" les "$MAPPE"
+```
+
+**Kjør bare når du er klar til å bruke kvote eller betale for API-kall.**
+Sjekk isolasjon og budsjett i tørrkjøringen først. Med `--kjor` sendes bildene til Claude.
+Sammenligningen etterpå bruker de lagrede svarene. To lesninger teller som én historisk kilde.
+
+```sh
+python3 "$SKILL/scripts/blindlesning.py" les "$MAPPE" --kjor
+python3 "$SKILL/scripts/blindlesning.py" sammenlign "$MAPPE"
+```
+
+#### Kirkekalender
+
+```sh
+python3 "$SKILL/scripts/kirkekalender.py" 1791 "3. Sønd: efter Paaske"   # 1791-05-15
+python3 "$SKILL/scripts/kirkekalender.py" --dato 1791-05-20            # store bededag
+```
+
+Datoen er utledet fra betegnelsen. Bevar den opprinnelige ordlyden i transkripsjonen.
+Se [kalenderregler og kilder](references/kirkekalender.md).
+
+#### Kostnad for en økt
+
+Bytt ut `ØKT-ID` med din egen økt og eksempelkursen med ønsket antall kroner per dollar.
+
+```sh
+python3 "$SKILL/scripts/agentbruk.py" --session ØKT-ID --valuta NOK --kurs 10.05
+```
+
+Se [hva det koster](#hva-koster-det-å-bruke-denne-skillen) og [hvordan beregningen virker](references/costs-and-token-usage.md).
 
 ## Hva koster det å bruke denne skillen?
 

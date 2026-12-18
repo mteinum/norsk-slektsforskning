@@ -179,6 +179,32 @@ Ta vare på arkivlenken, sidetallet og originalbildet sammen med lesningen. Da k
 
 Les mer om [hvordan oppdrag fordeles](references/agent-workflows.md), [hvordan bevis vurderes](references/research-protocol.md) og [hvordan håndskrift leses](references/transcription.md).
 
+### Tre hjelpeverktøy
+
+Verktøyene trenger bare Python 3 (og ImageMagick for bilder). De gjør ingen modellkall uten at du ber om det.
+
+- **Blindlesning** av en avgjørende innførsel, uten at leseren vet hva du leter etter:
+
+  ```sh
+  python3 scripts/blindlesning.py forbered --bilde side.jpg --utsnitt 120,340,1800,600 --antall 2
+  python3 scripts/blindlesning.py kontroller /sti/til/mappa   # sjekker lekkasjer, gratis
+  python3 scripts/blindlesning.py les /sti/til/mappa          # viser kommandoen; --kjor kjører (koster)
+  python3 scripts/blindlesning.py sammenlign /sti/til/mappa
+  ```
+
+- **Kirkekalender:** hvilken dato betyr «3. Sønd: efter Paaske» i 1791?
+
+  ```sh
+  python3 scripts/kirkekalender.py 1791 "3. Sønd: efter Paaske"   # 1791-05-15 (søndag)
+  python3 scripts/kirkekalender.py --dato 1791-05-20                 # store bededag
+  ```
+
+  Datoen er *utledet* fra betegnelsen og skal ikke gjengis som om den stod i kirkeboka.
+
+- **Kostnad for en økt:** `python3 scripts/agentbruk.py --session ØKT-ID --valuta NOK --kurs 10.05` (se [Hva koster det?](#hva-koster-det-å-bruke-denne-skillen)).
+
+Detaljer: [transcription.md](references/transcription.md), [kirkekalender.md](references/kirkekalender.md) og [costs-and-token-usage.md](references/costs-and-token-usage.md).
+
 ## Hva koster det å bruke denne skillen?
 
 **Selve skillen er gratis** (MIT-lisens). Du trenger tilgang til [Claude Code](https://code.claude.com/docs/en/overview), enten gjennom et abonnement (Pro, Max, Ultra, Team eller Enterprise, se [claude.com/pricing](https://claude.com/pricing)) eller med betaling per bruk gjennom Claude API. På abonnement betaler du en fast pris med en brukskvote; med API betaler du for hvert token. Arkivene skillen bruker (Digitalarkivet, Riksarkivet, Nasjonalbiblioteket) er gratis.
@@ -224,7 +250,8 @@ Se også arbeidsprofilene *sparsom*, *standard* og *grundig* i [agent-workflows.
 ## Innhold
 
 - `SKILL.md`: fremgangsmåte, regler og erfaringer.
-- `scripts/`: søk og nedlasting fra Digitalarkivet (én side om gangen, med pause), avissøk og utsnitt fra Nasjonalbiblioteket, og JavaScript i Chrome via AppleScript (macOS).
+- `scripts/`: søk og nedlasting fra Digitalarkivet (én side om gangen, med pause), avissøk og utsnitt fra Nasjonalbiblioteket, JavaScript i Chrome via AppleScript (macOS), blindlesning, kirkekalender, kostnadsmåling (`agentbruk.py`, prisfiler i `scripts/priser/`), hendelses-ID-er og CSV-kontroll.
+- `CHANGELOG.md`: endringer per versjon.
 - `assets/`: eksempler på personsider og anetavle (oppdiktede personer) og en LaTeX-mal for slektsbok med A3-utbrett og omslag. Malen forventer data i `../kode` og må tilpasses.
 
 ## Hensyn

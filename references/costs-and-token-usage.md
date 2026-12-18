@@ -179,3 +179,19 @@ prisgrunnlaget (versjon, kontrolldato, kilde).
   Tokentabellen viser én hel observasjon med størst samlet tokenmengde fra første fil.
   Ulike modeller for samme ID vises samlet under «modellkonflikt».
 - Formatert JSON leses i sin helhet (små filer); JSONL leses linje for linje.
+
+## Mål én forskningsrunde fra riktig startpunkt
+
+Kjør i rotmappa til et **betrodd** prosjekt. Begge kommandoer kjører Python-koden i `kode/personer.py`. Bruk samme fil og samme prosjekt gjennom runden. Start før første endring, også etter en separat revisjon.
+
+```sh
+verktoy="$HOME/.claude/skills/norsk-slektsforskning/scripts"
+runde=$(mktemp -d)
+python3 "$verktoy/rundemaaling.py" start "$runde/start.json"
+# Gjennomfør forskningen. Bruk samme terminal og startfil ved slutt.
+python3 "$verktoy/rundemaaling.py" slutt "$runde/start.json"
+```
+
+Legg til `--session ØKTID` på siste kommando for å hente modellrunder og listepris fra agentbruk.py for perioden i den valgte økta. Separate kjøringer og andre økter er ikke med. Tidsgrensene følger agentbruk.py og forutsetter UTC-stempler med millisekunder. Null betyr målt null. JSON-verdien `null` betyr ukjent eller manglende nevner. Startfilen inneholder avtrykk, skal behandles som privat og overskrives aldri. En ny sluttmåling inkluderer tiden fram til den kjøres.
+
+`lagt_til` og `fjernet` teller rader per kildeklasse. En rad med samme innhold og ny klasse er ommerket. En fast EVT-ID i sjette felt gjør at tekstendringer også kan følges. En rad kan både endres og ommerkes. Uten fast ID vil en tekstendring vises som fjerning og tillegg. Pris per tilføyd S-rad måler dermed registreringsarbeid og sier lite om verdien av negative søk eller antall uavhengige bevis.

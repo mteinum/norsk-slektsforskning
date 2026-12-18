@@ -95,6 +95,21 @@ En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsm�
 
 Du skriver på norsk til Claude i prosjektmappa. Claude kan velge en passende agent ut fra spørsmålet ditt, eller du kan be om en bestemt agent ved navn. Du trenger bare å starte én samtale.
 
+### Opprett et nytt prosjekt med én kommando
+
+Har du Python 3.9 eller nyere og Git 2.28 eller nyere, kan du sette opp et nytt lokalt prosjekt fra terminalen. Velg et mappenavn som er ledig. Første kommando viser planen uten å skrive filer.
+
+```sh
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt --opprett
+cd ~/min-slekt
+claude
+```
+
+Verktøyet oppretter et lokalt Git-repo med prosjektinstrukser, statusfil, tilgangsoversikt og bestillingsregister. Det installerer og kontrollerer agentene. En test sjekker at Git ignorerer nye filer i `privat/` og at ingen filer der er sporet. Den sjekker ikke innholdet i andre mapper. Oppsettet gjør ingen modellkall eller commits og oppretter ingen GitHub-kobling. Bokmaler settes opp separat.
+
+Gå videre til [første oppdrag](#prøv-ditt-første-oppdrag). For et eksisterende prosjekt kan du installere bare agentene som beskrevet nedenfor.
+
 ### Installer agentene i et prosjekt
 
 Kjør kommandoene i **terminalen** etter at du har installert skillen. Her bruker vi `~/min-slekt`. Har du allerede en prosjektmappe, bytter du den ut i første linje.

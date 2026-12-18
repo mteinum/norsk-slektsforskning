@@ -384,3 +384,24 @@ class Grader(unittest.TestCase):
         self.assertEqual(G(False, False, ["mangler nøkkel"], "streng", True), "ikke vurdert")
         for g in ("B0", "B1", "B2", "B3"):
             self.assertIn(g, B.GRADER)
+
+
+@unittest.skipUnless(MAGICK, SKIP)
+class SluttkontrollGrader(Basis):
+    sim = Les.sim
+    kjor_alle = Sammenlign.kjor_alle
+    def test_markdown_og_json_har_samme_grader(self):
+        self.kjor_alle({"1": A, "2": C_}, 2)
+        d = B.sammenlign_data(self.ut)
+        md = B.markdown(d)
+        grader = [l["blindhetsgrad_verktoy"] for l in d["lesere"]]
+        self.assertEqual(grader[1], "B0")                          # «blind: nei»
+        for g in grader:
+            self.assertIn(f"**{g}**", md)
+        self.assertEqual(d["kontroll"]["blindhetsgrad"], min(grader))  # samlet = laveste
+        self.assertIn(f"**{d['kontroll']['blindhetsgrad']}**", md)
+
+    def test_blind_nei_gir_b0_ogsaa_med_nokkel(self):
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "simulert"}):
+            self.kjor_alle({"1": C_}, 1)
+            self.assertEqual(B.sammenlign_data(self.ut)["lesere"][0]["blindhetsgrad_verktoy"], "B0")

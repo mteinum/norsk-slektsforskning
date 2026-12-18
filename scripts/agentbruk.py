@@ -1,115 +1,404 @@
 #!/usr/bin/env python3
-"""Mål tokenbruken til agentoppdrag.
+"""Mål tokenbruk og beregn kostnad for agentoppdrag.
 
-  agentbruk.py FIL [FIL ...]      FIL = JSON fra `claude -p --output-format json`, eller en
-                                   transkripsjon (*.jsonl) fra ~/.claude/projects/…/agent-*.jsonl
-  --budsjett paleographer=30000   sammenlign nye inn-tokens (input + cache creation) med budsjett
+  agentbruk.py FIL [FIL ...] [--priser PRISFIL] [--format markdown|json|tekst] [--fra ISO] [--til ISO]
+               [--valuta NOK --kurs 10.00 [--kurs-kilde K] [--kurs-dato D]]
+               [--budsjett NAVN=TOKENS] [--budsjett-agent NAVN=USD] [--budsjett-usd USD]
 
-Skiller:
+FIL kan være (formatet avgjøres av innholdet, ikke filendelsen):
+  - resultat-JSON fra `claude -p --output-format json` (kompakt eller med innrykk)
+  - transkripsjon (JSONL, én JSON per linje) fra ~/.claude/projects/<prosjekt>/<økt>.jsonl eller
+    <økt>/subagents/agent-*.jsonl, også via symlenker som *.output, med én eller flere meldinger
+
+Tall per fil:
   input            ikke-cachede inn-tokens
-  cache_creation   tokens skrevet til prompt-cachen (ny kontekst)
+  cache_creation   tokens skrevet til prompt-cachen (ny kontekst); delt i 5 min / 1 t når feltet
+                   `usage.cache_creation` finnes
   cache_read       tokens lest fra cachen (samme kontekst sendt på nytt hver runde)
-  output           ut-tokens
-  nye_inn          input + cache_creation (det som faktisk var nytt innhold)
-  listepris_usd    `total_cost_usd` fra Claude Code (listepris; ikke nødvendigvis din faktiske
-                   belastning på abonnement). For transkripsjoner beregnes et estimat fra PRISER
-                   (USD per million tokens, cache creation regnet som 1-times skriving = 2 × input),
-                   merket «≈». Ukjent modell gir «–».
-Transkripsjoner kjennes igjen på innholdet (én JSON per linje), uansett filendelse (.jsonl, .output).
-Mange runder med stor kontekst gir høye cache_read-tall uten at agenten har lest mye nytt.
+  output           ut-tokens (inkludert tenketokens)
+  nye_inn          input + cache_creation
+  behandlet        input + cache_creation + cache_read + output (ikke det samme som kontekstvinduet)
+
+Kostnad holdes adskilt:
+  rapportert_usd   `total_cost_usd` fra Claude Code (bare i resultat-JSON)
+  estimert_usd     API-listepris beregnet fra tokentallene og en versjonert prisfil (scripts/priser/).
+                   Ukjent cache-varighet gir et intervall (lav = 5 min, høy = 1 t).
+  ukjent           modeller uten pris. De regnes aldri som 0: summen merkes som ufullstendig.
+Faktisk abonnementsbelastning er ikke kjent for verktøyet og vises ikke. Tokentall kan ikke regnes om
+til prosent av en brukskvote.
+
+Deduplisering i transkripsjoner: samme `message.id` står på én linje per innholdsblokk med samme `usage`;
+den telles én gang. Linjer uten id telles hver for seg (med advarsel). Hovedøktens fil og underagentenes
+filer er separate (`isSidechain`), så de kan summeres uten dobbelttelling så lenge samme fil ikke oppgis to
+ganger (verktøyet hopper over identiske stier og advarer om samme melding-id i flere filer).
 """
-import argparse, json, os, sys
+import argparse, glob, json, math, os, sys
 
-# Listepriser USD per million tokens: (input, cache creation 1 t, cache read, output). Kilde: claude-api-skillens
-# modelltabell (des. 2026). Oppdater ved prisendring.
-PRISER = {
-    "claude-opus-5-5": (4.0, 8.0, 0.20, 20.0),
-    "claude-sonnet-5-5": (2.0, 4.0, 0.10, 10.0),
-    "claude-haiku-5-5": (0.10, 0.20, 0.01, 0.50),
-}
+PRISMAPPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "priser")
+FELT = ("input", "cache_creation", "cache_read", "output")
 
 
-def estimat(per_modell):
-    """Sum av listepris for {modell: {input, cache_creation, cache_read, output}}; None hvis ukjent modell."""
-    sum_ = 0.0
-    for m, u in per_modell.items():
-        p = next((v for k, v in PRISER.items() if m.startswith(k)), None)
-        if p is None:
-            return None
-        sum_ += (u["input"] * p[0] + u["cache_creation"] * p[1] + u["cache_read"] * p[2] + u["output"] * p[3]) / 1e6
-    return sum_
+# ---------- prisgrunnlag ----------
+
+def standard_prisfil():
+    filer = sorted(glob.glob(os.path.join(PRISMAPPE, "*.json")))
+    return filer[-1] if filer else None
 
 
-def _er_jsonl(fil):
-    if fil.endswith(".jsonl"):
-        return True
-    with open(fil, encoding="utf-8") as f:
-        første = f.readline()
-        return bool(første.strip()) and bool(f.readline().strip()) and første.lstrip().startswith("{")
+def last_priser(sti):
+    if not sti:
+        return {"versjon": "ingen", "valuta": "USD", "modeller": {}, "aliaser": {}}
+    d = json.load(open(sti, encoding="utf-8"))
+    d.setdefault("aliaser", {})
+    d["fil"] = os.path.basename(sti)
+    return d
 
 
-def les(fil):
-    if _er_jsonl(fil):
-        s = {"input": 0, "cache_creation": 0, "cache_read": 0, "output": 0, "runder": 0, "listepris_usd": None, "modeller": set()}
-        per = {}
-        sett = set()   # samme svar (message.id) kan stå i flere linjer, én per innholdsblokk
-        for linje in open(fil, encoding="utf-8"):
+def pris_for(priser, modell):
+    m = priser["aliaser"].get(modell, modell)
+    if m in priser["modeller"]:
+        return priser["modeller"][m]
+    kandidater = [k for k in priser["modeller"] if m.startswith(k)]
+    return priser["modeller"][max(kandidater, key=len)] if kandidater else None
+
+
+# ---------- lesing ----------
+
+def _tom():
+    return {k: 0 for k in FELT} | {"cache_5m": 0, "cache_1h": 0, "cache_ukjent": 0}
+
+
+def _legg_til(t, u):
+    cc = u.get("cache_creation_input_tokens", 0) or 0
+    t["input"] += u.get("input_tokens", 0) or 0
+    t["cache_creation"] += cc
+    t["cache_read"] += u.get("cache_read_input_tokens", 0) or 0
+    t["output"] += u.get("output_tokens", 0) or 0
+    c = u.get("cache_creation")
+    if isinstance(c, dict):
+        c5, c1 = c.get("ephemeral_5m_input_tokens", 0) or 0, c.get("ephemeral_1h_input_tokens", 0) or 0
+        t["cache_5m"] += c5
+        t["cache_1h"] += c1
+        t["cache_ukjent"] += max(cc - c5 - c1, 0)
+    else:
+        t["cache_ukjent"] += cc
+
+
+def _fra_resultat(d, r):
+    r["format"] = "json"
+    r["runder"] = d.get("num_turns") or 0
+    r["rapportert_usd"] = d.get("total_cost_usd")
+    mu = d.get("modelUsage") or {}
+    if mu:
+        for modell, v in mu.items():
+            t = r["per_modell"].setdefault(modell, _tom())
+            c5, c1 = v.get("cacheCreationEphemeral5mInputTokens"), v.get("cacheCreationEphemeral1hInputTokens")
+            u = {"input_tokens": v.get("inputTokens", 0), "output_tokens": v.get("outputTokens", 0),
+                 "cache_read_input_tokens": v.get("cacheReadInputTokens", 0),
+                 "cache_creation_input_tokens": v.get("cacheCreationInputTokens", 0)}
+            if c5 is not None or c1 is not None:
+                u["cache_creation"] = {"ephemeral_5m_input_tokens": c5 or 0, "ephemeral_1h_input_tokens": c1 or 0}
+            _legg_til(t, u)
+    elif d.get("usage"):
+        u = dict(d["usage"])
+        _legg_til(r["per_modell"].setdefault("(ukjent modell)", _tom()), u)
+        r["advarsler"].append("resultat uten modelUsage: modell ukjent")
+    else:
+        r["advarsler"].append("JSON uten usage eller modelUsage: ingen tokentall")
+
+
+def _meldinger(fil, r):
+    """Strøm JSONL linje for linje (lite minne). Gir (linjenr, objekt)."""
+    with open(fil, encoding="utf-8", errors="replace") as f:
+        forrige = None
+        for nr, linje in enumerate(f, 1):
+            if not linje.strip():
+                continue
             try:
-                d = json.loads(linje)
+                yield nr, json.loads(linje)
             except json.JSONDecodeError:
+                if not linje.endswith("\n"):
+                    r["advarsler"].append(f"linje {nr}: avbrutt siste linje (delvis skrevet fil?)")
+                else:
+                    r["advarsler"].append(f"linje {nr}: ugyldig JSON")
+            forrige = nr
+
+
+def les(fil, sette_id=None, fra=None, til=None):
+    """Les én fil. sette_id: delt mengde av melding-id-er på tvers av filer (for advarsel om dobbel telling)."""
+    r = {"fil": fil, "navn": os.path.basename(fil).rsplit(".", 1)[0], "format": None, "runder": 0,
+         "per_modell": {}, "rapportert_usd": None, "advarsler": [], "agenttype": None, "beskrivelse": None}
+    meta = os.path.realpath(fil).rsplit(".", 1)[0] + ".meta.json"   # Claude Code: agent-<id>.meta.json
+    if os.path.exists(meta):
+        try:
+            md = json.load(open(meta, encoding="utf-8"))
+            r["agenttype"], r["beskrivelse"] = md.get("agentType"), md.get("description")
+        except (json.JSONDecodeError, OSError):
+            r["advarsler"].append("meta.json kunne ikke leses")
+    if os.path.getsize(fil) == 0:
+        r["format"] = "tom"; r["advarsler"].append("tom fil"); return r
+    with open(fil, encoding="utf-8", errors="replace") as f:
+        første = f.readline()
+    try:
+        obj = json.loads(første)
+        en_linje_json = True
+    except json.JSONDecodeError:
+        en_linje_json = False
+    if not en_linje_json:
+        try:                                    # formatert JSON (claude -p med innrykk) – små filer
+            obj = json.load(open(fil, encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            obj = None
+        if isinstance(obj, dict):
+            _fra_resultat(obj, r); return r
+        if obj is None and not første.lstrip().startswith("{"):
+            r["format"] = "ukjent"; r["advarsler"].append("ikke JSON eller JSONL"); return r
+    elif isinstance(obj, dict) and ("total_cost_usd" in obj or "modelUsage" in obj or obj.get("type") == "result"):
+        with open(fil, encoding="utf-8") as f:
+            f.readline()
+            resten = f.read().strip()
+        if not resten:
+            _fra_resultat(obj, r); return r
+    r["format"] = "jsonl"
+    sett, uten_id, gjentatt, uten_tid = set(), 0, 0, 0
+    for nr, d in _meldinger(fil, r):
+        m = d.get("message") if isinstance(d, dict) else None
+        if not isinstance(m, dict) or not isinstance(m.get("usage"), dict):
+            continue
+        if fra or til:
+            ts = d.get("timestamp")
+            if not ts:
+                uten_tid += 1
+            elif (fra and ts < fra) or (til and ts >= til):
                 continue
-            m = d.get("message") or {}
-            u = m.get("usage") if isinstance(m, dict) else None
-            if not u or m.get("id") in sett:
+        mid = m.get("id")
+        if mid:
+            if mid in sett:
                 continue
-            sett.add(m.get("id"))
-            s["runder"] += 1
-            s["input"] += u.get("input_tokens", 0)
-            s["cache_creation"] += u.get("cache_creation_input_tokens", 0)
-            s["cache_read"] += u.get("cache_read_input_tokens", 0)
-            s["output"] += u.get("output_tokens", 0)
-            if m.get("model"):
-                s["modeller"].add(m["model"])
-                pm = per.setdefault(m["model"], {"input": 0, "cache_creation": 0, "cache_read": 0, "output": 0})
-                for k, uk in (("input", "input_tokens"), ("cache_creation", "cache_creation_input_tokens"),
-                              ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens")):
-                    pm[k] += u.get(uk, 0)
-        s["modeller"] = ",".join(sorted(s["modeller"]))
-        s["estimat_usd"] = estimat(per) if per else None
-        return s
-    d = json.load(open(fil, encoding="utf-8"))
-    u = d.get("usage", {})
-    return {"input": u.get("input_tokens", 0), "cache_creation": u.get("cache_creation_input_tokens", 0),
-            "cache_read": u.get("cache_read_input_tokens", 0), "output": u.get("output_tokens", 0),
-            "runder": d.get("num_turns"), "listepris_usd": d.get("total_cost_usd"),
-            "modeller": ",".join(d.get("modelUsage", {}))}
+            sett.add(mid)
+            if sette_id is not None:
+                if mid in sette_id:
+                    gjentatt += 1
+                sette_id.add(mid)
+        else:
+            uten_id += 1
+        modell = m.get("model") or "(ukjent modell)"
+        if modell == "<synthetic>":
+            continue                             # lokale meldinger fra Claude Code, ingen modellkall
+        _legg_til(r["per_modell"].setdefault(modell, _tom()), m["usage"])
+        r["runder"] += 1
+    if uten_tid:
+        r["advarsler"].append(f"{uten_tid} meldinger uten tidsstempel er tatt med tross --fra/--til")
+    if uten_id:
+        r["advarsler"].append(f"{uten_id} meldinger uten message.id (telles hver for seg)")
+    if gjentatt:
+        r["advarsler"].append(f"{gjentatt} melding-id-er finnes også i en annen fil (mulig dobbelttelling)")
+    if not r["runder"] and not r["advarsler"]:
+        r["advarsler"].append("ingen meldinger med usage")
+    return r
+
+
+# ---------- beregning ----------
+
+def kostnad(t, p):
+    """(lav, høy) i USD for tokentall t med pris p (per million)."""
+    fast = (t["input"] * p["input"] + t["cache_read"] * p["cache_read"] + t["output"] * p["output"]
+            + t["cache_5m"] * p["cache_write_5m"] + t["cache_1h"] * p["cache_write_1h"]) / 1e6
+    u = t["cache_ukjent"] / 1e6
+    return fast + u * p["cache_write_5m"], fast + u * p["cache_write_1h"]
+
+
+def beregn(r, priser):
+    lav = høy = 0.0
+    ukjente = []
+    for modell, t in r["per_modell"].items():
+        p = pris_for(priser, modell)
+        if p is None:
+            ukjente.append(modell)
+            continue
+        l, h = kostnad(t, p)
+        lav += l; høy += h
+    r["ukjente_modeller"] = ukjente
+    r["estimert_usd"] = {"lav": lav, "høy": høy}
+    r["fullstendig"] = not ukjente
+    if ukjente:
+        r["advarsler"].append("ingen pris for: " + ", ".join(ukjente))
+    if any(t["cache_ukjent"] for t in r["per_modell"].values()):
+        r["advarsler"].append("cache-varighet ukjent for deler av cache creation: intervall 5 min–1 t")
+    sum_t = _tom()
+    for t in r["per_modell"].values():
+        for k in sum_t:
+            sum_t[k] += t[k]
+    r["tokens"] = sum_t | {"nye_inn": sum_t["input"] + sum_t["cache_creation"],
+                           "behandlet": sum(sum_t[k] for k in FELT)}
+    return r
+
+
+def samle(rader, priser):
+    per_modell, ukjente = {}, set()
+    for r in rader:
+        for m, t in r["per_modell"].items():
+            a = per_modell.setdefault(m, _tom())
+            for k in a:
+                a[k] += t[k]
+        ukjente |= set(r["ukjente_modeller"])
+    pm = {}
+    for m, t in per_modell.items():
+        p = pris_for(priser, m)
+        l, h = kostnad(t, p) if p else (None, None)
+        pm[m] = {"tokens": t, "estimert_usd": None if p is None else {"lav": l, "høy": h}}
+    kjent = {"lav": sum(r["estimert_usd"]["lav"] for r in rader), "høy": sum(r["estimert_usd"]["høy"] for r in rader)}
+    rap = [r["rapportert_usd"] for r in rader if r["rapportert_usd"] is not None]
+    sum_t = _tom()
+    for r in rader:
+        for k in sum_t:
+            sum_t[k] += r["tokens"][k]
+    return {"oppdrag": len(rader), "runder": sum(r["runder"] for r in rader),
+            "tokens": sum_t | {"nye_inn": sum_t["input"] + sum_t["cache_creation"], "behandlet": sum(sum_t[k] for k in FELT)},
+            "rapportert_usd": sum(rap) if rap else None, "rapportert_antall": len(rap),
+            "kjent_delsum_usd": kjent, "ukjente_modeller": sorted(ukjente), "fullstendig": not ukjente,
+            "total_usd": kjent if not ukjente else None}, pm
+
+
+# ---------- utdata ----------
+
+def _tall(v, des=2):
+    return f"{v:,.{des}f}".replace(",", " ").replace(".", ",")
+
+
+def _usd(x):
+    return "–" if x is None else _tall(x)
+
+
+def _intervall(e, faktor=1.0, des=2):
+    if e is None:
+        return "–"
+    l, h = e["lav"] * faktor, e["høy"] * faktor
+    f = lambda v: _tall(v, des)
+    return f(l) if abs(h - l) < 0.005 else f"{f(l)}–{f(h)}"
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser()
+    a = argparse.ArgumentParser(description="Tokenbruk og kostnad for agentoppdrag (se docstring).")
     a.add_argument("filer", nargs="+")
-    a.add_argument("--budsjett", action="append", default=[], metavar="NAVN=TOKENS")
+    a.add_argument("--budsjett", action="append", default=[], metavar="NAVN=TOKENS",
+                   help="budsjett for nye inn-tokens per agent (delstreng av filnavnet)")
+    a.add_argument("--budsjett-agent", action="append", default=[], metavar="NAVN=USD")
+    a.add_argument("--budsjett-usd", type=float, help="samlet budsjett i USD (estimert listepris, høy verdi)")
+    a.add_argument("--priser", help="prisfil (standard: nyeste i scripts/priser/)")
+    a.add_argument("--valuta", help="vis også i denne valutaen (krever --kurs)")
+    a.add_argument("--kurs", type=float, help="antall enheter av --valuta per USD")
+    a.add_argument("--kurs-kilde", help="kilde for kursen (ellers merket «manuell»)")
+    a.add_argument("--kurs-dato", help="dato for kursen")
+    a.add_argument("--format", choices=["markdown", "json", "tekst"], default="markdown")
+    a.add_argument("--fra", help="bare meldinger med timestamp >= denne (ISO 8601, UTC, f.eks. 2026-12-18T00:54:33Z)")
+    a.add_argument("--til", help="bare meldinger med timestamp < denne (ISO 8601, UTC)")
     x = a.parse_args(argv)
-    budsjett = dict((k, int(v)) for k, v in (b.split("=", 1) for b in x.budsjett))
-    print("| Fil | Modell | Runder | input | cache_creation | cache_read | output | nye_inn | listepris USD | budsjett |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
-    over = 0
-    total = 0.0
+    if x.valuta and x.kurs is None:
+        a.error("--valuta krever --kurs (ingen kurs hentes fra nett)")
+    if x.kurs is not None and (not math.isfinite(x.kurs) or x.kurs <= 0):
+        a.error("--kurs må være et positivt tall")
+    if x.budsjett_usd is not None and x.budsjett_usd < 0:
+        a.error("--budsjett-usd kan ikke være negativt")
+    try:
+        budsjett = dict((k, int(v)) for k, v in (b.split("=", 1) for b in x.budsjett))
+        budsjett_agent = dict((k, float(v)) for k, v in (b.split("=", 1) for b in x.budsjett_agent))
+    except ValueError:
+        a.error("budsjett må skrives NAVN=TALL")
+    priser = last_priser(x.priser or standard_prisfil())
+
+    sett_stier, sette_id, rader = set(), set(), []
     for f in x.filer:
-        s = les(f)
-        nye = s["input"] + s["cache_creation"]
-        navn = os.path.basename(f).rsplit(".", 1)[0]
-        b = next((v for k, v in budsjett.items() if k in navn), None)
-        status = "–" if b is None else ("ok" if nye <= b else f"over ({nye - b:+})")
-        over += status.startswith("over")
-        if s["listepris_usd"] is not None:
-            pris = f"{s['listepris_usd']:.3f}"; total += s["listepris_usd"]
-        elif s.get("estimat_usd") is not None:
-            pris = f"≈{s['estimat_usd']:.2f}"; total += s["estimat_usd"]
-        else:
-            pris = "–"
-        print(f"| {navn} | {s['modeller']} | {s['runder']} | {s['input']} | {s['cache_creation']} | {s['cache_read']} | {s['output']} | {nye} | {pris} | {status} |")
-    print(f"| **Sum** | | | | | | | | **≈{total:.2f}** | |")
+        ekte = os.path.realpath(f)
+        if ekte in sett_stier:
+            print(f"advarsel: {f} er oppgitt to ganger og telles én gang", file=sys.stderr)
+            continue
+        sett_stier.add(ekte)
+        if not os.path.exists(f):
+            a.error(f"finnes ikke: {f}")
+        r = beregn(les(f, sette_id, x.fra, x.til), priser)
+        nye = r["tokens"]["nye_inn"]
+        b = next((v for k, v in budsjett.items() if k in r["navn"]), None)
+        r["budsjett_tokens"] = None if b is None else {"grense": b, "status": "ok" if nye <= b else f"over ({nye - b:+})"}
+        bu = next((v for k, v in budsjett_agent.items() if k in r["navn"]), None)
+        r["budsjett_usd"] = None if bu is None else {"grense": bu, "overskredet": r["estimert_usd"]["høy"] > bu}
+        rader.append(r)
+    sum_, per_modell = samle(rader, priser)
+    valuta = None
+    if x.valuta:
+        valuta = {"kode": x.valuta.upper(), "kurs": x.kurs, "kilde": x.kurs_kilde or "manuell", "dato": x.kurs_dato}
+        for e in ("kjent_delsum_usd", "total_usd"):
+            v = sum_[e]
+            sum_[e.replace("_usd", "_valuta")] = None if v is None else {k: v[k] * x.kurs for k in v}
+    budsjett_sum = None
+    if x.budsjett_usd is not None:
+        høy = sum_["kjent_delsum_usd"]["høy"]
+        budsjett_sum = {"grense_usd": x.budsjett_usd, "brukt_usd_høy": høy, "avvik_usd": høy - x.budsjett_usd,
+                        "overskredet": høy > x.budsjett_usd, "ufullstendig": not sum_["fullstendig"]}
+    prisgrunnlag = {k: priser.get(k) for k in ("versjon", "fil", "kontrollert", "kilde", "valuta")}
+
+    if x.format == "json":
+        ut = {"prisgrunnlag": prisgrunnlag, "valuta": valuta, "budsjett": budsjett_sum, "sum": sum_,
+              "per_modell": per_modell,
+              "filer": [{k: r[k] for k in ("fil", "navn", "agenttype", "beskrivelse", "format", "runder", "tokens", "rapportert_usd", "estimert_usd",
+                                         "ukjente_modeller", "fullstendig", "advarsler", "budsjett_tokens", "budsjett_usd")}
+                        | {"modeller": sorted(r["per_modell"])} for r in rader]}
+        json.dump(ut, sys.stdout, ensure_ascii=False, indent=1); print(); return 0
+
+    v = valuta
+    if x.format == "markdown":
+        print("| Fil | Modell | Runder | input | cache_creation | cache_read | output | nye_inn | listepris USD | budsjett |")
+        print("|---|---|---|---|---|---|---|---|---|---|")
+        for r in rader:
+            t = r["tokens"]
+            pris = (f"{r['rapportert_usd']:.3f}" if r["rapportert_usd"] is not None
+                    else ("≈" + _intervall(r["estimert_usd"]).replace(",", ".") if r["fullstendig"] else "ukjent"))
+            b = r["budsjett_tokens"]["status"] if r["budsjett_tokens"] else "–"
+            navn = r["navn"] + (f" ({r['agenttype']}: {r['beskrivelse']})" if r["beskrivelse"] else "")
+            print(f"| {navn} | {','.join(sorted(r['per_modell']))} | {r['runder']} | {t['input']} | {t['cache_creation']} | "
+                  f"{t['cache_read']} | {t['output']} | {t['nye_inn']} | {pris} | {b} |")
+        print()
+        print("**Sum**")
+        print()
+        print("| | Verdi |")
+        print("|---|---|")
+    else:
+        print("Sum")
+    t = sum_["tokens"]
+    linjer = [("Oppdrag (filer)", sum_["oppdrag"]), ("Modellrunder", sum_["runder"]),
+              ("Input / cache creation / cache read / output", f"{t['input']} / {t['cache_creation']} (5 min {t['cache_5m']}, 1 t {t['cache_1h']}, ukjent {t['cache_ukjent']}) / {t['cache_read']} / {t['output']}"),
+              ("Nye inn-tokens", t["nye_inn"]), ("Behandlet tokenmengde", t["behandlet"]),
+              ("Rapportert av Claude Code (USD)", f"{_usd(sum_['rapportert_usd'])} ({sum_['rapportert_antall']} av {sum_['oppdrag']} filer)"),
+              ("Estimert API-listepris, kjent delsum (USD)", _intervall(sum_["kjent_delsum_usd"])),
+              ("Fullstendig totalsum (USD)", _intervall(sum_["total_usd"]) if sum_["fullstendig"] else
+               "ufullstendig: ingen pris for " + ", ".join(sum_["ukjente_modeller"]))]
+    if v:
+        linjer.append((f"Estimert i {v['kode']} (kurs {_tall(v['kurs'], 4)}, {v['kilde']}{', ' + v['dato'] if v['dato'] else ''})",
+                       _intervall(sum_["kjent_delsum_usd"], v["kurs"]) + ("" if sum_["fullstendig"] else " (ufullstendig)")))
+    if budsjett_sum:
+        linjer.append(("Budsjett (USD)", f"{_tall(budsjett_sum['grense_usd'])}, brukt inntil {_tall(budsjett_sum['brukt_usd_høy'])}: "
+                       + ("OVERSKREDET" if budsjett_sum["overskredet"] else "innenfor")
+                       + (" (ufullstendig sum)" if budsjett_sum["ufullstendig"] else "")))
+    linjer.append(("Prisgrunnlag", f"{prisgrunnlag['versjon']} (kontrollert {prisgrunnlag['kontrollert']}, {prisgrunnlag['kilde']})"))
+    linjer.append(("Abonnementsbelastning", "ikke kjent (verktøyet beregner API-listepris, ikke kvote eller faktura)"))
+    for k, val in linjer:
+        print(f"| {k} | {val} |" if x.format == "markdown" else f"  {k}: {val}")
+    if per_modell:
+        print()
+        if x.format == "markdown":
+            print("| Modell | Nye inn | Cache read | Output | Estimert USD |")
+            print("|---|---|---|---|---|")
+        for m, d in sorted(per_modell.items()):
+            tt = d["tokens"]
+            e = _intervall(d["estimert_usd"]) if d["estimert_usd"] else "ingen pris"
+            print(f"| {m} | {tt['input'] + tt['cache_creation']} | {tt['cache_read']} | {tt['output']} | {e} |"
+                  if x.format == "markdown" else f"  {m}: nye inn {tt['input'] + tt['cache_creation']}, cache read {tt['cache_read']}, output {tt['output']}, {e} USD")
+    adv = [(r["navn"], w) for r in rader for w in r["advarsler"]]
+    if adv:
+        print()
+        print("Datakvalitet:")
+        for n, w in adv:
+            print(f"- {n}: {w}")
     return 0
 
 

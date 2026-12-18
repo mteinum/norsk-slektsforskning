@@ -1,0 +1,188 @@
+"""Syntetiske tester for agentbruk.py (ingen personopplysninger, ingen nett, ingen modellkall)."""
+import json, os, subprocess, sys, tempfile, unittest
+
+ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKRIPT = os.path.join(ROT, "scripts", "agentbruk.py")
+PRISFIL = os.path.join(ROT, "scripts", "priser", "anthropic-2026-12-18.json")
+sys.path.insert(0, os.path.join(ROT, "scripts"))
+
+
+def melding(mid, modell, inp=0, cc=0, cr=0, out=0, c5=None, c1=None, sidechain=None):
+    u = {"input_tokens": inp, "cache_creation_input_tokens": cc, "cache_read_input_tokens": cr, "output_tokens": out}
+    if c5 is not None or c1 is not None:
+        u["cache_creation"] = {"ephemeral_5m_input_tokens": c5 or 0, "ephemeral_1h_input_tokens": c1 or 0}
+    m = {"model": modell, "usage": u}
+    if mid is not None:
+        m["id"] = mid
+    d = {"type": "assistant", "message": m}
+    if sidechain is not None:
+        d["isSidechain"] = sidechain
+    return d
+
+
+def resultat(cost=2.31, modell="claude-opus-5-5", inp=1, cc=0, cr=0, out=1):
+    return {"type": "result", "num_turns": 3, "total_cost_usd": cost,
+            "usage": {"input_tokens": inp, "cache_creation_input_tokens": cc, "cache_read_input_tokens": cr, "output_tokens": out},
+            "modelUsage": {modell: {"inputTokens": inp, "outputTokens": out, "cacheReadInputTokens": cr,
+                                    "cacheCreationInputTokens": cc, "costUSD": cost}}}
+
+
+class Hjelp(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def fil(self, navn, innhold):
+        p = os.path.join(self.d, navn)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(innhold)
+        return p
+
+    def jsonl(self, navn, meldinger, ekstra=""):
+        return self.fil(navn, "".join(json.dumps(m) + "\n" for m in meldinger) + ekstra)
+
+    def kjør(self, *arg):
+        return subprocess.run([sys.executable, SKRIPT, *arg], capture_output=True, text=True)
+
+    def data(self, *arg):
+        r = self.kjør(*arg, "--format", "json", "--priser", PRISFIL)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+
+class TestFormat(Hjelp):
+    def test_kompakt_og_formatert_json_gir_samme(self):
+        a = self.fil("a.json", json.dumps(resultat()))
+        b = self.fil("b.json", json.dumps(resultat(), indent=2))
+        d = self.data(a, b)
+        self.assertEqual(d["filer"][0]["rapportert_usd"], 2.31)
+        self.assertEqual(d["filer"][1]["rapportert_usd"], 2.31)
+        self.assertEqual(d["filer"][1]["tokens"]["output"], 1)
+        self.assertEqual(d["filer"][1]["format"], "json")
+
+    def test_en_jsonl_melding_i_output_fil(self):
+        p = self.jsonl("en.output", [melding("m1", "claude-opus-5-5", inp=1000, out=100)])
+        f = self.data(p)["filer"][0]
+        self.assertEqual(f["format"], "jsonl")
+        self.assertEqual(f["tokens"]["input"], 1000)
+        self.assertEqual(f["runder"], 1)
+
+    def test_tom_fil_gir_advarsel(self):
+        p = self.fil("tom.jsonl", "")
+        f = self.data(p)["filer"][0]
+        self.assertEqual(f["runder"], 0)
+        self.assertTrue(any("tom" in a for a in f["advarsler"]))
+
+    def test_delvis_skrevet_og_ugyldige_linjer(self):
+        p = self.jsonl("delvis.jsonl", [melding("m1", "claude-sonnet-5-5", inp=10)], ekstra='ikke json\n{"message": {"id": "m2", "us')
+        f = self.data(p)["filer"][0]
+        self.assertEqual(f["tokens"]["input"], 10)
+        self.assertEqual(len(f["advarsler"]), 2)   # én ugyldig linje, én avbrutt siste linje
+
+    def test_duplikat_id_telles_en_gang(self):
+        p = self.jsonl("dup.jsonl", [melding("m1", "claude-opus-5-5", out=5)] * 3)
+        self.assertEqual(self.data(p)["filer"][0]["tokens"]["output"], 5)
+
+    def test_manglende_id_kollapser_ikke(self):
+        p = self.jsonl("uten.jsonl", [melding(None, "claude-opus-5-5", out=5), melding(None, "claude-opus-5-5", out=7)])
+        f = self.data(p)["filer"][0]
+        self.assertEqual(f["tokens"]["output"], 12)
+        self.assertTrue(any("uten message.id" in a for a in f["advarsler"]))
+
+    def test_flere_modeller_i_samme_fil(self):
+        p = self.jsonl("to.jsonl", [melding("a", "claude-sonnet-5-5", inp=1_000_000), melding("b", "claude-opus-5-5", out=1_000_000)])
+        d = self.data(p)
+        self.assertAlmostEqual(d["filer"][0]["estimert_usd"]["lav"], 22.0)
+        self.assertEqual(set(d["per_modell"]), {"claude-sonnet-5-5", "claude-opus-5-5"})
+
+    def test_ikke_json(self):
+        p = self.fil("x.txt", "bare tekst\n")
+        f = self.data(p)["filer"][0]
+        self.assertTrue(f["advarsler"])
+        self.assertEqual(f["runder"], 0)
+
+
+class TestTid(Hjelp):
+    def test_fra_til(self):
+        a = melding("a", "claude-opus-5-5", out=1); a["timestamp"] = "2026-01-01T00:00:00Z"
+        b = melding("b", "claude-opus-5-5", out=2); b["timestamp"] = "2026-01-02T00:00:00Z"
+        p = self.jsonl("t.jsonl", [a, b])
+        self.assertEqual(self.data(p, "--fra", "2026-01-02")["filer"][0]["tokens"]["output"], 2)
+        self.assertEqual(self.data(p, "--til", "2026-01-02")["filer"][0]["tokens"]["output"], 1)
+
+
+class TestPris(Hjelp):
+    def test_ukjent_modell_gir_ufullstendig_sum(self):
+        p = self.jsonl("u.jsonl", [melding("a", "claude-ukjent-9", out=1000), melding("b", "claude-opus-5-5", out=1_000_000)])
+        d = self.data(p)
+        self.assertFalse(d["sum"]["fullstendig"])
+        self.assertIn("claude-ukjent-9", d["sum"]["ukjente_modeller"])
+        self.assertAlmostEqual(d["sum"]["kjent_delsum_usd"]["lav"], 20.0)
+        self.assertIsNone(d["sum"]["total_usd"])
+
+    def test_cache_5m_og_1h_fra_felt(self):
+        p = self.jsonl("c.jsonl", [melding("a", "claude-opus-5-5", cc=2_000_000, c5=1_000_000, c1=1_000_000)])
+        e = self.data(p)["filer"][0]["estimert_usd"]
+        self.assertAlmostEqual(e["lav"], 13.0)     # 1M × 5 + 1M × 8
+        self.assertAlmostEqual(e["høy"], 13.0)
+
+    def test_ukjent_cache_varighet_gir_intervall(self):
+        p = self.jsonl("c.jsonl", [melding("a", "claude-opus-5-5", cc=1_000_000)])
+        f = self.data(p)["filer"][0]
+        self.assertAlmostEqual(f["estimert_usd"]["lav"], 5.0)
+        self.assertAlmostEqual(f["estimert_usd"]["høy"], 8.0)
+        self.assertTrue(any("cache-varighet" in a for a in f["advarsler"]))
+
+    def test_rapportert_og_estimert_skilles(self):
+        p = self.fil("r.json", json.dumps(resultat(cost=0.5, inp=0, cc=0, cr=0, out=1000)))
+        f = self.data(p)["filer"][0]
+        self.assertEqual(f["rapportert_usd"], 0.5)
+        self.assertAlmostEqual(f["estimert_usd"]["lav"], 0.02)
+
+    def test_historisk_prisfil_reproduserbar(self):
+        gammel = self.fil("gammel.json", json.dumps({"versjon": "test-1", "valuta": "USD", "kontrollert": "2000-01-01",
+                                                     "kilde": "test", "modeller": {"claude-opus-5-5": {"input": 1, "cache_write_5m": 1, "cache_write_1h": 1, "cache_read": 1, "output": 1}}}))
+        p = self.jsonl("a.jsonl", [melding("a", "claude-opus-5-5", out=1_000_000)])
+        r = self.kjør(p, "--format", "json", "--priser", gammel)
+        d = json.loads(r.stdout)
+        self.assertAlmostEqual(d["sum"]["total_usd"]["lav"], 1.0)
+        self.assertEqual(d["prisgrunnlag"]["versjon"], "test-1")
+
+
+class TestValutaOgBudsjett(Hjelp):
+    def test_valuta_og_avrunding(self):
+        p = self.jsonl("a.jsonl", [melding("a", "claude-opus-5-5", out=123_456)])
+        d = self.data(p, "--valuta", "NOK", "--kurs", "10.5")
+        self.assertAlmostEqual(d["sum"]["total_usd"]["lav"], 2.46912)
+        self.assertAlmostEqual(d["sum"]["total_valuta"]["lav"], 25.92576)
+        self.assertEqual(d["valuta"]["kilde"], "manuell")
+        r = self.kjør(p, "--valuta", "NOK", "--kurs", "10.5", "--priser", PRISFIL)
+        self.assertIn("25,93", r.stdout)
+
+    def test_valuta_uten_kurs_er_feil(self):
+        r = self.kjør(self.jsonl("a.jsonl", []), "--valuta", "NOK")
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_ugyldig_kurs(self):
+        r = self.kjør(self.jsonl("a.jsonl", []), "--valuta", "NOK", "--kurs", "-1")
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_samlet_budsjett_overskredet(self):
+        p = self.jsonl("a.jsonl", [melding("a", "claude-opus-5-5", out=1_000_000)])
+        d = self.data(p, "--budsjett-usd", "10")
+        self.assertTrue(d["budsjett"]["overskredet"])
+        self.assertAlmostEqual(d["budsjett"]["avvik_usd"], 10.0)
+
+    def test_budsjett_per_agent_tokens_bakoverkompatibelt(self):
+        p = self.jsonl("pal-a.jsonl", [melding("a", "claude-opus-5-5", inp=100, cc=50)])
+        r = self.kjør(p, "--budsjett", "pal=100", "--priser", PRISFIL)
+        self.assertIn("over (+50)", r.stdout)
+
+    def test_gammel_kommandolinje_uten_flagg(self):
+        p = self.jsonl("a.jsonl", [melding("a", "claude-opus-5-5", out=10)])
+        r = self.kjør(p)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("| Fil | Modell | Runder |", r.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

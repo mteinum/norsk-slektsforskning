@@ -22,6 +22,10 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - Metode for transkripsjonsdekning (`references/metoder.md`).
 
 ### Endret
+- `scripts/blindlesning.py`: blindhetsgradene B0–B3 (forventet lesning kjent / prosjektkontekst / global
+  brukerkontekst / isolert og lekkasjekontrollert) erstatter blind / delvis blind / ikke blind.
+- `scripts/kirkekalender.py`: påsken 1724 i Danmark-Norge er 16. april (Søltoft, KU teknisk rapport 05/02; Ingeniøren);
+  9. april gjaldt hertugdømmene.
 - `scripts/hendelses_id.py`: tekstendringer klassifiseres som A (sikker rettelse), B (manuell vurdering) eller
   C (endret påstand); bare A kan arve hendelses-ID automatisk. `--streng` gir ingen automatisk kobling.
 - `scripts/nettleservalg.py`: henter bare vertsnavn fra den aktive fanen.

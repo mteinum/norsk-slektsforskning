@@ -51,8 +51,8 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
   > Oppgi deretter en normalisert transkripsjon på originalspråket og norsk oversettelse.
   > Ikke søk i andre kilder. Ikke forsøk å identifisere personene utover det som står i dokumentet.
 
-- Registrer blindhetsgraden per lesning: **blind** (isolert, nøytral), **delvis blind** (nøytral instruks, men noe
-  kontekst kjent) eller **ikke blind**. Agentens egen `blind: ja/nei` er en del av registreringen.
+- Registrer blindhetsgraden per lesning som **B0–B3** (se tabellen under). Agentens egen `blind: ja/nei` er en del av
+  registreringen; «blind: nei» gir alltid B0.
 - Sammenlign på ordnivå: enighet mellom de blinde lesningene, opplysninger bare én har lest, uenighet, og ord som
   fortsatt er usikre.
 
@@ -77,9 +77,21 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
   prosjektets kontekst, men Claude Code laster fortsatt **brukerprofilen**: den globale `~/.claude/CLAUDE.md`, hooks
   fra plugins og brukerinnstillinger, instrukser fra tilkoblede tjenester og øktens brukeropplysninger (f.eks. e-post).
   Er etternavnet i brukerens e-post eller profil det samme som et forventet slektsnavn, er lesningen ikke blind for
-  det navnet. Bruk da streng isolasjon, eller registrer lesningen som delvis blind.
+  det navnet. Bruk da streng isolasjon (B3), eller registrer lesningen som B0 for det navnet.
 
 Kontrollen er statisk: den ser hva som ligger i mappene og brukerens filer, ikke hva en kjøring faktisk lastet.
+
+**Blindhetsgrader** (verktøyets vurdering; registreres for hver lesning):
+
+| Grad | Betydning | Begrensning |
+|---|---|---|
+| **B0** | Forventet lesning kjent: lekkasje funnet, eller leseren melder «blind: nei» | Kontrollesning, ikke blind |
+| **B1** | Nøytral instruks, men eksisterende prosjektkontekst (git-repo, CLAUDE.md/.claude; f.eks. paleograf via Agent-verktøyet i prosjektmappa) | Git-status, filnavn og prosjektinstrukser kan avsløre navn uten at kontrollen ser det |
+| **B2** | Isolert arbeidsmappe utenfor git, men global brukerkontekst (standard isolasjon) | Brukerens CLAUDE.md, memory, hooks, MCP-instrukser og brukeropplysninger (e-post) lastes; bare CLAUDE.md, memory og skills kontrolleres. Samme etternavn som brukeren = i praksis B0 for det navnet |
+| **B3** | Isolert kjøring uten prosjekt- og brukerkontekst (`--bare`), forventede termer oppgitt og ikke funnet | Bildet selv (stempler, påskrifter), modellens forhåndskunnskap og at kontrollen er statisk |
+
+Streng isolasjon uten forventede termer gir B2, fordi lekkasje da ikke er kontrollert. To blindlesninger bør være
+B3, eller B2 med begrunnelse i rapporten.
 
 ## Språk og skrift
 

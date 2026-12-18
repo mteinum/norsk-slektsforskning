@@ -28,6 +28,22 @@ Isolasjonsnivåer (fakta fra Claude Code-dokumentasjonen, kontrollert desember 2
             interaktiv økt. Dempes med --append-system-prompt-file, --disable-slash-commands, --strict-mcp-config,
             --tools Read, men brukerens CLAUDE.md, auto memory og hooks lastes fortsatt.
 
+Blindhetsgrader og begrensninger:
+  B0  Forventet lesning kjent: en forventet term finnes i filnavn, instruks, systemprompt, metadata eller
+      brukerens kontekst, eller leseren melder selv «blind: nei». Lesningen er en kontrollesning, ikke blind.
+  B1  Nøytral instruks, men eksisterende prosjektkontekst: lesemappen ligger i et git-repo eller under
+      CLAUDE.md/.claude (f.eks. paleograf via Agent-verktøyet i prosjektmappa). Git-status, filnavn og
+      prosjektinstrukser kan avsløre forventede navn uten at kontrollen ser det. `forbered` lager aldri slike mapper.
+  B2  Isolert arbeidsmappe utenfor git, men global brukerkontekst (standard isolasjon): brukerens CLAUDE.md,
+      auto memory, hooks fra plugins, MCP-instrukser og øktens brukeropplysninger (f.eks. e-post) lastes.
+      Kontrollen sjekker CLAUDE.md, memory og skill-tekster mot hele termer, men ser ikke hooks, MCP-instrukser
+      eller brukeropplysninger. Er et forventet etternavn det samme som brukerens, er lesningen i praksis B0 for
+      det navnet. Også streng isolasjon uten forventede termer gir B2 (lekkasje ikke kontrollert).
+  B3  Isolert kjøring uten prosjekt- og brukerkontekst (`--bare`, krever ANTHROPIC_API_KEY), og forventede termer
+      er oppgitt og ikke funnet. Gjenstående risiko: bildet selv (stempel, påskrift, filnavn i arkivets vannmerke),
+      modellens egen kunnskap om kjente kilder, og at kontrollen er statisk.
+  Leserens egen «blind: nei» setter alltid graden til B0 i sammenligningen.
+
 Begrensninger (les dette):
   * Kontrollen er statisk. Den ser etter forventede termer i det verktøyet selv har lagt i lesemappene og i
     brukerens CLAUDE.md/memory/skills-tekster. Den kan ikke se hva som faktisk ble lastet i en kjøring.
@@ -53,6 +69,30 @@ ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BILDEFILER = ["bilde.jpg", "bilde-utsnitt.jpg", "bilde-utsnitt-2x.jpg", "bilde-kontrast.jpg"]
 REFERANSER = ["transcription.md"]   # research-protocol.md utelates: genealogiske eksempler og hypoteser kan påvirke lesningen
 FASIT = ".fasit"   # prefiks; den faktiske mappen får en tilfeldig endelse (.fasit-<hex>) som ikke kan gjettes
+
+
+# Blindhetsgrader (verktøyets vurdering; leserens egen «blind: nei» gir alltid B0):
+GRADER = {
+    "B0": "forventet lesning kjent (lekkasje funnet eller leseren melder «blind: nei»)",
+    "B1": "nøytral instruks, men med eksisterende prosjektkontekst (git-repo eller CLAUDE.md/.claude)",
+    "B2": "isolert arbeidsmappe, men med global brukerkontekst (standard isolasjon), eller uten lekkasjekontroll",
+    "B3": "isolert kjøring uten prosjekt- og brukerkontekst (streng, --bare), kontrollert for lekkasje",
+    "ikke vurdert": "kontrollen kunne ikke gjennomføres (se feil)",
+}
+
+
+def blindhetsgrad(lekkasje, prosjektkontekst, feil, niva, har_termer):
+    """B0–B3 etter reglene i GRADER. Lekkasje går foran alt; deretter prosjektkontekst; deretter isolasjonsnivå.
+    B3 krever streng isolasjon OG forventede termer å kontrollere mot (ellers er lekkasje ikke kontrollert)."""
+    if lekkasje:
+        return "B0"
+    if prosjektkontekst:
+        return "B1"
+    if feil:
+        return "ikke vurdert"
+    if niva == "streng" and har_termer:
+        return "B3"
+    return "B2"
 
 
 def _ny_fasit(ut):
@@ -413,16 +453,10 @@ def kontroll(mappe, isolasjon="auto"):
     kontekst_treff = [k for k in kontekst if k["treff"]] if niva == "standard" else []
     ukontrollert = [k for k in kontekst] if niva == "standard" else []
     ok = not funn and not miljo and not feil and not kontekst_treff
-    if not ok:
-        blindhet = "ikke blind"
-    elif niva == "streng" and termer:
-        blindhet = "blind"
-    elif ukontrollert or not termer:
-        blindhet = "delvis blind"
-    else:
-        blindhet = "blind"
+    blindhet = blindhetsgrad(funn or kontekst_treff, miljo, feil, niva, bool(termer))
     return {"mappe": mappe, "ok": ok, "isolasjon": niva, "api_nokkel": nokkel, "lekkasjer": funn, "miljo": miljo,
-            "kontekst": kontekst, "feil": feil, "advarsler": advarsler, "blindhetsgrad": blindhet}
+            "kontekst": kontekst, "feil": feil, "advarsler": advarsler, "blindhetsgrad": blindhet,
+            "blindhetsgrad_tekst": GRADER.get(blindhet, blindhet)}
 
 
 def skriv_kontroll(k):
@@ -440,7 +474,7 @@ def skriv_kontroll(k):
         print(f"ADVARSEL: {c['hva']} lastes uten --bare{tr}")
     for t in k["advarsler"]:
         print(f"ADVARSEL: {t}")
-    print(f"Blindhetsgrad (verktøyets vurdering): {k['blindhetsgrad']}")
+    print(f"Blindhetsgrad (verktøyets vurdering): {k['blindhetsgrad']} – {k['blindhetsgrad_tekst']}")
     print("Resultat: " + ("OK, ingen lekkasje funnet" if k["ok"] else "IKKE OK"))
 
 
@@ -590,7 +624,7 @@ def sammenlign_data(mappe):
         lesere.append({"leser": navn, "svar": True, "feil": s["feil"], "original": s["tekst"], "diplomatisk_linjer": dip,
                        "tokens": tk, "usikre_ord": [t for t in tk if er_usikker(t)],
                        "egen_blindhet": blindhet_erklaring(s["tekst"]), "isolasjon_brukt": meta.get("isolasjon"),
-                       "blindhetsgrad_verktoy": k["blindhetsgrad"] if blindhet_erklaring(s["tekst"]) != "nei" else "ikke blind",
+                       "blindhetsgrad_verktoy": k["blindhetsgrad"] if blindhet_erklaring(s["tekst"]) != "nei" else "B0",
                        "modell": meta.get("modell")})
     par = []
     med = [l for l in lesere if l.get("svar") and l.get("tokens")]

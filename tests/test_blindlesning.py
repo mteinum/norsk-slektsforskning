@@ -134,7 +134,7 @@ class Kontroller(Basis):
         k = B.kontroll(self.ut)
         self.assertTrue(k["ok"], k)
         self.assertEqual(k["isolasjon"], "standard")
-        self.assertEqual(k["blindhetsgrad"], "blind")          # ingen brukerkontekst i testens konfigmappe
+        self.assertEqual(k["blindhetsgrad"], "B2")             # standard isolasjon: brukerkontekst kan lastes
         kode, o, f = kjor("kontroller", self.ut)
         self.assertEqual(kode, 0)
         self.assertIn("standard", o)
@@ -154,7 +154,7 @@ class Kontroller(Basis):
         kode, o, f = kjor("kontroller", self.ut)
         self.assertEqual(kode, 1)
         self.assertIn("LEKKASJE", o)
-        self.assertIn("ikke blind", o)
+        self.assertIn("B0", o)
 
     def test_metadata_i_bilde(self):
         self.forbered(1)
@@ -186,12 +186,12 @@ class Kontroller(Basis):
         skriv(os.path.join(self.konfig, "CLAUDE.md"), "Foretrekker korte svar.")
         k = B.kontroll(self.ut)
         self.assertTrue(k["ok"])
-        self.assertEqual(k["blindhetsgrad"], "delvis blind")
+        self.assertEqual(k["blindhetsgrad"], "B2")
         self.assertTrue(any("CLAUDE.md" in c["hva"] for c in k["kontekst"]))
         skriv(os.path.join(self.konfig, "CLAUDE.md"), "Slekten fra Zøqxæz.")
         k = B.kontroll(self.ut)
         self.assertFalse(k["ok"])
-        self.assertEqual(k["blindhetsgrad"], "ikke blind")
+        self.assertEqual(k["blindhetsgrad"], "B0")
 
     def test_streng_krever_nokkel(self):
         self.forbered(1)
@@ -199,7 +199,7 @@ class Kontroller(Basis):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "sk-test"}):
             k = B.kontroll(self.ut)
             self.assertEqual(k["isolasjon"], "streng")
-            self.assertEqual(k["blindhetsgrad"], "blind")
+            self.assertEqual(k["blindhetsgrad"], "B3")
             self.assertTrue(B.kontroll(self.ut, "streng")["ok"])
 
 
@@ -314,8 +314,8 @@ class Sammenlign(Les):
         self.kjor_alle({"1": A, "2": C_}, 2)
         d = B.sammenlign_data(self.ut)
         self.assertEqual(d["lesere"][1]["egen_blindhet"], "nei")
-        self.assertEqual(d["lesere"][1]["blindhetsgrad_verktoy"], "ikke blind")
-        self.assertEqual(d["lesere"][0]["blindhetsgrad_verktoy"], "blind")
+        self.assertEqual(d["lesere"][1]["blindhetsgrad_verktoy"], "B0")
+        self.assertIn(d["lesere"][0]["blindhetsgrad_verktoy"], ("B2", "B3"))
         kode, o, f = kjor("sammenlign", self.ut)
         self.assertIn("blind: nei", o)
 
@@ -352,3 +352,16 @@ class BrukerkontekstBareHeleTermer(unittest.TestCase):
         # «bygd» fra «Omnibygd» skal ikke treffe «bygdebok» i brukerens kontekst, men hele termen skal treffe.
         self.assertEqual(B._lekkasjer(["Omnibygd"], "Et ord om bygdebok og annet.", delstrenger=False), [])
         self.assertTrue(B._lekkasjer(["Omnibygd"], "Han kom fra Omnibygd.", delstrenger=False))
+
+
+class Grader(unittest.TestCase):
+    def test_regler(self):
+        G = B.blindhetsgrad
+        self.assertEqual(G(True, False, [], "streng", True), "B0")       # lekkasje går foran alt
+        self.assertEqual(G(False, True, [], "streng", True), "B1")       # prosjektkontekst
+        self.assertEqual(G(False, False, [], "standard", True), "B2")    # brukerkontekst lastes
+        self.assertEqual(G(False, False, [], "streng", False), "B2")     # ingen termer: lekkasje ikke kontrollert
+        self.assertEqual(G(False, False, [], "streng", True), "B3")
+        self.assertEqual(G(False, False, ["mangler nøkkel"], "streng", True), "ikke vurdert")
+        for g in ("B0", "B1", "B2", "B3"):
+            self.assertIn(g, B.GRADER)

@@ -135,7 +135,7 @@ listepris). Faktisk belastning på abonnement vises ikke i disse tallene; se `/u
 En lesning er **blind** bare hvis paleografen ikke kjenner forventet navn, tidligere lesning eller
 konklusjon. Filnavn og oppdragstekst skal være nøytrale (`side.jpg`, `utsnitt.jpg`, `utsnitt-2x.jpg`,
 `utsnitt-kontrast.jpg`). Hvis oppdraget røper forventet svar, registreres lesningen som **ikke blind**.
-Bruk `scripts/blindlesning.py` og registrer både verktøyets blindhetsgrad (blind / delvis blind / ikke blind) og
+Bruk `scripts/blindlesning.py` og registrer både verktøyets blindhetsgrad (B0–B3, se `transcription.md`) og
 leserens egen `blind: ja/nei`. To eller flere lesninger av samme innførsel er én historisk kilde.
 
 ## Datoer: eksplisitt, utledet eller tolket

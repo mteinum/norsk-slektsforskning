@@ -19,9 +19,8 @@ Regler (versjon 2)
      og rapporteres)
   2. sterk: samme person, kilde og url, og enten samme tekst (datoen er rettet) eller samme dato
      og en tekstendring i klasse A (se klassifiser()). Bare når kandidaten er entydig begge veier.
-       A  sikker språklig rettelse: store/små bokstaver, dobbeltskrivning, tegnsetting, mellomrom,
-          typografi, [?], og rene stavevarianter av ord med små bokstaver (likhet >= 0,75; ikke
-          tall, navn eller ord i de sensitive listene). Hansen -> Hanssen og døpt -> døbt er A.
+       A  sikker språklig rettelse: store/små bokstaver, tegnsetting, mellomrom,
+          typografi, [?], og godkjente stavepar. Hansen -> Hanssen og døpt -> døbt er A.
        B  mulig samme hendelse, manuell vurdering: ufarlig småord satt inn/fjernet, endret
           ordrekkefølge, omformulering, endret ord først i setningen. Gir «svak» (uavklart).
        C  ny eller endret påstand: nye/fjernede/endrede navn (stor forbokstav midt i setningen),
@@ -128,14 +127,6 @@ NEGASJON = {"ikke", "ikkje", "ingen", "intet", "ikkeno", "uten", "aldri", "ej", 
 _ORD = re.compile(r"[\wÆØÅæøåÄÖäöÜüß]+", re.UNICODE)
 
 
-def _navnform(ord_):
-    """Navn sammenlignes uten store/små bokstaver og dobbeltskrivning (Hansen = Hanssen; diakritiske
-    tegn regnes som forskjell). Alle andre forskjeller (Christian/Christiana,
-    Karen/Karin, Ola/Ole) er et annet navn. Likhetsprosent brukes ikke: den skiller ikke omstaving
-    fra et annet, nesten likt navn."""
-    return re.sub(r"(.)\1+", r"\1", ord_.lower())
-
-
 # --- Klassifisering av tekstendringer (A/B/C) -------------------------------------------------
 # Alle ord sammenlignes med små bokstaver. Lister er bevisst konservative: et ord i en liste
 # gjør enhver endring som berører det til klasse C. Ord som ikke står i en liste, og som ikke er
@@ -153,11 +144,14 @@ _SLEKT_ROT = ("far", "mor", "sønn", "sønner", "datter", "døtre", "bror", "br�
 SLEKTSKAP = {"farfar", "farmor", "morfar", "mormor", "besteforeldre", "oldefar", "oldemor", "bestefar",
              "bestemor", "barnebarn", "søskenbarn", "stefar", "stemor", "svigerfar", "svigermor"}
 _SLEKT_RE = re.compile(r"^(?:sviger|ste|halv|bonus|fe|mo|far|mor|olde)?(?:" + "|".join(_SLEKT_ROT) + r")(?:s|en|et|a|er|ene)?$")
-# Begivenhetsord som kan stå først i en tekst og stavevarianter av hverandre (døpt/døbt).
-HENDELSESORD = {"døpt", "døbt", "født", "død", "konfirmert", "begravet", "begravd", "oppført", "bosatt",
-                "viet", "vigd", "innskrevet", "nevnt", "registrert", "fadder", "dåp", "bodde"}
+# Bare eksplisitte par kan arve ID. Også dobbel konsonant kan skille navn.
+STAVEVARIANTER = {
+    frozenset(("døpt", "døbt")),
+    frozenset(("bolig", "bollig")),
+    frozenset(("hansen", "hanssen")),
+}
 _SLUTT = re.compile(r"[.!?]$")
-GRENSE_STAVING = 0.75   # lavere ordlikhet = byttet ord (ikke stavevariant)
+GRENSE_MANUELL = 0.75   # lavere ordlikhet = byttet ord (ikke stavevariant)
 
 
 def _sensitiv(w):
@@ -203,8 +197,8 @@ def _farlig(tok, rolle):
 
 def klassifiser(a, b):
     """Klassifiser endringen a → b: (klasse, begrunnelse).
-    A = sikker språklig rettelse (store/små bokstaver, dobbeltskrivning, tegnsetting, mellomrom,
-        typografi, [?]-markering, ren stavevariant av vanlig ord med små bokstaver).
+    A = sikker språklig rettelse (store/små bokstaver, tegnsetting, mellomrom,
+        typografi, [?]-markering, godkjent stavepar).
     B = mulig samme hendelse, krever manuell vurdering (ufarlig småord satt inn/fjernet, endret
         ordrekkefølge, omformulering uten sensitive endringer, endret ord først i setningen).
     C = ny eller endret påstand (navn, sted, tall, slektskap, sivilstand, usikkerhet, negasjon,
@@ -230,20 +224,14 @@ def klassifiser(a, b):
                     c.append(f); continue
                 navn = (x[1][:1].isupper() and not x[2]) or (y[1][:1].isupper() and not y[2])
                 lik = _likhet(x[0], y[0])
-                if navn:
-                    if _navnform(x[0]) != _navnform(y[0]):
-                        c.append(f"navn endret «{x[1]}» → «{y[1]}»")
-                    else:
-                        a_grunner.append(f"navneform «{x[1]}» → «{y[1]}»")
-                elif x[2] or y[2]:                      # ord først i setningen kan være et navn
-                    if _navnform(x[0]) == _navnform(y[0]) or (x[0] in HENDELSESORD and y[0] in HENDELSESORD and lik >= GRENSE_STAVING):
-                        a_grunner.append(f"stavevariant «{x[1]}» → «{y[1]}»")
-                    else:
-                        b_grunner.append(f"ord først i setning endret «{x[1]}» → «{y[1]}» (kan være navn)")
-                elif lik < GRENSE_STAVING:
-                    c.append(f"ord byttet «{x[1]}» → «{y[1]}» (likhet {lik:.2f})")
-                else:
+                if frozenset((x[0], y[0])) in STAVEVARIANTER:
                     a_grunner.append(f"stavevariant «{x[1]}» → «{y[1]}»")
+                elif navn:
+                    c.append(f"navn endret «{x[1]}» → «{y[1]}»")
+                elif x[2] or y[2] or lik >= GRENSE_MANUELL:
+                    b_grunner.append(f"ordendring må vurderes «{x[1]}» → «{y[1]}»")
+                else:
+                    c.append(f"ord byttet «{x[1]}» → «{y[1]}» (likhet {lik:.2f})")
             continue
         for t in gamle:
             f = _farlig(t, "fjernet")

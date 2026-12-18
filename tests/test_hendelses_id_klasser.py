@@ -91,6 +91,17 @@ class Vurdering(unittest.TestCase):
         eid = hid.koble(reg, p7(("01.01.1900", gammel, X, "https://e.x/1", "S")))[0][0]
         return eid, hid.analyser(reg, p7(("01.01.1900", ny, X, "https://e.x/1", "S"))), reg
 
+    def test_lik_skrivemate_gir_ikke_automatisk_id(self):
+        for a, b in [("Han var eier av gården", "Han var leier av gården"),
+                     ("Registrert innvandring i 1843", "Registrert utvandring i 1843"),
+                     ("Han bodde i byen", "Han bodde i bygden"),
+                     ("Far var Ane", "Far var Anne")]:
+            for gammel, ny in [(a, b), (b, a)]:
+                with self.subTest(gammel=gammel, ny=ny):
+                    eid, r, _ = self.sjekk(gammel, ny)
+                    self.assertNotIn(eid, r["sterk"])
+                    self.assertIn(eid, r["uavklart"])
+
     def test_innsatt_navn_arver_ikke_id(self):
         eid, r, _ = self.sjekk("Brudens far var Ole Hansen fra Alta", "Brudens far var Ole Johan Hansen fra Alta")
         self.assertNotIn(eid, r["sterk"])

@@ -101,13 +101,45 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
 
 ## Ressursbruk
 
-- **Måling:** `/usage` viser tokenbruk og estimert kostnad for økten (subagenter inngår i plan-oppdelingen);
+- **Måling:** `/usage` viser tokenbruk og estimert kostnad for økten (på abonnement ikke regningen; subagenter inngår i plan-oppdelingen);
   `/context` viser hva som fyller konteksten; `/tasks` viser kjørende subagenter og modell.
   Agentenes transkripsjoner lagres som `agent-<id>.jsonl` og inneholder tokentall per svar.
 - **Spar tokens:** korte oppdrag; gi stier, ikke innhold; la agenten lese bare protokollen og 1–3
   referanser; ikke la flere agenter lese hele forskningsarkivet; bruk cache i stedet for ny henting.
 - **Modellvalg:** sonnet for søk, aviser, kart, redigering og kode; opus for håndskrift, identitet,
   motstrid, krigshistorisk bevisføring og fagfellevurdering.
+
+## Arbeidsprofiler og ressursbruk
+
+Kostnad er en del av forskningsledelsen, men aldri på bekostning av kildekritikken: blindlesning ved avgjørende
+håndskrift, fagfellevurdering før viktige funn registreres og full dokumentasjon av søkeomfang gjelder i alle profiler.
+Bakgrunn og tall: `costs-and-token-usage.md`.
+
+**Forskningslederen før hvert oppdrag:**
+
+1. Avgrens spørsmålet (kilde, periode, sted, navneformer) og skriv det i en oppdragspakke (`oppdragspakke.py`).
+2. Velg modell etter oppgaven (tabellen over); bruk ikke Opus til ren arkivlesing.
+3. Gi stier og utdrag, ikke hele forskningsarkivet. La agenten lese protokollen og 1–3 filer.
+4. Bruk `kildecache/` og eksisterende utsnitt; hent ikke samme bilde på nytt. Send utsnitt av innførselen, ikke hele
+   oppslag, når det er nok. Store oppslag koster opptil ca. 4 800 tokens per gang de sendes.
+5. Sett en stoppgrense (antall bilder eller sider) for søk som kan bli resultatløse, og be om rapport ved grensen.
+6. Mål etterpå med `scripts/agentbruk.py` (per oppdrag, og samlet med hovedøkta) og oppgi tallene i
+   forskningsrapporten: rapportert, estimert og ukjent kostnad holdes adskilt.
+
+**Profiler (frivillige; brukeren velger, og profilen står i oppdraget):**
+
+| Profil | Passer for | Modeller | Bilder per oppdrag | Agenter samtidig | Veiledende budsjett per oppdrag |
+|---|---|---|---|---|---|
+| **Sparsom** | Første forsøk, ett konkret spørsmål, én person i én kirkebok | Sonnet for arkiv; Opus bare for avgjørende håndskrift (to isolerte blindlesninger) | 5–10, utsnitt der det går | 1 | 30–60k nye inn-tokens (målt: ca. 0,3–0,5 USD API-listepris) |
+| **Standard** | En avgrenset forskningsrunde med flere kilder | Sonnet for arkiv, katalog og kode; Opus for genealog, paleograf og fagfelle | 20–40 | 2–4 | 60–220k nye inn-tokens (målt: ca. 0,5–2,3 USD) |
+| **Grundig** | Systematisk gjennomgang av bind, store identitetsspørsmål | Som standard, med flere blindlesninger og fagfelle på hvert viktig funn | Etter avtale, med registrert bildeintervall | inntil 4 | Avtales med brukeren; mål underveis. Hovedøkta kommer i tillegg og kan koste like mye som agentene |
+
+Budsjettene i tabellen og i agentdefinisjonene er **veiledende**: agenten forsøker å holde dem og forklarer avvik.
+Det eneste som håndheves teknisk i Claude Code, er grenser som `claude -p --max-budget-usd` og `--max-turns`
+(print-modus), og abonnementets eller organisasjonens egne grenser. Profilene innfører ingen skjulte begrensninger.
+
+**Ved større runder:** gi brukeren en samlet status underveis (oppdrag fullført, bilder lest, målt forbruk så langt)
+og spør før en ny bølge av oppdrag dersom forbruket nærmer seg det avtalte.
 
 ## Tillatelser (prosjektets `.claude/settings.json`)
 

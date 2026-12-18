@@ -44,7 +44,7 @@ Les først `{{SKILL_DIR}}/references/research-protocol.md` (regler, de tre sikke
 
 ## Budsjett
 
-Veiledende 30–60k nye inn-tokens. Les oppdragspakken (`oppdrag.md`, `kilder.json`, `observasjoner.json`) i stedet for hele forskningsarkivet. Går du over budsjettet, si hvorfor i sammenfatningen. Budsjettet stopper ikke verdifull forskning.
+Veiledende 30–60k nye inn-tokens. Les oppdragspakken (`oppdrag.md`, `kilder.json`, `observasjoner.json`) i stedet for hele forskningsarkivet. Går du over budsjettet, si hvorfor i sammenfatningen. Budsjettet stopper ikke verdifull forskning. Avslutt sammenfatningen med ressursbruk: antall verktøykall, originalbilder lest (og oppløsning) og om budsjettet holdt. Gir et søk ikke resultater innen avtalt grense (bilder, sider eller kall), stopp og rapporter søkeomfanget i stedet for å utvide på eget initiativ. Krav til kildekritikk, blindlesning, fagfellevurdering og dokumentasjon reduseres aldri for å spare tokens.
 
 ## Ferdig når
 

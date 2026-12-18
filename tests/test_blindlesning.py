@@ -345,3 +345,10 @@ class UtenBilde(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BrukerkontekstBareHeleTermer(unittest.TestCase):
+    def test_delstreng_i_stor_tekst_gir_ikke_treff(self):
+        # «bygd» fra «Omnibygd» skal ikke treffe «bygdebok» i brukerens kontekst, men hele termen skal treffe.
+        self.assertEqual(B._lekkasjer(["Omnibygd"], "Et ord om bygdebok og annet.", delstrenger=False), [])
+        self.assertTrue(B._lekkasjer(["Omnibygd"], "Han kom fra Omnibygd.", delstrenger=False))

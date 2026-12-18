@@ -12,7 +12,7 @@ Struktur (MAPPE = --ut):
       bilde.jpg (helside, innførselen markert med ramme), bilde-utsnitt.jpg, bilde-utsnitt-2x.jpg,
       bilde-kontrast.jpg, instruks.txt (standardinstruksen ordrett fra references/transcription.md),
       systemprompt.md (paleografens agentdefinisjon uten frontmatter og uten stier),
-      transcription.md, research-protocol.md (lokale kopier)
+      transcription.md (lokal kopi; research-protocol.md utelates med vilje)
   MAPPE/.fasit-<tilfeldig>/   manifest.json (kilde, SHA-256, utsnitt, tid), forventet.txt (bare til lekkasjekontroll),
                   svar-N.json (rå `claude -p --output-format json`), kjoring-N.json, bruk.json
 
@@ -51,7 +51,7 @@ import argparse, datetime, difflib, glob, hashlib, json, os, re, shutil, shlex, 
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BILDEFILER = ["bilde.jpg", "bilde-utsnitt.jpg", "bilde-utsnitt-2x.jpg", "bilde-kontrast.jpg"]
-REFERANSER = ["transcription.md", "research-protocol.md"]
+REFERANSER = ["transcription.md"]   # research-protocol.md utelates: genealogiske eksempler og hypoteser kan påvirke lesningen
 FASIT = ".fasit"   # prefiks; den faktiske mappen får en tilfeldig endelse (.fasit-<hex>) som ikke kan gjettes
 
 
@@ -183,7 +183,7 @@ def systemprompt(skilldir=ROT):
     tekst = tekst.replace("{{SKILL_DIR}}/references/", "").replace("{{SKILL_DIR}}", ".").strip() + "\n"
     tekst += ("\n## Arbeidsmappen\n\nDu har bare verktøyet Read. Arbeidsmappen inneholder: bilde.jpg (hele siden, innførselen "
               "markert med ramme), bilde-utsnitt.jpg, bilde-utsnitt-2x.jpg (forstørret), bilde-kontrast.jpg, "
-              "transcription.md og research-protocol.md. Det finnes ingen oppdragspakke. Les ingenting utenfor "
+              "og transcription.md. research-protocol.md er utelatt med vilje; hopp over henvisninger til den. Det finnes ingen oppdragspakke. Les ingenting utenfor "
               "arbeidsmappen. Begynn svaret med «blind: ja» eller «blind: nei» og skriv først den diplomatiske "
               "transkripsjonen under overskriften «Diplomatisk transkripsjon», deretter «Normalisert» og «Norsk».\n")
     if ROT in tekst or os.path.expanduser("~") in tekst:
@@ -376,7 +376,7 @@ def kontroll(mappe, isolasjon="auto"):
     cm = os.path.join(kfg, "CLAUDE.md")
     if os.path.isfile(cm):
         tekst = _lesfil(cm)
-        tr = _lekkasjer(termer, tekst)
+        tr = _lekkasjer(termer, tekst, delstrenger=False)   # store tekster: bare hele termer
         kontekst.append({"hva": "brukerens CLAUDE.md", "lastes_uten_bare": True, "treff": [t for t, _, _ in tr]})
     mem = []
     for m_ in m["lesere"]:
@@ -386,7 +386,7 @@ def kontroll(mappe, isolasjon="auto"):
             tekst = " ".join(_lesfil(os.path.join(md, f))
                              for f in os.listdir(md) if f.endswith(".md"))
             mem.append({"hva": f"auto memory for {m_}", "lastes_uten_bare": True,
-                        "treff": [t for t, _, _ in _lekkasjer(termer, tekst)]})
+                        "treff": [t for t, _, _ in _lekkasjer(termer, tekst, delstrenger=False)]})
     kontekst += mem
     sk = os.path.join(kfg, "skills")
     if os.path.isdir(sk) and os.listdir(sk):
@@ -396,7 +396,7 @@ def kontroll(mappe, isolasjon="auto"):
             if os.path.isfile(p):
                 tekst += _lesfil(p)[:3000]
         kontekst.append({"hva": f"brukerens skills ({len(os.listdir(sk))})", "lastes_uten_bare": True,
-                         "treff": [t for t, _, _ in _lekkasjer(termer, tekst)]})
+                         "treff": [t for t, _, _ in _lekkasjer(termer, tekst, delstrenger=False)]})
     inn = os.path.join(kfg, "settings.json")
     if os.path.isfile(inn):
         try:

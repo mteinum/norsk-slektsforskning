@@ -279,6 +279,14 @@ class TestOkt(Hjelp):
         self.assertIn("isolert (oppgitt)", d["per_rolle"])
         self.assertEqual(d["usikre_kandidater"], [])
 
+    def test_inkludert_kandidat_forsvinner_fra_usikre(self):
+        pr = self.lag_okt()
+        p = os.path.join(pr, "-tmp-annen", "okt-2.jsonl")
+        for args in [(p,), ("--tilknyttet", p)]:
+            d = self.data("--session", "okt-1", "--prosjekter", pr, *args)
+            self.assertEqual(d["usikre_kandidater"], [])
+            self.assertEqual(d["sum"]["oppdrag"], 3)
+
     def test_ukjent_okt_er_feil(self):
         pr = self.lag_okt()
         self.assertNotEqual(self.kjør("--session", "finnes-ikke", "--prosjekter", pr).returncode, 0)

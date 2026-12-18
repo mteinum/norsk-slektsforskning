@@ -473,6 +473,8 @@ def main(argv=None):
     per_agenttype = grupper(lambda r: r["agenttype"] or ("hovedagent" if r["rolle"] == "hovedagent" else "(ukjent agenttype)"))
     kand = []
     for k in kandidater:
+        if os.path.realpath(k) in sett_stier:
+            continue
         kr = beregn(les(k), priser)
         kand.append({"fil": k, "estimert_usd": kr["estimert_usd"], "runder": kr["runder"], "fullstendig": kr["fullstendig"]})
     valuta = None

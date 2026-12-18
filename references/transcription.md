@@ -93,6 +93,11 @@ Kontrollen er statisk: den ser hva som ligger i mappene og brukerens filer, ikke
 Streng isolasjon uten forventede termer gir B2, fordi lekkasje da ikke er kontrollert. To blindlesninger bør være
 B3, eller B2 med begrunnelse i rapporten.
 
+Sammenligningen bruker graden som ble lagret da hver lesning startet. En ny
+kontroll kan senke graden ved lekkasje. Å legge til eller fjerne en API-nøkkel
+endrer ikke den opprinnelige isolasjonen. Manglende startgrad gir «ikke vurdert»,
+med mindre det finnes grunnlag for B0.
+
 ## Språk og skrift
 
 - Gotisk kursiv (norsk/dansk 1700–1800-tall), svensk kurrent og tysk kurrent (Sütterlin etter 1915):

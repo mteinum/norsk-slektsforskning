@@ -310,6 +310,25 @@ class Sammenlign(Les):
         self.assertNotIn("flertall som fasit", o.lower())
         self.assertIn(d["manifest"]["sha256"], o)
 
+    def test_etterkontroll_kan_ikke_oppgradere_lesningen(self):
+        self.kjor_alle({"1": A}, 1)
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "simulert"}):
+            d = B.sammenlign_data(self.ut)
+            self.assertEqual(d["lesere"][0]["blindhetsgrad_verktoy"], "B2")
+            self.assertNotIn("**B3**", B.markdown(d))
+            os.remove(os.path.join(B._fasit(self.ut), "kjoring-1.json"))
+            self.assertEqual(B.sammenlign_data(self.ut)["lesere"][0]["blindhetsgrad_verktoy"], "ikke vurdert")
+
+    def test_etterkontroll_finner_ny_lekkasje(self):
+        self.kjor_alle({"1": A}, 1)
+        skriv(os.path.join(self.ut, "lesning-1", "notat.txt"), "Zøqxæz")
+        self.assertEqual(B.sammenlign_data(self.ut)["lesere"][0]["blindhetsgrad_verktoy"], "B0")
+
+    def test_streng_lesning_beholder_grad_uten_nokkel(self):
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "simulert"}):
+            self.kjor_alle({"1": A}, 1)
+        self.assertEqual(B.sammenlign_data(self.ut)["lesere"][0]["blindhetsgrad_verktoy"], "B3")
+
     def test_blind_nei_rapporteres(self):
         self.kjor_alle({"1": A, "2": C_}, 2)
         d = B.sammenlign_data(self.ut)

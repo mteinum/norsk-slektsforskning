@@ -606,6 +606,22 @@ def blindhet_erklaring(tekst):
     return mm.group(1).lower() if mm else "ikke oppgitt"
 
 
+def _rapportgrad(meta, egen, kontroll):
+    """En etterkontroll kan avdekke lekkasje, aldri bevise bedre isolasjon."""
+    start = meta.get("blindhetsgrad_ved_start")
+    if egen == "nei" or kontroll["lekkasjer"] or start == "B0":
+        return "B0"
+    if start not in ("B1", "B2", "B3"):
+        return "ikke vurdert"
+    if meta.get("isolasjon") == "standard" and any(k["treff"] for k in kontroll["kontekst"]):
+        return "B0"
+    if kontroll["miljo"]:
+        return "B1"
+    if start == "B3" and meta.get("isolasjon") != "streng":
+        return "ikke vurdert"
+    return start
+
+
 def sammenlign_data(mappe):
     mappe = os.path.abspath(mappe)
     m = _manifest(mappe)
@@ -621,10 +637,12 @@ def sammenlign_data(mappe):
             continue
         dip = diplomatisk(s["tekst"])
         tk = tokens(dip)
+        egen = blindhet_erklaring(s["tekst"])
         lesere.append({"leser": navn, "svar": True, "feil": s["feil"], "original": s["tekst"], "diplomatisk_linjer": dip,
                        "tokens": tk, "usikre_ord": [t for t in tk if er_usikker(t)],
-                       "egen_blindhet": blindhet_erklaring(s["tekst"]), "isolasjon_brukt": meta.get("isolasjon"),
-                       "blindhetsgrad_verktoy": k["blindhetsgrad"] if blindhet_erklaring(s["tekst"]) != "nei" else "B0",
+                       "egen_blindhet": egen, "isolasjon_brukt": meta.get("isolasjon"),
+                       "blindhetsgrad_ved_start": meta.get("blindhetsgrad_ved_start"),
+                       "blindhetsgrad_verktoy": _rapportgrad(meta, egen, k),
                        "modell": meta.get("modell")})
     par = []
     med = [l for l in lesere if l.get("svar") and l.get("tokens")]
@@ -654,8 +672,11 @@ def sammenlign_data(mappe):
             nr = re.search(r"svar-(\d+)", f["fil"])
             if nr:
                 kost[f"lesning-{nr.group(1)}"] = {"rapportert_usd": f["rapportert_usd"], "tokens": f["tokens"], "modeller": f.get("modeller")}
+    grader = [l["blindhetsgrad_verktoy"] for l in lesere if l.get("svar")]
+    grad = min(grader) if grader and "ikke vurdert" not in grader else "ikke vurdert"
     return {"mappe": mappe, "manifest": {k_: m[k_] for k_ in ("kilde", "sha256", "utsnitt", "opprettet", "antall")},
-            "kontroll": {k_: k[k_] for k_ in ("ok", "isolasjon", "blindhetsgrad", "lekkasjer", "miljo", "advarsler")},
+            "kontroll": {k_: k[k_] for k_ in ("ok", "isolasjon", "lekkasjer", "miljo", "advarsler")} |
+                        {"blindhetsgrad": grad},
             "lesere": lesere, "par": par, "kostnad_per_lesning": kost,
             "kostnad_sum_usd": ({"rapportert": (sum(c["rapportert_usd"] for c in kost.values()) if kost and all(c["rapportert_usd"] is not None for c in kost.values()) else None),
                                  "listepris_estimat": bruk["sum"]["kjent_delsum_usd"]} if bruk else None), "kostnadsfeil": feil or None}
@@ -670,7 +691,7 @@ def markdown(d):
     mf = d["manifest"]
     L.append(f"- Original: `{mf['kilde']}`\n- SHA-256: `{mf['sha256']}`\n- Utsnitt (x0,y0,x1,y1): {mf['utsnitt'] or 'hele bildet'}\n- Forberedt: {mf['opprettet']}")
     kk = d["kontroll"]
-    L.append(f"- Isolasjon: {kk['isolasjon']}; verktøyets blindhetsgrad: **{kk['blindhetsgrad']}**")
+    L.append(f"- Laveste dokumenterte grad blant svarene: **{kk['blindhetsgrad']}**")
     if kk["lekkasjer"] or kk["miljo"]:
         L.append("\n## Oppdagede lekkasjer\n")
         for f in kk["lekkasjer"]:
@@ -678,7 +699,7 @@ def markdown(d):
         for t in kk["miljo"]:
             L.append(f"- {t}")
     else:
-        L.append("- Ingen lekkasje oppdaget i kontrollen (kontrollen er statisk, se docstring).")
+        L.append("- Ingen treff i lesemappene. Se hver lesning for vurdering av kontekst og blindhet.")
     for a in kk["advarsler"]:
         L.append(f"- Advarsel: {a}")
     L.append("\n## Lesninger (original transkripsjon, uendret)\n")

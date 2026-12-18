@@ -336,12 +336,19 @@ f = [h2l(eintro), '', r'\begin{center}\begin{forest} etterkommer', *tre_, r'\end
 open(os.path.join(UT, 'etterkommere.tex'), 'w').write('\n'.join(f) + '\n')
 
 # ---------------------------------------------------------------- aneliste (bok)
-A = [r'\begin{xltabular}{\linewidth}{@{}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}r@{}}',
-     r'\toprule \textbf{Nr.} & \textbf{Navn} & \textbf{Levetid} & \textbf{Side} \\ \midrule\endhead', r'\bottomrule\endfoot']
-for p in P:
-    if p['nr'] in GEN and p['nr'] > 1: A.append(r'\addlinespace[3pt]')
-    A.append(r'%d & \hyperref[ane:%d]{%s}\newline{\footnotesize\color{graa}%s} & {\small %s} & \pageref{ane:%d} \\' % (p['nr'], p['nr'], esc(p['navn']), esc(p['rolle']), esc(p['liv']), p['nr']))
-A.append(r'\end{xltabular}')
+if 'TABELL_NUMRE' in g:
+    modul = runpy.run_path(os.path.join(HER, 'anetabell.py'))
+    avvik = modul['avvik'](g)
+    if avvik:
+        raise ValueError('\n'.join(avvik))
+    A = [modul['tabell'](g).rstrip()]
+else:
+    A = [r'\begin{xltabular}{\linewidth}{@{}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}r@{}}',
+         r'\toprule \textbf{Nr.} & \textbf{Navn} & \textbf{Levetid} & \textbf{Side} \\ \midrule\endhead', r'\bottomrule\endfoot']
+    for p in P:
+        if p['nr'] in GEN and p['nr'] > 1: A.append(r'\addlinespace[3pt]')
+        A.append(r'%d & \hyperref[ane:%d]{%s}\newline{\footnotesize\color{graa}%s} & {\small %s} & \pageref{ane:%d} \\' % (p['nr'], p['nr'], esc(p['navn']), esc(p['rolle']), esc(p['liv']), p['nr']))
+    A.append(r'\end{xltabular}')
 open(os.path.join(UT, 'aneliste.tex'), 'w').write('\n'.join(A) + '\n')
 
 # ---------------------------------------------------------------- personregister

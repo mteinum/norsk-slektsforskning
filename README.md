@@ -71,6 +71,8 @@ Claude bruker nettleserens innloggede økter. Gi bare tilgang til nettstedene du
 
 ### For å bygge slektsboka
 
+Du kan [lage anetabellen direkte fra persondata](references/anetabell.md) uten å bygge hele boka. Tabellen viser vurderingen av hver ekstra aneplass. Verktøyet kan også varsle om uforenlige opplysninger om foreldre og datoer.
+
 På Mac er full [MacTeX](https://www.tug.org/mactex/) et utgangspunkt. Byggeskriptet [lag.sh](assets/latex/lag.sh) bruker Zsh, Python 3, LuaLaTeX, latexmk, Biber, qpdf, Ghostscript og Poppler. Malen bruker blant annet `biblatex-apa` og skrifttypene EB Garamond, Source Sans Pro, TeX Gyre Pagella og TeX Gyre Heros.
 
 Kjør denne sjekken i terminalen. Den skriver ut hvilke kommandoer som mangler i søkestien. Den kontrollerer ikke skrifter eller LaTeX-pakker.

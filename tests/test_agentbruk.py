@@ -82,6 +82,27 @@ class TestFormat(Hjelp):
         p = self.jsonl("dup.jsonl", [melding("m1", "claude-opus-5-5", out=5)] * 3)
         self.assertEqual(self.data(p)["filer"][0]["tokens"]["output"], 5)
 
+    def test_overlapp_mellom_transkripsjoner(self):
+        m = melding("delt", "claude-opus-5-5", inp=1_000_000)
+        a = self.jsonl("a", [m])
+        b = self.jsonl("b", [m, m])
+        for første, neste in [(a, b), (b, a)]:
+            d = self.data(første, neste, "--budsjett-usd", "5")
+            self.assertEqual(d["sum"]["runder"], 1)
+            self.assertEqual(d["sum"]["total_usd"]["høy"], 4)
+            self.assertEqual(d["filer"][1]["tokens"]["input"], 0)
+            self.assertFalse(d["budsjett"]["overskredet"])
+            self.assertTrue(any("annen fil" in w for w in d["filer"][1]["advarsler"]))
+
+    def test_delvis_overlapp_beholder_unike_og_idløse(self):
+        felles = melding("x", "claude-sonnet-5-5", inp=12)
+        løs = melding(None, "claude-sonnet-5-5", inp=3)
+        a = self.jsonl("a", [felles, løs])
+        b = self.jsonl("b", [felles, løs, melding("y", "claude-sonnet-5-5", inp=7)])
+        d = self.data(a, b)
+        self.assertEqual(d["sum"]["runder"], 4)
+        self.assertEqual(d["sum"]["tokens"]["input"], 25)
+
     def test_manglende_id_kollapser_ikke(self):
         p = self.jsonl("uten.jsonl", [melding(None, "claude-opus-5-5", out=5), melding(None, "claude-opus-5-5", out=7)])
         f = self.data(p)["filer"][0]
@@ -118,6 +139,37 @@ class TestPris(Hjelp):
         self.assertIn("claude-ukjent-9", d["sum"]["ukjente_modeller"])
         self.assertAlmostEqual(d["sum"]["kjent_delsum_usd"]["lav"], 20.0)
         self.assertIsNone(d["sum"]["total_usd"])
+
+    def test_manglende_grunnlag_gir_ikke_grønt_lys(self):
+        kjent = melding("a", "claude-opus-5-5", inp=1_000_000)
+        for p in [self.fil("tom", ""), self.fil("feil", "ikke json"),
+                  self.fil("ukjent", "{}"), self.jsonl("modell", [melding("a", "ukjent", inp=1)]),
+                  self.jsonl("delvis", [kjent], ekstra='{"message":'),
+                  self.jsonl("ugyldig", [kjent], ekstra="feil\n")]:
+            with self.subTest(p=p):
+                d = self.data(p, "--budsjett-usd", "5", "--valuta", "NOK", "--kurs", "10")
+                self.assertFalse(d["sum"]["fullstendig"])
+                self.assertIsNone(d["sum"]["total_usd"])
+                self.assertIsNone(d["sum"]["total_valuta"])
+                self.assertIsNone(d["budsjett"]["overskredet"])
+                self.assertIsNone(d["budsjett"]["avvik_usd"])
+
+    def test_delvis_sum_kan_bevise_overskridelse(self):
+        p = self.jsonl("delvis", [melding("a", "claude-opus-5-5", inp=1_000_000)], ekstra="{")
+        d = self.data(p, "--budsjett-usd", "3", "--budsjett-agent", "delvis=5", "--budsjett", "delvis=2000000")
+        self.assertTrue(d["budsjett"]["overskredet"])
+        self.assertIsNone(d["filer"][0]["budsjett_usd"]["overskredet"])
+        self.assertEqual(d["filer"][0]["budsjett_tokens"]["status"], "kan ikke avgjøres")
+        for fmt in ("markdown", "tekst"):
+            r = self.kjør(p, "--format", fmt, "--budsjett-usd", "5")
+            self.assertIn("kan ikke avgjøres", r.stdout)
+            self.assertNotIn("innenfor", r.stdout)
+
+    def test_budsjett_med_cacheintervall(self):
+        p = self.jsonl("cache", [melding("a", "claude-opus-5-5", cc=1_000_000)])
+        for grense, forventet in [(4, True), (5, None), (7, None), (8, False)]:
+            d = self.data(p, "--budsjett-usd", str(grense))
+            self.assertIs(d["budsjett"]["overskredet"], forventet)
 
     def test_cache_5m_og_1h_fra_felt(self):
         p = self.jsonl("c.jsonl", [melding("a", "claude-opus-5-5", cc=2_000_000, c5=1_000_000, c1=1_000_000)])

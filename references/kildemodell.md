@@ -53,7 +53,8 @@ en annen påstand, tvetydige tilfeller rapporteres.
 | ID som 6. element i tupelen | autoritativ; pensjonert ID avvises |
 
 Klassene (`klassifiser(a, b)` i `scripts/hendelses_id.py`): **A** er sikker språklig rettelse (store/små
-bokstaver, dobbeltskrivning, tegnsetting, typografi, `[?]`, stavevariant av vanlig ord). **B** er mulig samme
+bokstaver, tegnsetting, typografi, `[?]` eller et eksplisitt godkjent stavepar som døpt/døbt).
+Ordlikhet alene kan aldri gi A. Det gjelder også dobbel konsonant i navn. **B** er mulig samme
 hendelse og krever manuell vurdering. **C** er ny eller endret påstand (navn, sted, tall, slektskapsord,
 sivilstand, usikkerhetsmarkør, negasjon, bevisstyrke, byttet ord). Bare A kan arve ID automatisk. Begrensning:
 ordbasert; et nytt yrke med liten forbokstav som bare settes inn, blir B. Rapporten viser klasse og begrunnelse.

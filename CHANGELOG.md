@@ -30,7 +30,15 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
   C (endret påstand); bare A kan arve hendelses-ID automatisk. `--streng` gir ingen automatisk kobling.
 - `scripts/nettleservalg.py`: henter bare vertsnavn fra den aktive fanen.
 - `scripts/agentbruk.py`: format avgjøres av innholdet; deduplisering per `message.id` også på tvers av filer;
-  samme id med ulik usage gir advarsel; ukjent pris eller skadede data gjør summen ufullstendig (aldri 0).
+  ukjent pris eller skadede data gjør summen ufullstendig (aldri 0). Motstridende observasjoner av samme melding
+  (ulik usage, modell eller cache-varighet) gir et prisintervall fra hele observasjoner (f.eks. 5–8 USD, aldri summen)
+  og ufullstendig sum. Budsjett: bevist overskridelse vises også ved datatap («over (+N) minst»); overlapp med
+  grensen gir «kan ikke avgjøres». Filer som er tatt med, listes ikke som usikre kandidater.
+- `scripts/blindlesning.py`: sammenligningen bruker graden som ble lagret da lesningen startet; en etterkontroll
+  kan bare senke graden (lekkasje, «blind: nei»), aldri heve den. Manglende startgrad gir «ikke vurdert».
+- `scripts/kirkekalender.py`: flere ulike betegnelser i samme tekst gir alternativer med datoer i stedet for et
+  valgt svar; flere navn på samme dag teller som én.
+- README: verktøyene vist med installert sti, blindhetsgradene og tørrkjøring før betalte kall.
 - Agentdefinisjonene rapporterer ressursbruk og stopper resultatløse søk ved avtalt grense.
 
 ### Rettet

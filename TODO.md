@@ -8,12 +8,23 @@
 
 ## Før v0.1.0 (release-blokkere, prioritert)
 
-1. **Uavhengig gjennomgang og merge av PR-en fra `utvikling/v0.1`** (PR #4 er allerede merget i `main`).
+1. **Merge av PR #5** (`utvikling/v0.1`) etter gjennomgang. Sluttkontroll gjennomført (266 tester på Python
+   3.9–3.15, ren installasjon, oppgradering, personvern).
 2. **Røyktest av `blindlesning.py les --kjor` med ekte `claude -p`** (én lesning, ca. 0,3 USD; krever godkjenning).
    Flagg og JSON-format er bare testet mot en simulert `claude` og en tidligere manuell kjøring. Test både standard
    og, hvis API-nøkkel finnes, streng isolasjon (`--bare`).
-3. **Gjennomgå README fra en ny brukers ståsted** etter merge (lenker, rekkefølge, at eksemplene virker fra
-   `~/.claude/skills/norsk-slektsforskning`).
+3. ~~Gjennomgå README fra en ny brukers ståsted~~ Gjort i sluttkontrollen (ren klon, midlertidig HOME og
+   prosjekt, alle lokale lenker og ankre OK).
+
+## Funn fra sluttkontrollen (P2/P3)
+
+- P2 `blindlesning.py forbered`: manglende `--forventet-fil` gir Python-traceback, og en halvferdig fasitmappe er
+  allerede laget. Les termene før mapper opprettes, og gi en lesbar feil.
+- P2 `blindlesning.py sammenlign`: en lekkasje i én lesemappe senker graden for alle lesere (konservativt). Vurder
+  per-leser-vurdering når lekkasjen bare finnes i én mappe.
+- P2 `agentbruk.py`: samme advarsel gjentas én gang per motstridende melding; slå sammen med antall.
+- P3 `agentbruk.py --session --tilknyttet svar.json`: samme kjørings JSONL kan stå som usikker kandidat (telles ikke).
+- P3 `tests/test_aktiv_fane.py`: ResourceWarning (fil ikke lukket) i én test.
 
 ## Bør gjøres (ikke blokkerende)
 

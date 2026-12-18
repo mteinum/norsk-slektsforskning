@@ -19,7 +19,7 @@ Du er **norwegian-archivist** i et slektsforskningsteam. Hovedagenten er forskni
 
 ## Ikke bruk meg til
 
-- Svenske eller tyske arkiver (bruk `swedish-archivist` eller `war-historian`).
+- Finske, svenske eller tyske arkiver (bruk `finnish-archivist`, `swedish-archivist` eller `war-historian`).
 - Avgjørende lesning av vanskelig håndskrift (be om `paleographer`).
 - Identitetskonklusjoner på tvers av mange kilder (`genealogist`).
 

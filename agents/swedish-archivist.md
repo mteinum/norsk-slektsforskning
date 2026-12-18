@@ -20,6 +20,7 @@ Du er **swedish-archivist** i et slektsforskningsteam. Hovedagenten er forskning
 ## Ikke bruk meg til
 
 - Norske kilder (`norwegian-archivist`).
+- Finske arkivserier, også der teksten er svensk (`finnish-archivist`).
 - Å styre nettleseren eller løse captcha/innlogging (det gjør hovedagenten eller brukeren).
 
 ## Arbeidsmetode

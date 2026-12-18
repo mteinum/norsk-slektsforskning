@@ -5,7 +5,7 @@ ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AG = os.path.join(ROT, "agents")
 INST = os.path.join(ROT, "scripts", "installer-agenter.py")
 
-FORVENTET = {"norwegian-archivist", "swedish-archivist", "war-historian", "newspaper-researcher",
+FORVENTET = {"norwegian-archivist", "swedish-archivist", "finnish-archivist", "war-historian", "newspaper-researcher",
              "paleographer", "genealogist", "historical-geographer", "photo-historian",
              "evidence-reviewer", "book-editor", "data-auditor"}
 MODELLER = {"sonnet", "opus", "haiku", "fable", "inherit"}
@@ -152,6 +152,16 @@ class Installasjon(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertTrue(all("uendret" in l for l in r.stdout.strip().splitlines()))
         self.assertEqual(før, {f: open(os.path.join(mappe, f)).read() for f in os.listdir(mappe)})
+
+    def test_finsk_arkivar_installeres_med_kildeguide(self):
+        self.assertEqual(self.kjør("install").returncode, 0)
+        sti = os.path.join(self.p, ".claude", "agents", "finnish-archivist.md")
+        with open(sti, encoding="utf-8") as f:
+            felt, tekst = frontmatter(f.read())
+        self.assertEqual(felt["model"], "sonnet")
+        self.assertIn("/skill/references/finnish-archives.md", tekst)
+        self.assertIn("/skill/references/research-protocol.md", tekst)
+        self.assertNotIn("{{SKILL_DIR}}", tekst)
 
     def test_lokal_endring_bevares(self):
         self.kjør("install")

@@ -18,7 +18,7 @@
 
 ## Bør gjøres (ikke blokkerende)
 
-- Kirkekalender: avklar påsken 1724, ankeret for store bededag 1916–1950, Maria budskapsdag før 1771 og når de
+- Kirkekalender: kontroller påsken 1724 (16.04., Søltoft og Ingeniøren) mot en samtidig norsk kirkebok; avklar ankeret for store bededag 1916–1950, Maria budskapsdag før 1771 og når de
   moderne reglene for Maria budskapsdag og allehelgensdag kom (se «Uavklart» i `references/kirkekalender.md`).
   Verktøyet merker dem som usikre.
 - Kirkekalender: eget regelsett for Sverige (`SE`), adskilt fra `NO_DK`.

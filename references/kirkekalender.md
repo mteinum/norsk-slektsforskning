@@ -42,7 +42,7 @@ usikkerhet og alternativer.
 | Status | Kode | Betydning |
 |---|---|---|
 | `entydig` | 0 | Én dato etter en sikker regel. |
-| `usikker` | 0 | Verktøyet gir en dato, men viser også alternativer (f.eks. påsken 1724). |
+| `usikker` | 0 | Verktøyet gir en dato, men viser også alternativer (f.eks. allehelgensdag når 1.11. er en søndag). |
 | `avskaffet` | 2 | Dagen ble avskaffet i 1770. Ingen dato, bare alternativer. |
 | `Tvetydig` | 2 | Feil med liste over mulige betegnelser (f.eks. «2. Søndag»). |
 | `FinnesIkke` | 3 | Betegnelsen er gjenkjent, men dagen finnes ikke det året. |
@@ -81,9 +81,9 @@ mandag 1. mars 1700. Det ble hoppet over elleve dager, fordi 1700 var skuddår i
 | Regel | Periode | Innhold | Sikkerhet |
 |---|---|---|---|
 | `NO_DK.paaske.juliansk.v1` | før 1700 | Juliansk (dionysisk) computus | sikker |
-| `NO_DK.paaske.forbedret.v1` | 1700–1775 | Forbedret kalender med astronomisk påske. Påskedagen var den samme som den gregorianske, utenom 1724 og 1744. I 1700 falt astronomisk påske (4.4.) på jødisk påske og ble flyttet til 11.4., som er den gregorianske datoen. | sikker |
+| `NO_DK.paaske.forbedret.v1` | 1700–1775 | Forbedret kalender med astronomisk påske. Påskedagen var den samme som den gregorianske i kongeriket, utenom 1744 (i 1724 avvek bare hertugdømmene). I 1700 falt astronomisk påske (4.4.) på jødisk påske og ble flyttet til 11.4., som er den gregorianske datoen. | sikker |
 | `NO_DK.paaske.1744.v1` | 1744 | Påskedag 29.03.1744. Gregoriansk ville vært 05.04. | sikker |
-| `NO_DK.paaske.1724.v1` | 1724 | Påskedag 09.04.1724. Alternativ: 16.04.1724. | **usikker** |
+| `NO_DK.paaske.1724.v2` | 1724 | Påskedag 16.04.1724 i kongeriket Danmark-Norge (= gregoriansk); hertugdømmene 09.04.1724. | sannsynlig |
 | `NO_DK.paaske.gregoriansk.v1` | fra 1776 | Gregoriansk computus | sikker |
 
 Kilder:
@@ -100,10 +100,19 @@ Kilder:
   fulgte den katolske påsken og i 1744 den nye regelen, men skriver om 1724 at «holdt vi alligevel påske
   samtidig med katolikkene».
 
-**Uavklart, 1724:** van Gent (Danmark 9. april) og Ingeniøren (samme dag som katolikkene, 16. april)
-er uenige. Verktøyet gir 09.04.1724 med status `usikker` og 16.04.1724 som alternativ. Det gjelder
-også alle dager som regnes fra påsken det året. Spørsmålet kan avgjøres med en dansk eller norsk
-almanakk for 1724, eller med en kirkebok som har både dato og søndagsnavn rundt påsken 1724.
+- Jens Peter Søltoft, *Teknisk rapport om dato- og tidsberegninger*, Datalogisk Institutt, Københavns
+  Universitet, teknisk rapport 05/02 (2005):
+  https://di.ku.dk/forskning/Publikationer/tekniske_rapporter/tekniske-rapporter-2005/05-02.pdf. S. 12–13:
+  «1724 fulgte kongeriget katolikkerne, mens hertugdømmerne fejrede påsken 1 uge tidligere, 1744 fejrede hele
+  monarkiet påsken 1 uge før katolikkerne. Først i 1776 indførtes den gregorianske påskedagsberegning». Algoritme 11
+  (s. 53) korrigerer derfor bare 1744 for Danmark-Norge, og 1724 bare for hertugdømmene.
+
+**1724 (avklart 18.12.2026, versjon 2 av regelen):** Søltoft og Ingeniøren sier begge at kongeriket holdt påske
+16. april, samme dag som katolikkene. Søltoft forklarer van Gents 9. april: den datoen gjaldt hertugdømmene
+(Slesvig-Holstein). Verktøyet gir nå 16.04.1724 for Danmark-Norge (regel `NO_DK.paaske.1724.v2`, sikkerhet
+`sannsynlig`). Ikke kontrollert mot en samtidig norsk kirkebok eller almanakk (ingen almanakk for 1724 funnet i
+Nasjonalbiblioteket). En kirkebok med både dato og søndagsnavn rundt påsken 1724 vil kunne bekrefte det.
+Den tidligere regelen (`NO_DK.paaske.1724.v1`, 09.04.1724 med status usikker) er erstattet.
 
 **Ikke fulgt:** Ett søkeresultat påstod at Danmark brukte astronomisk påske til 1844. Det er trolig en
 sammenblanding med Sverige (1740–1844). Både van Gent (tabell 2) og Ginzel (via Wikipedia) går mot
@@ -227,7 +236,7 @@ Disse punktene er metodiske forbehold, ikke kildebelagte regler. Verktøyet kan 
 |---|---|---|
 | Påske 1600, 1603, 1611, 1614 (juliansk) | 23.03., 24.04., 24.03., 24.04. | Casebooks Project, Cambridge UL (gammel stil): https://casebooks.lib.cam.ac.uk/using-the-casebooks/dates-and-holy-days |
 | Påske 1724, 1744, 1776, 1790, 1791, 1818, 1886, 1900, 1943, 2000, 2024 (gregoriansk) | 16.04.\*, 05.04.\*, 07.04., 04.04., 24.04., 22.03., 25.04., 15.04., 25.04., 23.04., 31.03. | U.S. Census Bureau: https://www.census.gov/data/software/x13as/genhol/easter-dates-frequency.html |
-| Påske 1700 / 1724 / 1744 i Danmark-Norge | 11.04. / 09.04. (usikker) / 29.03. | van Gent, tabell 1–2; Ingeniøren |
+| Påske 1700 / 1724 / 1744 i Danmark-Norge | 11.04. / 16.04. / 29.03. | Søltoft (KU 05/02); van Gent, tabell 1–2; Ingeniøren |
 | 18.02.1700 søndag (juliansk), 01.03.1700 mandag | — | Lex.dk |
 | 19.–29.02.1700 finnes ikke | feil | Lex.dk, van Gent |
 | Store bededag 1686 | fredag 25.06.1686 (juliansk) | Norsk historisk leksikon |
@@ -236,7 +245,7 @@ Disse punktene er metodiske forbehold, ikke kildebelagte regler. Verktøyet kan 
 | 27. s. e. trinitatis 1818 finnes (22.11.); 1791 har bare 22 søndager etter trinitatis | | utledet |
 | Ukedager | | Pythons `datetime` (proleptisk gregoriansk) |
 
-\* gregoriansk beregning. Danmark-Norge brukte 09.04.1724 (usikker) og 29.03.1744.
+\* gregoriansk beregning. Danmark-Norge brukte 16.04.1724 (= gregoriansk; hertugdømmene 09.04.) og 29.03.1744.
 
 Testene dekker også parsing av mer enn 40 historiske skrivemåter, tvetydighet («2. Søndag»), ukjent
 betegnelse, avskaffede dager, kirkeår, `--dato`, `--hele-aaret`, JSON og at alle regler viser til

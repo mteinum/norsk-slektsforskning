@@ -45,6 +45,9 @@ MAANEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august
 # Kilder (detaljer og hva de belegger: references/kirkekalender.md)
 # ---------------------------------------------------------------------------------------------
 KILDER = {
+    "KU-SOLTOFT": ("Søltoft, «Teknisk rapport om dato- og tidsberegninger», Datalogisk Institutt, Københavns Universitet, "
+                   "teknisk rapport 05/02 (2005), s. 12–13 og 53",
+                   "https://di.ku.dk/forskning/Publikationer/tekniske_rapporter/tekniske-rapporter-2005/05-02.pdf"),
     "LEX-GREG": ("Taisbak, «den gregorianske kalender», Lex – Danmarks Nationalleksikon",
                  "https://lex.dk/den_gregorianske_kalender"),
     "VANGENT-ANOM": ("van Gent, «Anomalous Easter dates in the 18th/19th Century», Universiteit Utrecht",
@@ -189,17 +192,19 @@ class NO_DK(Regelsett):
             kilder=["CAMBRIDGE-PAASKE", "ING-PAASKE"], sikkerhet="sikker"),
         "NO_DK.paaske.forbedret.v1": dict(
             tekst="1700–1775: den protestantiske «forbedrede kalender» (astronomisk påske, Weigel). "
-                  "Ga samme påskedag som den gregorianske utenom 1724 og 1744. 1700: astronomisk "
+                  "Ga samme påskedag som den gregorianske i kongeriket utenom 1744 (i 1724 bare i "
+                  "hertugdømmene). 1700: astronomisk "
                   "påske (4.4.) falt på jødisk påske og ble flyttet til 11.4. (= gregoriansk).",
             kilder=["VANGENT-ANOM", "WP-EASTER", "ING-PAASKE"], sikkerhet="sikker"),
-        "NO_DK.paaske.1724.v1": dict(
-            tekst="1724: van Gent oppgir at Danmark holdt påske 9. april (gregoriansk 16. april); "
-                  "Ingeniøren (Fabricius) skriver at man i 1724 likevel holdt påske samtidig med "
-                  "katolikkene (16. april). Uavklart – begge datoer vises.",
-            kilder=["VANGENT-ANOM", "ING-PAASKE"], sikkerhet="usikker"),
+        "NO_DK.paaske.1724.v2": dict(
+            tekst="1724: kongeriket Danmark-Norge holdt påske samtidig med katolikkene, 16. april; hertugdømmene "
+                  "(Slesvig-Holstein) holdt den én uke tidligere, 9. april (Søltoft; samme dato for kongeriket hos "
+                  "Ingeniøren). van Gents «Danmark 9. april» gjelder trolig hertugdømmene. Ikke kontrollert mot en "
+                  "samtidig norsk kirkebok eller almanakk.",
+            kilder=["KU-SOLTOFT", "ING-PAASKE", "VANGENT-ANOM"], sikkerhet="sannsynlig"),
         "NO_DK.paaske.1744.v1": dict(
-            tekst="1744: påskedag 29. mars (gregoriansk ville vært 5. april).",
-            kilder=["VANGENT-ANOM", "ING-PAASKE"], sikkerhet="sikker"),
+            tekst="1744: påskedag 29. mars i hele monarkiet (gregoriansk ville vært 5. april).",
+            kilder=["KU-SOLTOFT", "VANGENT-ANOM", "ING-PAASKE"], sikkerhet="sikker"),
         "NO_DK.paaske.gregoriansk.v1": dict(
             tekst="Fra 1776: gregoriansk påskeberegning (Danmark og de protestantiske tyske statene "
                   "gikk over i 1776; Danmark avvek ikke i de senere avviksårene 1802–1845).",
@@ -313,9 +318,8 @@ class NO_DK(Regelsett):
         greg = jdn_gregoriansk(aar, m, d)
         if aar >= 1776:
             return dict(jdn=greg, regel="NO_DK.paaske.gregoriansk.v1", usikker=False, alternativ_jdn=None)
-        if aar == 1724:
-            return dict(jdn=jdn_gregoriansk(1724, 4, 9), regel="NO_DK.paaske.1724.v1",
-                        usikker=True, alternativ_jdn=greg)
+        if aar == 1724:                          # kongeriket fulgte katolikkene (= gregoriansk)
+            return dict(jdn=greg, regel="NO_DK.paaske.1724.v2", usikker=False, alternativ_jdn=None)
         if aar == 1744:
             return dict(jdn=jdn_gregoriansk(1744, 3, 29), regel="NO_DK.paaske.1744.v1",
                         usikker=False, alternativ_jdn=None)

@@ -58,14 +58,15 @@ class TestPaaske(unittest.TestCase):
         self.assertEqual(self.p(1744)[0], "1744-03-29")   # avviksår, Danmark fulgte avviket
         self.assertEqual(self.p(1776)[0], "1776-04-07")
 
-    def test_1724_er_usikker_med_alternativ(self):
+    def test_1724_kongeriket_fulgte_katolikkene(self):
+        # Søltoft (KU 05/02, 2005): «1724 fulgte kongeriget katolikkerne, mens hertugdømmerne fejrede påsken
+        # 1 uge tidligere»; 1744 hele monarkiet 1 uge før katolikkene.
         r = kk.oppslag(1724, "Paaskedag")
-        self.assertEqual(r["dato"], "1724-04-09")
-        self.assertEqual(r["status"], "usikker")
-        self.assertEqual(r["grunnlag"], kk.GRUNNLAG_USIKKER)
-        self.assertIn("1724-04-16", [a["dato"] for a in r["alternativer"]])
-        # avhengige dager arver usikkerheten
-        self.assertEqual(kk.oppslag(1724, "Pindsedag")["status"], "usikker")
+        self.assertEqual(r["dato"], "1724-04-16")
+        self.assertNotEqual(r["status"], "usikker")
+        self.assertEqual(kk.oppslag(1724, "Pindsedag")["dato"], "1724-06-04")
+        self.assertEqual(kk.oppslag(1744, "Paaskedag")["dato"], "1744-03-29")
+        self.assertEqual(kk.oppslag(1744, "Bededag")["dato"], "1744-04-24")
 
     def test_gregoriansk(self):  # Census Bureau
         for aar, forventet in [(1790, "1790-04-04"), (1791, "1791-04-24"), (1818, "1818-03-22"),

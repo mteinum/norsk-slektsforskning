@@ -35,7 +35,7 @@ Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag
 
 ## Spesialistagenter
 
-Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
+Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
 
 ## Kildene og hva de brukes til
 
@@ -149,6 +149,10 @@ Lese sidene:
 - fanger.no og Arolsen Archives er JavaScript-apper. Søk i nettleseren (brukerens egen økt), ikke via interne API-er.
 - Tyske domstoler: Arkivportalen har bl.a. «Gericht des Admirals der Polarküste» (RA-RAFA-5108) og samlinger av krigsrettsaker. Alt er klausulert.
 - Ikke anta konsentrasjonsleir eller De hvite bussene uten kilde. Mange dømte satt i tukthus (Zuchthaus).
+
+**Finske arkivspor**
+- Bruk `finnish-archivist` og `references/finnish-archives.md` for finske sogn, HisKi, Astia og SSHY/FFHA.
+- Ved uklar sognetilhørighet i Tornedalen, avklar tidsrom og arkivskaper før søket fordeles mellom finsk og svensk arkivar.
 
 **Svensk opphav**
 - Begynn med norske kilder som kan gi sogn: vielse (fødested, ofte bare «Sverige»), tilgangslister i kirkeboka (innflyttede, med «hvorfra ankommet»), FT 1865/1875 og skifter.

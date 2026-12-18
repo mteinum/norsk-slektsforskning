@@ -6,6 +6,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 ## [Ikke utgitt] – planlagt v0.1.0
 
 ### Lagt til
+- `finnish-archivist` og norsk kildeguide for finske kirkebøker, historiske sogn og flytting over grensen.
 - `scripts/blindlesning.py`: isolerte blindlesninger av avgjørende håndskrift med nøytrale filer utenfor git,
   lekkasjekontroll, standard og streng (`--bare`) isolasjon, tørrkjøring som standard, kostnad via `agentbruk.py`
   og ordnivå-sammenligning uten flertallsfasit.

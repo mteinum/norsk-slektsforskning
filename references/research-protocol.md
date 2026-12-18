@@ -121,7 +121,7 @@ verdifull forskning, men et oppdrag som går over, skal si hvorfor i sammenfatni
 | Agent | Budsjett |
 |---|---|
 | paleographer | 15–30k |
-| norwegian-/swedish-archivist, war-historian, newspaper-researcher, historical-geographer, photo-historian | 30–60k |
+| norwegian-archivist, swedish-archivist, finnish-archivist, war-historian, newspaper-researcher, historical-geographer, photo-historian | 30–60k |
 | genealogist | 40–80k |
 | evidence-reviewer | 30–60k |
 | book-editor | 30–60k |

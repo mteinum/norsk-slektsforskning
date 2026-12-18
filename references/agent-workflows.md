@@ -28,8 +28,9 @@ code.claude.com/docs/en/sub-agents (desember 2026).
 
 | Agent | Modell | Verktøy | Brukes til | Ikke til |
 |---|---|---|---|---|
-| norwegian-archivist | sonnet | Read, Grep, Glob, Bash, Write, WebFetch, WebSearch | norske originalkilder, søkeomfang | svenske/tyske arkiver, avgjørende håndskrift |
+| norwegian-archivist | sonnet | Read, Grep, Glob, Bash, Write, WebFetch, WebSearch | norske originalkilder, søkeomfang | svenske/finske/tyske arkiver, avgjørende håndskrift |
 | swedish-archivist | sonnet | samme | Riksarkivet, husförhör, flytt, soldatnavn | captcha uten åpnet økt |
+| finnish-archivist | sonnet | samme | finske sogn, Astia, HisKi, SSHY, rippikirjat og flytting | avgjørende håndskrift og endelig identitetsvurdering |
 | war-historian | opus | samme | tapsmeldinger, fangearkiver, domstoler, krigsdagbøker | å tilskrive personer kamphandlinger uten kilde |
 | newspaper-researcher | sonnet | samme | NB-aviser, annonser, felles opphav | bøker med NB-tilgang |
 | paleographer | opus | Read, Bash, Write | diplomatisk transkripsjon, blindlesning | søk, identitetsvurdering |
@@ -48,6 +49,9 @@ kopi av `data-auditor` hvis du vil ha en billig mekanisk kontrollør.
 - **norwegian-archivist:** «Finn begravelsen til Ola Eksempelsen, død ca. 1850 i Eksempelbygd. Søk 1848–1852,
   alle navneformer. Lever standardformatet i `forskning/arbeid/ola-begravelse.md`.» → treff eller negativt
   søk med omfang, utsnitt, cache-nøkler.
+- **finnish-archivist:** «Følg begge kandidatene fra dåpsregisteret i oppdragspakken til neste
+  rippikirja. Les maksimalt åtte bilder. Oppgi gård, sidehenvisninger og hvor kjeden brytes.»
+  Se [finske arkiver](finnish-archives.md).
 - **swedish-archivist:** «Følg Per Persson, f. ca. 1820 i Eksempelsocken, i husförhörslängdene 1815–1845 til
   død eller utflytting.» → husstand, flyttedatoer, bildeid per side.
 - **war-historian:** «Finn tapsmeldingen for et fly som styrtet ved Eksempeløya i mai 1942.» → samtidig

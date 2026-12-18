@@ -30,6 +30,8 @@ til prosent av en brukskvote.
 Deduplisering i transkripsjoner: samme `message.id` står på én linje per innholdsblokk med samme `usage`;
 den telles én gang. Linjer uten id telles hver for seg (med advarsel). Ved overlapp mellom filer
 tilordnes meldingen den første filen i argumentlisten der den passer tidsfilteret.
+Konflikt (samme id, ulik usage): i samme fil brukes høyeste verdi per felt; mellom filer telles bare første
+forekomst. Begge gir advarsel og gjør summen ufullstendig (datatap), fordi riktig verdi ikke kan avgjøres.
 """
 import argparse, glob, json, math, os, sys
 
@@ -81,6 +83,22 @@ def _legg_til(t, u):
         t["cache_ukjent"] += max(cc - c5 - c1, 0)
     else:
         t["cache_ukjent"] += cc
+
+
+_BRUKFELT = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+
+
+def _bruk(u):
+    """Sammenligningsnøkkel for usage: de fire tellerne og 5 min/1 t-fordelingen."""
+    c = u.get("cache_creation") if isinstance(u.get("cache_creation"), dict) else {}
+    return tuple(u.get(k, 0) or 0 for k in _BRUKFELT) + (c.get("ephemeral_5m_input_tokens"), c.get("ephemeral_1h_input_tokens"))
+
+
+def _fra_bruk(t, rå):
+    u = dict(zip(_BRUKFELT, t[:4]))
+    if t[4] is not None or t[5] is not None:
+        u["cache_creation"] = {"ephemeral_5m_input_tokens": t[4] or 0, "ephemeral_1h_input_tokens": t[5] or 0}
+    return u
 
 
 def _fra_resultat(d, r):
@@ -163,7 +181,8 @@ def les(fil, sette_id=None, fra=None, til=None):
     r["format"] = "jsonl"
     r["datatap"] = False
     har_bruk = False
-    sett, uten_id, gjentatt, uten_tid = set(), 0, 0, 0
+    sett, uten_id, gjentatt, uten_tid = {}, 0, 0, 0
+    konflikt_fil, konflikt_andre = set(), 0
     for nr, d in _meldinger(fil, r):
         m = d.get("message") if isinstance(d, dict) else None
         if not isinstance(m, dict) or not isinstance(m.get("usage"), dict):
@@ -180,18 +199,35 @@ def les(fil, sette_id=None, fra=None, til=None):
             continue
         mid = m.get("id")
         if mid:
-            if mid in sett:
+            u = _bruk(m["usage"])
+            if mid in sett:                          # samme svar, én linje per innholdsblokk
+                if sett[mid][1] != u:
+                    konflikt_fil.add(mid)
+                    sett[mid] = (sett[mid][0], tuple(None if x is None and y is None else max(x or 0, y or 0) for x, y in zip(sett[mid][1], u)), sett[mid][2])
                 continue
-            sett.add(mid)
-            if sette_id is not None:
-                if mid in sette_id:
-                    gjentatt += 1
-                    continue
-                sette_id.add(mid)
+            if sette_id is not None and mid in sette_id:
+                gjentatt += 1
+                if sette_id[mid] != u:
+                    konflikt_andre += 1
+                continue
+            sett[mid] = (modell, u, m["usage"])
         else:
             uten_id += 1
-        _legg_til(r["per_modell"].setdefault(modell, _tom()), m["usage"])
+            _legg_til(r["per_modell"].setdefault(modell, _tom()), m["usage"])
+            r["runder"] += 1
+    for mid, (modell, u, rå) in sett.items():
+        if mid in konflikt_fil:
+            rå = _fra_bruk(u, rå)
+        _legg_til(r["per_modell"].setdefault(modell, _tom()), rå)
         r["runder"] += 1
+        if sette_id is not None:
+            sette_id[mid] = u
+    if konflikt_fil:
+        r["datatap"] = True
+        r["advarsler"].append(f"{len(konflikt_fil)} melding-id-er med ulik usage i samme fil; høyeste verdi per felt brukt")
+    if konflikt_andre:
+        r["datatap"] = True
+        r["advarsler"].append(f"{konflikt_andre} melding-id-er med ulik usage enn i en tidligere fil; telt bare der")
     if uten_tid:
         r["advarsler"].append(f"{uten_tid} meldinger uten tidsstempel er tatt med tross --fra/--til")
     if uten_id:
@@ -324,7 +360,7 @@ def main(argv=None):
         a.error("budsjett må skrives NAVN=TALL")
     priser = last_priser(x.priser or standard_prisfil())
 
-    sett_stier, sette_id, rader = set(), set(), []
+    sett_stier, sette_id, rader = set(), {}, []
     for f in x.filer:
         ekte = os.path.realpath(f)
         if ekte in sett_stier:

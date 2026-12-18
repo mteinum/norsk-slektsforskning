@@ -18,7 +18,7 @@ Skriptet bør:
 1. Lage en isolert mappe utenfor ethvert git-repo, med nøytrale filnavn, markert side og forstørret utsnitt.
 2. Kopiere paleograf-agenten og bare `transcription.md` og `research-protocol.md` dit, og kontrollere at ingen fil
    eller sti i mappa inneholder forventede navn (liste gis av hovedagenten og brukes bare til kontrollen).
-3. Bruke en standardisert nøytral instruks (se `references/transcription.md`, «Standardinstruks for blindlesning»).
+3. Bruke en standardisert nøytral instruks (se `references/transcription.md`, «Isolasjon og standardinstruks»).
 4. Kjøre N uavhengige lesninger (`claude -p`, `--output-format json`), lagre svar, kostnad og blindhetserklæring.
 5. Lage en ordnivå-sammenligning (enighet mellom blinde lesninger, avvik, usikre ord) og merke ikke-blinde lesninger.
 6. Ha syntetiske tester (ingen personopplysninger) for lekkasjekontrollen og sammenligningen.
@@ -28,8 +28,8 @@ Skriptet bør:
 Deterministisk historisk kirkekalender for norske (dansk-norske) kirkebøker:
 
 - Påske (gregoriansk fra 1700 i Danmark-Norge; juliansk før) og bevegelige helligdager: søndager etter påske og
-  trinitatis, advent, fastetid, store bededag (4. fredag etter påske, avskaffet 1770 i Danmark-Norge og gjeninnført?
-  – må dokumenteres med kilde), Kristi himmelfart, pinse, 2. og 3. juledag, helligtrekonger, kyndelsmesse, maria
+  trinitatis, advent, fastetid, store bededag (4. fredag etter påske; når den ble innført og
+  avskaffet i Norge må dokumenteres med kilde, ikke fra minnet), Kristi himmelfart, pinse, 2. og 3. juledag, helligtrekonger, kyndelsmesse, maria
   budskap m.fl.
 - Historiske betegnelser og forkortelser slik de står i kirkebøker («3. Sønd: efter Paaske», «24. Dom: efter Trin:»,
   «Dom. Septuag.», «2. Juledag», «Bededag»), også latinske former.

@@ -49,7 +49,7 @@ Til interaktive arkivsider foretrekker Claude en tillatt Claude in Chrome-tilkob
 
 Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når du bruker det. Vil du alltid åpne sidene selv, skriv «Bruk alltid manuell nettleser» i `lokal.md` i skillmappa. Vil du unngå alle nettoppslag, skriv «Bruk bare lokale filer».
 
-**1. Åpne kilden selv** – enklest å prøve, også på en jobbmaskin uten utvidelser
+**1. Åpne kilden selv** – enklest å prøve, også uten nettleserutvidelser
 
 Åpne kirkeboka i nettleseren. Hvis arkivets vilkår og arbeidsplassens regler tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.
 

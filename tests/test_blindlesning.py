@@ -405,3 +405,20 @@ class SluttkontrollGrader(Basis):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "simulert"}):
             self.kjor_alle({"1": C_}, 1)
             self.assertEqual(B.sammenlign_data(self.ut)["lesere"][0]["blindhetsgrad_verktoy"], "B0")
+
+
+@unittest.skipUnless(MAGICK, SKIP)
+class TekstfilerBareHeleTermer(Basis):
+    def test_delstreng_i_systemprompt_gir_ikke_lekkasje(self):
+        # «jeld» fra et oppdiktet navn finnes i det vanlige ordet «gjelder» i systemprompten
+        skriv(self.forv, "Fjeldqvarn\n")
+        self.forbered(1)
+        k = B.kontroll(self.ut)
+        self.assertFalse([f for f in k["lekkasjer"] if "systemprompt" in f["sted"]], k["lekkasjer"])
+        # hele termen i instruksen er fortsatt en lekkasje
+        skriv(os.path.join(self.ut, "lesning-1", "instruks.txt"), "Les navnet Fjeldqvarn.\n", "a")
+        self.assertTrue(any("instruks" in f["sted"] for f in B.kontroll(self.ut)["lekkasjer"]))
+        # og en delstreng i et filnavn fanges fortsatt
+        d = os.path.join(self.ut, "lesning-1")
+        os.rename(os.path.join(d, "bilde.jpg"), os.path.join(d, "bilde-fjeldq.jpg"))
+        self.assertTrue(any("filnavn" in f["sted"] for f in B.kontroll(self.ut)["lekkasjer"]))

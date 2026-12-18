@@ -57,8 +57,9 @@ Begrensninger (les dette):
   * Read-verktøyet er ikke sandkasset til cwd i vår kontroll; .fasit/ ligger i samme overmappe og kan i
     prinsippet leses hvis en leser gjetter stien. Lesemappenes stier inneholder ikke «.fasit», og systemprompten
     nevner den ikke, men dette er ikke en teknisk sperre.
-  * Delstrengkontrollen (≥4 tegn) gir falske positive for vanlige ord; det er bevisst (feil på den trygge siden).
-    I de kopierte referansefilene sjekkes bare hele termer, ikke delstrenger.
+  * Delstrengkontrollen (≥4 tegn) brukes på stier, filnavn, bildemetadata og ukjente filer i lesemappene.
+    Verktøyets egne faste tekster (instruks, systemprompt, referansekopier) og brukerens CLAUDE.md, memory og
+    skills sjekkes mot hele termer, fordi delstrenger der gir falske treff i vanlige ord («jeld» i «gjelder»).
   * En blindlesning med modell er aldri en uavhengig kilde: N lesninger av samme innførsel er én historisk kilde.
   * Sammenligningen er ordnivå (difflib) på diplomatisk del av svaret; den finner seksjonen med en enkel
     overskriftsheuristikk («diplomatisk» … «normalis»/«oversett»), ellers brukes hele svaret.
@@ -68,6 +69,7 @@ import argparse, datetime, difflib, glob, hashlib, json, os, re, shutil, shlex, 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BILDEFILER = ["bilde.jpg", "bilde-utsnitt.jpg", "bilde-utsnitt-2x.jpg", "bilde-kontrast.jpg"]
 REFERANSER = ["transcription.md"]   # research-protocol.md utelates: genealogiske eksempler og hypoteser kan påvirke lesningen
+VERKTOYTEKSTER = set(REFERANSER) | {"instruks.txt", "systemprompt.md"}
 FASIT = ".fasit"   # prefiks; den faktiske mappen får en tilfeldig endelse (.fasit-<hex>) som ikke kan gjettes
 
 
@@ -399,9 +401,12 @@ def kontroll(mappe, isolasjon="auto"):
                     continue
                 if ROT in tekst or os.path.expanduser("~") in tekst:
                     funn.append({"leser": navn, "sted": f"sti i {rel}", "term": "(sti)", "funnet": "sti til skill/hjem", "type": "hel"})
-                ref = nm in REFERANSER
-                for t, f, typ in _lekkasjer(termer, tekst, delstrenger=not ref):
-                    funn.append({"leser": navn, "sted": f"tekst i {rel}" + (" (referansekopi, bare hele termer)" if ref else ""),
+                # Verktøyets egne faste tekster (instruks, systemprompt, referansekopier) sjekkes mot hele termer:
+                # delstrenger på 4 tegn gir falske treff i vanlige ord («jeld» i «gjelder»). Andre filer i
+                # lesemappen, stier, filnavn og metadata sjekkes også for delstrenger.
+                egen = nm in VERKTOYTEKSTER
+                for t, f, typ in _lekkasjer(termer, tekst, delstrenger=not egen):
+                    funn.append({"leser": navn, "sted": f"tekst i {rel}" + (" (verktøytekst, hele termer)" if egen else ""),
                                  "term": t, "funnet": f, "type": typ})
     # (b) git / CLAUDE.md oppover
     git, cl = _finn_oppover(mappe)

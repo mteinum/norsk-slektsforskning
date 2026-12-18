@@ -86,7 +86,15 @@ kopi av `data-auditor` hvis du vil ha en billig mekanisk kontrollør.
 6. **Samle resultater** i standardformatet, og se etter motstrid mellom agentene.
 7. **Uavhengig kontroll** for viktige funn (se under).
 8. **Godkjenn dataendringer:** bare hovedagenten endrer autoritative filer, én om gangen.
-9. **Bok, tester, commit:** `book-editor` og `data-auditor` etter integrasjon; små, logiske commits.
+9. **Rundeavslutning** etter integrasjon. Bruk `book-editor` når boka skal oppdateres.
+
+### Rundeavslutning
+
+- Før første endring registrerer hovedagenten starttid, modell, kildeversjon (commit og lokale avvik eller datakopi), antall hendelser per kategori og målt forbruk. Bruk en ny økt per runde når det passer. Fortsetter samme økt, trekk fra avlesningen ved start. Oppgi «ikke målt» hvis grunnlaget mangler.
+- Skill kildearbeid fra bokproduksjon. I sparsom profil kan Sonnet lede en avgrenset undersøkelse. Samle tillatte nettleseroppslag i korte økter, gi agenten en fil med relevante observasjoner og unngå store svar i hovedsamtalen. Ikke gjenta søk uten ny grunn. Stopp ved avtalt grense, noter hull, siste bilde og neste konkrete oppslag. Ubrukt budsjett kan stå igjen.
+- Har brukeren en hypotese fra et slektstre, hold den utenfor første oppdragspakke og filnavn. Lås første søkelogg før en egen hypotesetest med egen logg. Hvis agenten allerede har sett kandidaten, merk søket som informert. Et vanlig agentkall i prosjektet gir ingen garanti for blindlesning.
+- Etter integrasjon skal `data-auditor` gjennomgå endrede påstander før sluttstatus og før commit av bok. Send startpunkt, berørte filer, kildereferanser og utkast til nøkkeltall. Én kontroll dekker begge når grunnlaget er uendret. Ved rettelser kontrolleres bare avvikene på nytt. Uten installert agent gjør hovedagenten samme sjekk og merker den som egenkontroll. Ved kvotestopp lagres foreløpig status med utestående kontroll.
+- Sluttstatus oppgir funn, alternative forklaringer, uavklarte avvik, neste side og målt forbruk. Skill mellom listepris og abonnementskvote. Oppgi om bok og kart venter. Ved ny tilgangsinformasjon, oppdater neste steg før overlevering.
 
 ### Standard kontrollflyt for viktige funn
 
@@ -139,7 +147,7 @@ Bakgrunn og tall: `costs-and-token-usage.md`.
 
 | Profil | Passer for | Modeller | Bilder per oppdrag | Agenter samtidig | Veiledende budsjett per oppdrag |
 |---|---|---|---|---|---|
-| **Sparsom** | Første forsøk, ett konkret spørsmål, én person i én kirkebok | Sonnet for arkiv; Opus bare for avgjørende håndskrift (to isolerte blindlesninger) | 5–10, utsnitt der det går | 1 | 30–60k nye inn-tokens (målt: ca. 0,3–0,5 USD API-listepris) |
+| **Sparsom** | Første forsøk, ett konkret spørsmål, én person i én kirkebok | Sonnet for ledelse og arkiv. Behold fagfelle og isolerte blindlesninger ved avgjørende funn | 5–10, utsnitt der det går | 1 | 30–60k nye inn-tokens (målt: ca. 0,3–0,5 USD API-listepris) |
 | **Standard** | En avgrenset forskningsrunde med flere kilder | Sonnet for arkiv, katalog og kode; Opus for genealog, paleograf og fagfelle | 20–40 | 2–4 | 60–220k nye inn-tokens (målt: ca. 0,5–2,3 USD) |
 | **Grundig** | Systematisk gjennomgang av bind, store identitetsspørsmål | Som standard, med flere blindlesninger og fagfelle på hvert viktig funn | Etter avtale, med registrert bildeintervall | inntil 4 | Avtales med brukeren; mål underveis. Hovedøkta kommer i tillegg og kan koste like mye som agentene |
 

@@ -40,7 +40,9 @@ en annen påstand, tvetydige tilfeller rapporteres.
 |---|---|
 | Omsortering, regenerering | eksakt treff, samme ID |
 | Bare datoen rettet (samme tekst, kilde, url) | sterk kobling, samme ID, logget |
-| Liten tekstretting (≥ 85 % lik, samme dato, kilde, url) | sterk kobling, samme ID, logget |
+| Språklig rettelse, klasse A (≥ 85 % lik, samme dato, kilde, url) | sterk kobling, samme ID, logget |
+| Klasse B (småord inn/ut, omordning, omformulering) | uavklart («svak») |
+| Klasse C (endret påstand: navn, tall, slektskap, usikkerhet, negasjon …) | uavklart («endret»), anbefal ny ID |
 | Samme dato og kilde, men en annen påstand | **uavklart**, aldri automatisk |
 | Dato og tekst rettet samtidig | uavklart |
 | Kildehenvisning eller url endret | uavklart («kildeendring») |
@@ -49,6 +51,12 @@ en annen påstand, tvetydige tilfeller rapporteres.
 | Slettet uten kandidat | pensjonert, gjenbrukes aldri |
 | Identiske hendelser | ulike ID-er, rapportert som dubletter |
 | ID som 6. element i tupelen | autoritativ; pensjonert ID avvises |
+
+Klassene (`klassifiser(a, b)` i `scripts/hendelses_id.py`): **A** er sikker språklig rettelse (store/små
+bokstaver, dobbeltskrivning, tegnsetting, typografi, `[?]`, stavevariant av vanlig ord). **B** er mulig samme
+hendelse og krever manuell vurdering. **C** er ny eller endret påstand (navn, sted, tall, slektskapsord,
+sivilstand, usikkerhetsmarkør, negasjon, bevisstyrke, byttet ord). Bare A kan arve ID automatisk. Begrensning:
+ordbasert; et nytt yrke med liten forbokstav som bare settes inn, blir B. Rapporten viser klasse og begrunnelse.
 
 Arbeidsflyt:
 

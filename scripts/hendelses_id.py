@@ -18,10 +18,21 @@ Regler (versjon 2)
   1. eksakt: samme person, dato, kilde, url og tekst (identiske dubletter kobles i ID-rekkefølge
      og rapporteres)
   2. sterk: samme person, kilde og url, og enten samme tekst (datoen er rettet) eller samme dato
-     og en ren tekstretting: minst 85 % lik, ingen negasjon lagt til eller fjernet, ingen ord
-     fjernet og ingen ord byttet ut med et annet ord (bare omstavet). Bare når kandidaten er
-     entydig begge veier. «eier av bolig» → «eier av båt» og «Oppført» → «Ikke oppført» er
-     endrede påstander og blir uavklart.
+     og en tekstendring i klasse A (se klassifiser()). Bare når kandidaten er entydig begge veier.
+       A  sikker språklig rettelse: store/små bokstaver, dobbeltskrivning, tegnsetting, mellomrom,
+          typografi, [?], og rene stavevarianter av ord med små bokstaver (likhet >= 0,75; ikke
+          tall, navn eller ord i de sensitive listene). Hansen -> Hanssen og døpt -> døbt er A.
+       B  mulig samme hendelse, manuell vurdering: ufarlig småord satt inn/fjernet, endret
+          ordrekkefølge, omformulering, endret ord først i setningen. Gir «svak» (uavklart).
+       C  ny eller endret påstand: nye/fjernede/endrede navn (stor forbokstav midt i setningen),
+          tall, årstall, alder, slektskapsord, sivilstand, usikkerhetsmarkører, negasjon,
+          bevisstyrke-ord, byttet ord (likhet < 0,75). Gir «endret» (alltid uavklart; anbefaling:
+          ny ID). «Far var Ole Hansen» -> «Far var Ole Johan Hansen» og «Oppført» -> «Ikke oppført»
+          er C.
+     Begrensninger: klassifiseringen er ordbasert. Et nytt yrke, sted eller navn med liten
+     forbokstav som bare settes inn blir B, ikke C. Et navn først i en setning regnes ikke som
+     navn (endring der gir B, aldri A, med mindre navneformen er lik). Tekster med ord i andre
+     språk enn norsk dekkes bare av negasjonslisten.
   3. alt annet (samme dato men annen tekst, flytting til annen person, endret kilde eller url,
      splitting, sammenslåing, flere mulige kandidater) kobles ALDRI automatisk. Det rapporteres
      som «uavklart» med forslag, og må avgjøres eksplisitt med `koblinger` eller `pensjoner`.
@@ -125,31 +136,135 @@ def _navnform(ord_):
     return re.sub(r"(.)\1+", r"\1", ord_.lower())
 
 
-def tekstretting(a, b):
-    """Sant bare når b er en ren tekstretting av a: samme påstand, med endret staving,
-    tegnsetting, [?]-markering eller små tillegg. Usant når et negasjonsord er lagt til
-    eller fjernet, når et ord er byttet ut med et annet ord (ikke bare stavet om), når et tall er
-    endret (årstall, alder, beløp) eller når et navn er byttet med et annet navn (Karen → Karin, Christian → Christiana;
-    store-bokstav-ord må være like bortsett fra store/små og dobbeltskrivning)."""
-    oa, ob = _ORD.findall(a or ""), _ORD.findall(b or "")
-    wa, wb = [w.lower() for w in oa], [w.lower() for w in ob]
+# --- Klassifisering av tekstendringer (A/B/C) -------------------------------------------------
+# Alle ord sammenlignes med små bokstaver. Lister er bevisst konservative: et ord i en liste
+# gjør enhver endring som berører det til klasse C. Ord som ikke står i en liste, og som ikke er
+# tall eller navn (stor forbokstav midt i setningen), er «ufarlige» og gir bare klasse B når de
+# settes inn eller fjernes. Begrensning: et nytt yrke, sted eller navn skrevet med liten
+# forbokstav som bare settes inn (f.eks. «og bonde»), blir B, ikke C.
+USIKKERHET = {"trolig", "mulig", "muligens", "sannsynlig", "sannsynligvis", "angivelig", "kanskje",
+              "antatt", "visstnok", "formodentlig", "usikker", "usikkert", "antakelig", "antagelig"}
+SIVILSTAND = {"gift", "ugift", "enke", "enkemann", "ungkar", "pike", "enkling", "skilt", "forlovet",
+              "ungkarl", "jomfru", "separert", "samboer", "gifta", "enka"}
+BEVISSTYRKE = {"dokumentert", "bekreftet", "avkreftet", "svekket", "sikker", "sikkert", "bekrefter", "avkrefter"}
+_SLEKT_ROT = ("far", "mor", "sønn", "sønner", "datter", "døtre", "bror", "brødre", "søster", "søstre",
+              "mann", "hustru", "kone", "barn", "foreldre", "svoger", "svigerinne", "fetter", "kusine",
+              "onkel", "tante", "nevø", "niese", "søsken", "gutt", "pike", "ektefelle", "enke")
+SLEKTSKAP = {"farfar", "farmor", "morfar", "mormor", "besteforeldre", "oldefar", "oldemor", "bestefar",
+             "bestemor", "barnebarn", "søskenbarn", "stefar", "stemor", "svigerfar", "svigermor"}
+_SLEKT_RE = re.compile(r"^(?:sviger|ste|halv|bonus|fe|mo|far|mor|olde)?(?:" + "|".join(_SLEKT_ROT) + r")(?:s|en|et|a|er|ene)?$")
+# Begivenhetsord som kan stå først i en tekst og stavevarianter av hverandre (døpt/døbt).
+HENDELSESORD = {"døpt", "døbt", "født", "død", "konfirmert", "begravet", "begravd", "oppført", "bosatt",
+                "viet", "vigd", "innskrevet", "nevnt", "registrert", "fadder", "dåp", "bodde"}
+_SLUTT = re.compile(r"[.!?]$")
+GRENSE_STAVING = 0.75   # lavere ordlikhet = byttet ord (ikke stavevariant)
+
+
+def _sensitiv(w):
+    """Begrunnelse hvis ordet (små bokstaver) er i en sensitiv liste, ellers None."""
+    if w in NEGASJON:
+        return "negasjon"
+    if w in USIKKERHET:
+        return "usikkerhetsmarkør"
+    if w in BEVISSTYRKE:
+        return "bevisstyrke-ord"
+    if w in SIVILSTAND:
+        return "sivilstand"
+    if w in SLEKTSKAP or _SLEKT_RE.match(w):
+        return "slektskapsord"
+    return None
+
+
+def _tokens(tekst):
+    """Liste av (ord, original, setningsstart). Setningsstart: første ord, eller ord etter . ! ?
+    bak et ord på minst tre tegn (forkortelser som «f.» og initialer gir ikke setningsstart)."""
+    ut, forrige, slutt_forrige = [], "", True
+    pos = 0
+    for m in _ORD.finditer(tekst or ""):
+        mellom = tekst[pos:m.start()]
+        start = not ut or (len(forrige) >= 3 and bool(_SLUTT.search(re.sub(r"[\s»«\"')\]]+$", "", mellom))))
+        ut.append((m.group().lower(), m.group(), start))
+        forrige, pos = m.group(), m.end()
+    return ut
+
+
+def _farlig(tok, rolle):
+    """Begrunnelse (klasse C) hvis et endret ord (sett inn/fjernet/byttet) rører en påstand."""
+    lav, orig, start = tok
+    if any(c.isdigit() for c in lav):
+        return f"{rolle} tall/dato «{orig}»"
+    if orig[:1].isupper() and not start:
+        return f"{rolle} navn «{orig}»"
+    s = _sensitiv(lav)
+    if s:
+        return f"{rolle} {s} «{orig}»"
+    return None
+
+
+def klassifiser(a, b):
+    """Klassifiser endringen a → b: (klasse, begrunnelse).
+    A = sikker språklig rettelse (store/små bokstaver, dobbeltskrivning, tegnsetting, mellomrom,
+        typografi, [?]-markering, ren stavevariant av vanlig ord med små bokstaver).
+    B = mulig samme hendelse, krever manuell vurdering (ufarlig småord satt inn/fjernet, endret
+        ordrekkefølge, omformulering uten sensitive endringer, endret ord først i setningen).
+    C = ny eller endret påstand (navn, sted, tall, slektskap, sivilstand, usikkerhet, negasjon,
+        bevisstyrke, byttet ord som ikke er stavevariant)."""
+    ta, tb = _tokens(a), _tokens(b)
+    wa, wb = [t[0] for t in ta], [t[0] for t in tb]
     if (set(wa) & NEGASJON) != (set(wb) & NEGASJON):
-        return False
-    sm = difflib.SequenceMatcher(None, wa, wb)
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op == "replace":
-            for x, y, ox in zip(wa[i1:i2], wb[j1:j2], oa[i1:i2]):
-                if any(c.isdigit() for c in x + y):
-                    return False    # endret tall (årstall, alder, beløp, dato) er en ny påstand
-                if ox[:1].isupper() and _navnform(x) != _navnform(y):
-                    return False    # et annet navn (Karen/Karin, Christian/Christiana), ikke bare omstaving
-                if _likhet(x, y) < 0.75:
-                    return False
-            if (i2 - i1) != (j2 - j1):
-                return False
-        elif op == "delete":
-            return False            # et ord er fjernet: påstanden kan være endret
-    return True
+        return "C", "negasjon lagt til eller fjernet"
+    if wa == wb:
+        return "A", "bare store/små bokstaver, tegnsetting, mellomrom, typografi eller [?]"
+    if sorted(wa) == sorted(wb):
+        return "B", "endret ordrekkefølge (samme ord)"
+    c, b_grunner, a_grunner = [], [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, wa, wb, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        gamle, nye = ta[i1:i2], tb[j1:j2]
+        if op == "replace" and len(gamle) == len(nye):
+            for x, y in zip(gamle, nye):
+                f = _farlig(x, "endret") if _sensitiv(x[0]) or any(ch.isdigit() for ch in x[0]) else None
+                f = f or (_farlig(y, "endret til") if _sensitiv(y[0]) or any(ch.isdigit() for ch in y[0]) else None)
+                if f:
+                    c.append(f); continue
+                navn = (x[1][:1].isupper() and not x[2]) or (y[1][:1].isupper() and not y[2])
+                lik = _likhet(x[0], y[0])
+                if navn:
+                    if _navnform(x[0]) != _navnform(y[0]):
+                        c.append(f"navn endret «{x[1]}» → «{y[1]}»")
+                    else:
+                        a_grunner.append(f"navneform «{x[1]}» → «{y[1]}»")
+                elif x[2] or y[2]:                      # ord først i setningen kan være et navn
+                    if _navnform(x[0]) == _navnform(y[0]) or (x[0] in HENDELSESORD and y[0] in HENDELSESORD and lik >= GRENSE_STAVING):
+                        a_grunner.append(f"stavevariant «{x[1]}» → «{y[1]}»")
+                    else:
+                        b_grunner.append(f"ord først i setning endret «{x[1]}» → «{y[1]}» (kan være navn)")
+                elif lik < GRENSE_STAVING:
+                    c.append(f"ord byttet «{x[1]}» → «{y[1]}» (likhet {lik:.2f})")
+                else:
+                    a_grunner.append(f"stavevariant «{x[1]}» → «{y[1]}»")
+            continue
+        for t in gamle:
+            f = _farlig(t, "fjernet")
+            if f: c.append(f)
+        for t in nye:
+            f = _farlig(t, "innsatt")
+            if f: c.append(f)
+        b_grunner.append({"insert": "ufarlig ord satt inn", "delete": "ufarlig ord fjernet",
+                              "replace": "omformulering"}[op] + ": «" + " ".join(t[1] for t in gamle) + "» → «"
+                             + " ".join(t[1] for t in nye) + "»")
+    if c:
+        return "C", "; ".join(c)
+    if b_grunner:
+        return "B", "; ".join(b_grunner)
+    return "A", "; ".join(a_grunner) or "språklig rettelse"
+
+
+def tekstretting(a, b):
+    """Bakoverkompatibel: sant bare når klassifiser(a, b) gir klasse A (sikker språklig rettelse).
+    B (mulig samme hendelse) og C (endret påstand) gir usant."""
+    return klassifiser(a, b)[0] == "A"
 
 
 def _ny(reg, felt, prefiks):
@@ -169,10 +284,13 @@ def _vurder(v, nr, h):
     if v["nr"] == nr and samme_kilde:
         if v["tekst"] == h[1]:
             return "sterk", 2.0            # bare datoen er rettet
-        if v["dato"] == h[0] and lik >= STERK and tekstretting(v["tekst"], h[1]):
-            return "sterk", 1.0 + lik      # tekstretting (ingen negasjon, ingen ordbytte)
+        kl = klassifiser(v["tekst"], h[1])[0]
+        if kl == "C":
+            return "endret", lik           # ny eller endret påstand: alltid uavklart, anbefal ny ID
+        if v["dato"] == h[0] and lik >= STERK and kl == "A":
+            return "sterk", 1.0 + lik      # sikker språklig rettelse (klasse A)
         if v["dato"] == h[0] or lik >= FORSLAG:
-            return "svak", lik
+            return "svak", lik             # klasse B, eller A uten nok likhet / med endret dato
         return None, 0
     if v["nr"] != nr and samme_kilde and v["tekst"] == h[1] and v["dato"] == h[0]:
         return "flyttet", 1.0              # til en annen person
@@ -321,6 +439,11 @@ def rapport(reg, r):
             for t, p, i in ks:
                 nr, h = alle[i]
                 ut.append(f"  - {t} {p:.2f}: --koble {eid}={hash_for(nr, h)}  (nr {nr}, {h[0]}, «{h[1][:70]}»)")
+                if t in ("svak", "endret", "sterk") and v["nr"] == nr:
+                    kl, grunn = klassifiser(v["tekst"], h[1])
+                    ut.append(f"    - klasse {kl}: {grunn}")
+                    if t == "endret":
+                        ut.append(f"    - anbefaling: endret påstand, gi hendelsen ny ID (--pensjoner {eid}); ikke koble")
             ut.append(f"  - eller: --pensjoner {eid}")
     if r["pensjoneres"]:
         ut.append("\n## Pensjoneres\n")

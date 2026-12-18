@@ -90,6 +90,8 @@ kopi av `data-auditor` hvis du vil ha en billig mekanisk kontrollør.
 
 ### Rundeavslutning
 
+Bruk gjerne [rundemaaling.py](costs-and-token-usage.md#mål-én-forskningsrunde-fra-riktig-startpunkt) før og etter arbeidet i et betrodd prosjekt med personer.py.
+
 - Før første endring registrerer hovedagenten starttid, modell, kildeversjon (commit og lokale avvik eller datakopi), antall hendelser per kategori og målt forbruk. Bruk en ny økt per runde når det passer. Fortsetter samme økt, trekk fra avlesningen ved start. Oppgi «ikke målt» hvis grunnlaget mangler.
 - Skill kildearbeid fra bokproduksjon. I sparsom profil kan Sonnet lede en avgrenset undersøkelse. Samle tillatte nettleseroppslag i korte økter, gi agenten en fil med relevante observasjoner og unngå store svar i hovedsamtalen. Ikke gjenta søk uten ny grunn. Stopp ved avtalt grense, noter hull, siste bilde og neste konkrete oppslag. Ubrukt budsjett kan stå igjen.
 - Har brukeren en hypotese fra et slektstre, hold den utenfor første oppdragspakke og filnavn. Lås første søkelogg før en egen hypotesetest med egen logg. Hvis agenten allerede har sett kandidaten, merk søket som informert. Et vanlig agentkall i prosjektet gir ingen garanti for blindlesning.

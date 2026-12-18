@@ -158,6 +158,27 @@ Venner, medarbeidere og naboer (Friends, Associates, Neighbors):
 - Skriv i teksten hva kildene sier og hva som er mest sannsynlig, med begrunnelse, når motstriden
   ikke kan løses. Ikke velg den kilden som passer best med resten av fortellingen.
 
+## Transkripsjonsdekning og manglende innførsler
+
+Et søk uten treff i Digitalarkivets (eller andre arkivers) transkriberte kirkebøker betyr bare at innførselen ikke er
+**funnet i transkripsjonen**. Det utelukker ikke at den finnes i originalen. Transkripsjoner kan mangle enkeltposter,
+slå sammen to poster, gi feil navn eller feil år, eller mangle hele seksjoner eller årganger.
+
+Fremgangsmåte før et negativt funn brukes i en bevisvurdering:
+
+1. **Avgrens forventet plassering:** bind, seksjon (døpte, viede, døde, flyttede), år og helst måned, ut fra andre kilder
+   (alder, søskens dåp, vielsesår).
+2. **Kontroller dekningen** for akkurat det intervallet: tell postene i transkripsjonen per år eller måned for samme bind
+   og seksjon, og sammenlign med originalen. Bla til to–tre originalsider i intervallet og se om alle innførslene på
+   sidene har en transkribert post. Et hull eller et uvanlig lavt antall poster tyder på manglende dekning.
+3. **Les originalen systematisk** i det avgrensede intervallet, side for side, i stedet for å stole på et tomt søk.
+   Noter bildeintervallet.
+4. **Registrer resultatet presist:** «ikke funnet i transkripsjonen» (bare indeks søkt), «systematisk gjennomgått uten
+   treff» (original lest, med bildeintervall), eller «funnet i original, mangler i transkripsjonen».
+5. **Meld manglende eller feil poster** til arkivet når det er naturlig (brukeren avgjør), og noter det i søkeloggen.
+6. **Ikke trekk motsatt slutning:** at en alternativ kandidat ikke finnes i transkripsjonen, svekker den ikke hvis
+   dekningen ikke er kontrollert. Skriv da «ingen alternativ funnet i transkripsjonen; dekningen er ikke kontrollert».
+
 ## Automatisert kontroll
 
 `scripts/slektskontroll.py` finner umulige og usannsynlige forhold (feil/avvik/manuell).

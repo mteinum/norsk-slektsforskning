@@ -162,6 +162,7 @@ Lese sidene:
 
 **Negative resultater**
 - Skriv dem i en søkelogg med status: *ikke undersøkt*, *søkt uten treff*, *systematisk gjennomgått uten treff* (med bildeintervall), *ikke digitalisert* eller *tilgang begrenset*. Før også opp hva som ble søkt (ord, periode, kildetype).
+- Ingen treff i en transkripsjon utelukker ikke at innførselen finnes i originalen. Kontroller dekningen og les originalen i det avgrensede intervallet før et negativt funn brukes (`references/metoder.md`, «Transkripsjonsdekning og manglende innførsler»).
 
 **Flere NB-verktøy**
 - `scripts/nb-treff.py ITEM ORD` gir side-URN for treff i et avisnummer. `scripts/nb-alto-rundt.py ITEM SIDE-URN ORD` skriver linjene rundt treffet (samme spalte). `scripts/nb-omraade.py ITEM SIDE-URN X0 Y0 X1 Y1` gir tekst i et område. 401 betyr innlogging: stopp.

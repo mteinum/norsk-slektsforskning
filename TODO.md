@@ -22,3 +22,20 @@ Skriptet bør:
 4. Kjøre N uavhengige lesninger (`claude -p`, `--output-format json`), lagre svar, kostnad og blindhetserklæring.
 5. Lage en ordnivå-sammenligning (enighet mellom blinde lesninger, avvik, usikre ord) og merke ikke-blinde lesninger.
 6. Ha syntetiske tester (ingen personopplysninger) for lekkasjekontrollen og sammenligningen.
+
+## scripts/kirkekalender.py (ikke påbegynt; etter at pågående forskning er ferdig)
+
+Deterministisk historisk kirkekalender for norske (dansk-norske) kirkebøker:
+
+- Påske (gregoriansk fra 1700 i Danmark-Norge; juliansk før) og bevegelige helligdager: søndager etter påske og
+  trinitatis, advent, fastetid, store bededag (4. fredag etter påske, avskaffet 1770 i Danmark-Norge og gjeninnført?
+  – må dokumenteres med kilde), Kristi himmelfart, pinse, 2. og 3. juledag, helligtrekonger, kyndelsmesse, maria
+  budskap m.fl.
+- Historiske betegnelser og forkortelser slik de står i kirkebøker («3. Sønd: efter Paaske», «24. Dom: efter Trin:»,
+  «Dom. Septuag.», «2. Juledag», «Bededag»), også latinske former.
+- Dokumenterte regler med kilde for hver regel og hvert år de gjelder (helligdagsreformen 1770 osv.).
+- Utdata: dato, ukedag, og en merknad når betegnelsen er tvetydig. Ingen gjetting: ukjent betegnelse gir feil.
+- Syntetiske tester mot kjente påskedatoer og kontrollerte eksempler.
+
+Erfaring: en arkivar regnet «3. søndag etter påske 1791» om til en onsdag; riktig overskrift var «Bededag»
+(store bededag 20.05.1791). Datoer utledet fra kirkeårsoverskrifter skal regnes ut med verktøy, ikke fra minnet.

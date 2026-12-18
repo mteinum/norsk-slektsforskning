@@ -18,7 +18,7 @@ På **Linux og Windows** kan du bruke Claude Code og Python-verktøyene. Kommand
 
 - Installer [Claude Code](https://code.claude.com/docs/en/setup), start `claude` i terminalen og logg inn. Du trenger internettilgang og en konto eller API-tilgang som gir tilgang til Claude Code.
 - Installer [Git](https://git-scm.com/downloads) for å hente skillen med kommandoen nedenfor.
-- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Python 3.12 er testet. Skriptene bruker standardbiblioteket og trenger ingen ekstra pakker fra pip.
+- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Testene er kjørt med Python 3.9, 3.11 og 3.15 på macOS. Skriptene bruker standardbiblioteket og trenger ingen ekstra pakker fra pip.
 
 Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer.
 

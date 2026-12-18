@@ -82,6 +82,27 @@ class TestFormat(Hjelp):
         p = self.jsonl("dup.jsonl", [melding("m1", "claude-opus-5-5", out=5)] * 3)
         self.assertEqual(self.data(p)["filer"][0]["tokens"]["output"], 5)
 
+    def test_overlapp_mellom_transkripsjoner(self):
+        m = melding("delt", "claude-opus-5-5", inp=1_000_000)
+        a = self.jsonl("a", [m])
+        b = self.jsonl("b", [m, m])
+        for første, neste in [(a, b), (b, a)]:
+            d = self.data(første, neste, "--budsjett-usd", "5")
+            self.assertEqual(d["sum"]["runder"], 1)
+            self.assertEqual(d["sum"]["total_usd"]["høy"], 4)
+            self.assertEqual(d["filer"][1]["tokens"]["input"], 0)
+            self.assertFalse(d["budsjett"]["overskredet"])
+            self.assertTrue(any("annen fil" in w for w in d["filer"][1]["advarsler"]))
+
+    def test_delvis_overlapp_beholder_unike_og_idløse(self):
+        felles = melding("x", "claude-sonnet-5-5", inp=12)
+        løs = melding(None, "claude-sonnet-5-5", inp=3)
+        a = self.jsonl("a", [felles, løs])
+        b = self.jsonl("b", [felles, løs, melding("y", "claude-sonnet-5-5", inp=7)])
+        d = self.data(a, b)
+        self.assertEqual(d["sum"]["runder"], 4)
+        self.assertEqual(d["sum"]["tokens"]["input"], 25)
+
     def test_manglende_id_kollapser_ikke(self):
         p = self.jsonl("uten.jsonl", [melding(None, "claude-opus-5-5", out=5), melding(None, "claude-opus-5-5", out=7)])
         f = self.data(p)["filer"][0]

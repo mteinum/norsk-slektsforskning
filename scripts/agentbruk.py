@@ -28,9 +28,8 @@ Faktisk abonnementsbelastning er ikke kjent for verktøyet og vises ikke. Tokent
 til prosent av en brukskvote.
 
 Deduplisering i transkripsjoner: samme `message.id` står på én linje per innholdsblokk med samme `usage`;
-den telles én gang. Linjer uten id telles hver for seg (med advarsel). Hovedøktens fil og underagentenes
-filer er separate (`isSidechain`), så de kan summeres uten dobbelttelling så lenge samme fil ikke oppgis to
-ganger (verktøyet hopper over identiske stier og advarer om samme melding-id i flere filer).
+den telles én gang. Linjer uten id telles hver for seg (med advarsel). Ved overlapp mellom filer
+tilordnes meldingen den første filen i argumentlisten der den passer tidsfilteret.
 """
 import argparse, glob, json, math, os, sys
 
@@ -125,7 +124,7 @@ def _meldinger(fil, r):
 
 
 def les(fil, sette_id=None, fra=None, til=None):
-    """Les én fil. sette_id: delt mengde av melding-id-er på tvers av filer (for advarsel om dobbel telling)."""
+    """Les én fil. sette_id: delt mengde av melding-id-er på tvers av filer."""
     r = {"fil": fil, "navn": os.path.basename(fil).rsplit(".", 1)[0], "format": None, "runder": 0,
          "per_modell": {}, "rapportert_usd": None, "advarsler": [], "agenttype": None, "beskrivelse": None}
     meta = os.path.realpath(fil).rsplit(".", 1)[0] + ".meta.json"   # Claude Code: agent-<id>.meta.json
@@ -171,6 +170,9 @@ def les(fil, sette_id=None, fra=None, til=None):
                 uten_tid += 1
             elif (fra and ts < fra) or (til and ts >= til):
                 continue
+        modell = m.get("model") or "(ukjent modell)"
+        if modell == "<synthetic>":
+            continue
         mid = m.get("id")
         if mid:
             if mid in sett:
@@ -179,12 +181,10 @@ def les(fil, sette_id=None, fra=None, til=None):
             if sette_id is not None:
                 if mid in sette_id:
                     gjentatt += 1
+                    continue
                 sette_id.add(mid)
         else:
             uten_id += 1
-        modell = m.get("model") or "(ukjent modell)"
-        if modell == "<synthetic>":
-            continue                             # lokale meldinger fra Claude Code, ingen modellkall
         _legg_til(r["per_modell"].setdefault(modell, _tom()), m["usage"])
         r["runder"] += 1
     if uten_tid:
@@ -192,7 +192,7 @@ def les(fil, sette_id=None, fra=None, til=None):
     if uten_id:
         r["advarsler"].append(f"{uten_id} meldinger uten message.id (telles hver for seg)")
     if gjentatt:
-        r["advarsler"].append(f"{gjentatt} melding-id-er finnes også i en annen fil (mulig dobbelttelling)")
+        r["advarsler"].append(f"{gjentatt} melding-id-er allerede telt i en annen fil, hoppet over")
     if not r["runder"] and not r["advarsler"]:
         r["advarsler"].append("ingen meldinger med usage")
     return r

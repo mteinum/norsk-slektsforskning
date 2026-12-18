@@ -102,8 +102,10 @@ python3 scripts/agentbruk.py ~/.claude/projects/<prosjekt>/<økt>/subagents/agen
   **estimert** listepris, **ukjent** pris (modell uten pris: summen merkes ufullstendig, aldri 0), kjent delsum og
   fullstendig total. `--format json` gir maskinlesbar utdata; `--format tekst` en enkel terminalrapport.
   `--fra/--til` (ISO-tid, UTC) avgrenser en økt i tid. Kurs uten `--kurs-kilde` merkes «manuell»; ingen kurs hentes fra nett.
-- **Hovedøkt og underagenter** ligger i separate filer (`<økt>.jsonl` og `<økt>/subagents/agent-*.jsonl`). Mål begge;
-  de overlapper ikke. Ikke legg agenttallene oppå et `/usage`-beløp som allerede omfatter dem.
+- **Hovedøkt og underagenter** ligger i separate filer (`<økt>.jsonl` og `<økt>/subagents/agent-*.jsonl`). Mål begge.
+  Ved overlapp telles hver `message.id` én gang i den første filen som inneholder meldingen etter tidsfiltrering.
+  Rekkefølgen kan derfor påvirke fordelingen per fil. Resultat-JSON uten meldings-ID kan ikke avstemmes
+  mot transkripsjoner. Velg én av de to for samme oppdrag. Ikke legg agenttallene oppå et `/usage`-beløp som allerede omfatter dem.
 - **Hold transkripsjonene private.** De inneholder kildeutdrag, stier og øktinformasjon. Del bare summer.
 
 ## 7. Budsjetter: veiledende og håndhevede

@@ -72,7 +72,7 @@ class Agentbruk(unittest.TestCase):
     def test_samme_id_ulik_usage_i_samme_fil_varsles(self):
         p = self.fil("k.jsonl", [melding("m1", 5), melding("m1", 9)])
         f = self.kjør(p)["filer"][0]
-        self.assertEqual(f["tokens"]["output"], 9)          # høyeste verdi per felt
+        self.assertEqual(f["tokens"]["output"], 9)          # én komplett observasjon
         self.assertTrue(any("ulik usage" in w for w in f["advarsler"]))
         self.assertFalse(f["fullstendig"])
 

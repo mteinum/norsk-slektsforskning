@@ -173,5 +173,9 @@ prisgrunnlaget (versjon, kontrolldato, kilde).
 - Fast mode, US-only inference, batch, verktøyavgifter og Haikus høye sats er ikke med (står i prisfila).
 - `<synthetic>`-meldinger i transkripsjonene (ingen modellkall) telles ikke.
 - Meldinger uten `message.id` telles hver for seg med advarsel; samme id på flere linjer (én per innholdsblokk, med lik
-  `usage`) telles én gang.
+  `usage` og modell) telles én gang. Ved uenighet prises hver observasjon for seg.
+  Laveste og høyeste pris avgrenser intervallet i kjent delsum. Summen merkes ufullstendig.
+  Ved ukjent pris for et alternativ utelates hele den omstridte meldingen fra kjent delsum.
+  Tokentabellen viser én hel observasjon med størst samlet tokenmengde fra første fil.
+  Ulike modeller for samme ID vises samlet under «modellkonflikt».
 - Formatert JSON leses i sin helhet (små filer); JSONL leses linje for linje.

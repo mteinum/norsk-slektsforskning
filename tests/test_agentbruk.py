@@ -132,6 +132,30 @@ class TestTid(Hjelp):
 
 
 class TestPris(Hjelp):
+    def test_motstridende_cache_er_alternativer(self):
+        a = melding("x", "claude-opus-5-5", cc=1_000_000, c5=1_000_000)
+        b = melding("x", "claude-opus-5-5", cc=1_000_000, c1=1_000_000)
+        p = self.jsonl("a", [a])
+        q = self.jsonl("b", [b])
+        for filer in [(self.jsonl("ab", [a, b, a]),), (p, q), (q, p)]:
+            d = self.data(*filer, "--budsjett-usd", "10")
+            self.assertEqual(d["sum"]["runder"], 1)
+            self.assertEqual(d["sum"]["kjent_delsum_usd"], {"lav": 5, "høy": 8})
+            self.assertEqual(d["per_modell"]["claude-opus-5-5"]["estimert_usd"], {"lav": 5, "høy": 8})
+            self.assertIsNone(d["sum"]["total_usd"])
+            self.assertIsNone(d["budsjett"]["overskredet"])
+            t = d["sum"]["tokens"]
+            self.assertEqual(t["cache_5m"] + t["cache_1h"], 1_000_000)
+
+    def test_samme_id_med_ulike_modeller(self):
+        a = melding("x", "claude-opus-5-5", inp=1_000_000)
+        b = melding("x", "claude-sonnet-5-5", inp=1_000_000)
+        for filer in [(self.jsonl("ab", [a, b]),), (self.jsonl("a", [a]), self.jsonl("b", [b]))]:
+            d = self.data(*filer, "--budsjett-usd", "3")
+            self.assertFalse(d["sum"]["fullstendig"])
+            self.assertEqual(d["sum"]["kjent_delsum_usd"], {"lav": 2, "høy": 4})
+            self.assertIsNone(d["budsjett"]["overskredet"])
+
     def test_ukjent_modell_gir_ufullstendig_sum(self):
         p = self.jsonl("u.jsonl", [melding("a", "claude-ukjent-9", out=1000), melding("b", "claude-opus-5-5", out=1_000_000)])
         d = self.data(p)

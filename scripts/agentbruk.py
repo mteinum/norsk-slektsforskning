@@ -34,8 +34,8 @@ til prosent av en brukskvote.
 Deduplisering i transkripsjoner: samme `message.id` står på én linje per innholdsblokk med samme `usage`;
 den telles én gang. Linjer uten id telles hver for seg (med advarsel). Ved overlapp mellom filer
 tilordnes meldingen den første filen i argumentlisten der den passer tidsfilteret.
-Konflikt (samme id, ulik usage): i samme fil brukes høyeste verdi per felt; mellom filer telles bare første
-forekomst. Begge gir advarsel og gjør summen ufullstendig (datatap), fordi riktig verdi ikke kan avgjøres.
+Ved motstridende modell eller usage beregnes et prisintervall fra hele observasjoner.
+Tokentall viser én observasjon fra første fil. Summen merkes ufullstendig.
 """
 import argparse, glob, json, math, os, sys
 
@@ -98,7 +98,7 @@ def _bruk(u):
     return tuple(u.get(k, 0) or 0 for k in _BRUKFELT) + (c.get("ephemeral_5m_input_tokens"), c.get("ephemeral_1h_input_tokens"))
 
 
-def _fra_bruk(t, rå):
+def _fra_bruk(t):
     u = dict(zip(_BRUKFELT, t[:4]))
     if t[4] is not None or t[5] is not None:
         u["cache_creation"] = {"ephemeral_5m_input_tokens": t[4] or 0, "ephemeral_1h_input_tokens": t[5] or 0}
@@ -148,7 +148,7 @@ def _meldinger(fil, r):
 
 
 def les(fil, sette_id=None, fra=None, til=None):
-    """Les én fil. sette_id: delt mengde av melding-id-er på tvers av filer."""
+    """Les én fil. sette_id: delt indeks over observasjoner på tvers av filer."""
     r = {"datatap": True, "fil": fil, "navn": os.path.basename(fil).rsplit(".", 1)[0], "format": None, "runder": 0,
          "per_modell": {}, "rapportert_usd": None, "advarsler": [], "agenttype": None, "beskrivelse": None}
     meta = os.path.realpath(fil).rsplit(".", 1)[0] + ".meta.json"   # Claude Code: agent-<id>.meta.json
@@ -185,8 +185,9 @@ def les(fil, sette_id=None, fra=None, til=None):
     r["format"] = "jsonl"
     r["datatap"] = False
     har_bruk = False
-    sett, uten_id, gjentatt, uten_tid = {}, 0, 0, 0
-    konflikt_fil, konflikt_andre = set(), 0
+    indeks = {} if sette_id is None else sette_id
+    r["meldinger"] = []
+    uten_id, gjentatt, uten_tid = 0, 0, 0
     for nr, d in _meldinger(fil, r):
         m = d.get("message") if isinstance(d, dict) else None
         if not isinstance(m, dict) or not isinstance(m.get("usage"), dict):
@@ -202,36 +203,30 @@ def les(fil, sette_id=None, fra=None, til=None):
         if modell == "<synthetic>":
             continue
         mid = m.get("id")
-        if mid:
-            u = _bruk(m["usage"])
-            if mid in sett:                          # samme svar, én linje per innholdsblokk
-                if sett[mid][1] != u:
-                    konflikt_fil.add(mid)
-                    sett[mid] = (sett[mid][0], tuple(None if x is None and y is None else max(x or 0, y or 0) for x, y in zip(sett[mid][1], u)), sett[mid][2])
-                continue
-            if sette_id is not None and mid in sette_id:
-                gjentatt += 1
-                if sette_id[mid] != u:
-                    konflikt_andre += 1
-                continue
-            sett[mid] = (modell, u, m["usage"])
-        else:
+        if not mid:
             uten_id += 1
             _legg_til(r["per_modell"].setdefault(modell, _tom()), m["usage"])
             r["runder"] += 1
-    for mid, (modell, u, rå) in sett.items():
-        if mid in konflikt_fil:
-            rå = _fra_bruk(u, rå)
-        _legg_til(r["per_modell"].setdefault(modell, _tom()), rå)
-        r["runder"] += 1
-        if sette_id is not None:
-            sette_id[mid] = u
-    if konflikt_fil:
-        r["datatap"] = True
-        r["advarsler"].append(f"{len(konflikt_fil)} melding-id-er med ulik usage i samme fil; høyeste verdi per felt brukt")
-    if konflikt_andre:
-        r["datatap"] = True
-        r["advarsler"].append(f"{konflikt_andre} melding-id-er med ulik usage enn i en tidligere fil; telt bare der")
+            continue
+        obs = (modell, _bruk(m["usage"]))
+        if mid not in indeks:
+            # Del alternativene med første fil. Beregn først etter siste fil.
+            alternativer = [obs]
+            indeks[mid] = (fil, alternativer)
+            r["meldinger"].append(alternativer)
+            r["runder"] += 1
+            continue
+        første, alternativer = indeks[mid]
+        if første != fil:
+            gjentatt += 1
+        if obs not in alternativer:
+            alternativer.append(obs)
+            if første != fil:
+                r["datatap"] = True
+                r["advarsler"].append("ulik usage eller modell for en melding i en tidligere fil")
+            elif sum(obs[1][:4]) > sum(alternativer[0][1][:4]):
+                # Vis én hel observasjon i tokentabellen, aldri feltvise maksima.
+                alternativer[0], alternativer[-1] = obs, alternativer[0]
     if uten_tid:
         r["advarsler"].append(f"{uten_tid} meldinger uten tidsstempel er tatt med tross --fra/--til")
     if uten_id:
@@ -256,20 +251,51 @@ def kostnad(t, p):
 
 
 def beregn(r, priser):
-    lav = høy = 0.0
-    ukjente = []
-    for modell, t in r["per_modell"].items():
-        p = pris_for(priser, modell)
-        if p is None:
-            ukjente.append(modell)
+    konflikttall, konfliktpriser = [], {}
+    ukjente = set()
+    for valg in r.pop("meldinger", []):
+        modell, bruk = valg[0]
+        if len(valg) == 1:
+            _legg_til(r["per_modell"].setdefault(modell, _tom()), _fra_bruk(bruk))
             continue
-        l, h = kostnad(t, p)
-        lav += l; høy += h
-    r["ukjente_modeller"] = ukjente
-    r["estimert_usd"] = {"lav": lav, "høy": høy}
+        r["datatap"] = True
+        r["advarsler"].append("ulik usage eller modell for samme melding, tokentall viser én observasjon")
+        gruppe = modell if all(m == modell for m, _ in valg) else "(modellkonflikt)"
+        intervaller = []
+        for m, u in valg:
+            pris = pris_for(priser, m)
+            if pris is None:
+                ukjente.add(m)
+                continue
+            t = _tom()
+            _legg_til(t, _fra_bruk(u))
+            intervaller.append(kostnad(t, pris))
+        # Ved ukjent alternativ finnes ingen sikker nedre kostnad for meldingen.
+        if len(intervaller) == len(valg):
+            lav = min(l for l, h in intervaller)
+            høy = max(h for l, h in intervaller)
+            konfliktpriser.setdefault(gruppe, []).append((lav, høy))
+        konflikttall.append((gruppe, bruk))
+
+    beløp = {}
+    for modell, t in r["per_modell"].items():
+        pris = pris_for(priser, modell)
+        if pris is None:
+            ukjente.add(modell)
+        else:
+            beløp[modell] = kostnad(t, pris)
+    for gruppe, intervaller in konfliktpriser.items():
+        l, h = beløp.get(gruppe, (0, 0))
+        beløp[gruppe] = (l + sum(a for a, b in intervaller), h + sum(b for a, b in intervaller))
+    # Legg til visningstall etter prising, slik at de aldri prises en gang til.
+    for gruppe, bruk in konflikttall:
+        _legg_til(r["per_modell"].setdefault(gruppe, _tom()), _fra_bruk(bruk))
+    r["beløp"] = beløp
+    r["ukjente_modeller"] = sorted(ukjente)
+    r["estimert_usd"] = {"lav": sum(l for l, h in beløp.values()), "høy": sum(h for l, h in beløp.values())}
     r["fullstendig"] = not ukjente and not r["datatap"]
     if ukjente:
-        r["advarsler"].append("ingen pris for: " + ", ".join(ukjente))
+        r["advarsler"].append("ingen pris for: " + ", ".join(sorted(ukjente)))
     if any(t["cache_ukjent"] for t in r["per_modell"].values()):
         r["advarsler"].append("cache-varighet ukjent for deler av cache creation: intervall 5 min–1 t")
     sum_t = _tom()
@@ -281,7 +307,7 @@ def beregn(r, priser):
     return r
 
 
-def samle(rader, priser):
+def samle(rader):
     per_modell, ukjente = {}, set()
     for r in rader:
         for m, t in r["per_modell"].items():
@@ -291,9 +317,9 @@ def samle(rader, priser):
         ukjente |= set(r["ukjente_modeller"])
     pm = {}
     for m, t in per_modell.items():
-        p = pris_for(priser, m)
-        l, h = kostnad(t, p) if p else (None, None)
-        pm[m] = {"tokens": t, "estimert_usd": None if p is None else {"lav": l, "høy": h}}
+        deler = [r["beløp"][m] for r in rader if m in r["beløp"]]
+        pm[m] = {"tokens": t, "estimert_usd": None if not deler else
+                 {"lav": sum(l for l, h in deler), "høy": sum(h for l, h in deler)}}
     kjent = {"lav": sum(r["estimert_usd"]["lav"] for r in rader), "høy": sum(r["estimert_usd"]["høy"] for r in rader)}
     rap = [r["rapportert_usd"] for r in rader if r["rapportert_usd"] is not None]
     sum_t = _tom()
@@ -441,20 +467,22 @@ def main(argv=None):
         sett_stier.add(ekte)
         if not os.path.exists(f):
             a.error(f"finnes ikke: {f}")
-        r = beregn(les(f, sette_id, x.fra, x.til), priser)
+        r = les(f, sette_id, x.fra, x.til)
         r["rolle"] = roller.get(ekte, "oppgitt fil")
+        rader.append(r)
+    for r in rader:
+        beregn(r, priser)
         nye = r["tokens"]["nye_inn"]
         b = next((v for k, v in budsjett.items() if k in r["navn"]), None)
         r["budsjett_tokens"] = None
         if b is not None:
             status = "kan ikke avgjøres" if r["datatap"] else "ok"
-            if nye > b:
+            if nye > b and not r["datatap"]:
                 status = f"over ({nye - b:+})"
             r["budsjett_tokens"] = {"grense": b, "status": status}
         bu = next((v for k, v in budsjett_agent.items() if k in r["navn"]), None)
         r["budsjett_usd"] = None if bu is None else {"grense": bu, "overskredet": overskredet(r["estimert_usd"], bu, r["fullstendig"])}
-        rader.append(r)
-    sum_, per_modell = samle(rader, priser)
+    sum_, per_modell = samle(rader)
 
     def grupper(nøkkel):
         g = {}

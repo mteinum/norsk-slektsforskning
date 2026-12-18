@@ -135,6 +135,17 @@ listepris). Faktisk belastning på abonnement vises ikke i disse tallene; se `/u
 En lesning er **blind** bare hvis paleografen ikke kjenner forventet navn, tidligere lesning eller
 konklusjon. Filnavn og oppdragstekst skal være nøytrale (`side.jpg`, `utsnitt.jpg`, `utsnitt-2x.jpg`,
 `utsnitt-kontrast.jpg`). Hvis oppdraget røper forventet svar, registreres lesningen som **ikke blind**.
+Bruk `scripts/blindlesning.py` og registrer både verktøyets blindhetsgrad (B0–B3, se `transcription.md`) og
+leserens egen `blind: ja/nei`. To eller flere lesninger av samme innførsel er én historisk kilde.
+
+## Datoer: eksplisitt, utledet eller tolket
+
+Skill alltid mellom
+- **eksplisitt dato i kilden** (står i innførselen; gjengis ordrett),
+- **dato utledet fra en kirkelig betegnelse** («Bededag», «24. Dom: efter Trin:»): regn ut med
+  `scripts/kirkekalender.py`, oppgi regel og kalendergrunnlag, og skriv f.eks. «store bededag (DD.MM.ÅÅÅÅ, utregnet)»,
+- **usikker historisk tolkning** (tvetydig betegnelse, kirkeår eller kalenderår, uavklart regel).
+En utledet dato er aldri en transkripsjon.
 
 ## Kildecache
 

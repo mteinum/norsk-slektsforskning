@@ -42,7 +42,7 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
   `cd BLINDMAPPE && claude -p --agent paleographer --allowedTools Read --output-format json "<instruks>"`.
 - Gi bildene nøytrale navn: `bilde.jpg` (hele siden eller oppslaget, innførselen markert med ramme) og
   `bilde-utsnitt.jpg` (forstørret). Ingen stedsnavn, år eller personnavn i filnavn, mappenavn eller instruks.
-- Still ingen ledende spørsmål (ikke «står det et ord som angir tvillinger?»).
+- Still ingen ledende spørsmål: ikke spør om et bestemt ord, navn, tall eller forhold står i innførselen.
 - Bruk denne instruksen ordrett:
 
   > Transkriber hele den markerte innførselen i vedlagte kirkebokbilde så bokstavtro som mulig.
@@ -51,10 +51,52 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
   > Oppgi deretter en normalisert transkripsjon på originalspråket og norsk oversettelse.
   > Ikke søk i andre kilder. Ikke forsøk å identifisere personene utover det som står i dokumentet.
 
-- Registrer blindhetsgraden per lesning: **blind** (isolert, nøytral), **delvis blind** (nøytral instruks, men noe
-  kontekst kjent) eller **ikke blind**. Agentens egen `blind: ja/nei` er en del av registreringen.
+- Registrer blindhetsgraden per lesning som **B0–B3** (se tabellen under). Agentens egen `blind: ja/nei` er en del av
+  registreringen; «blind: nei» gir alltid B0.
 - Sammenlign på ordnivå: enighet mellom de blinde lesningene, opplysninger bare én har lest, uenighet, og ord som
-  fortsatt er usikre. Planlagt verktøy: `scripts/blindlesning.py` (se `TODO.md`).
+  fortsatt er usikre.
+
+### Verktøy: `scripts/blindlesning.py`
+
+1. `forbered --bilde FIL --utsnitt x0,y0,x1,y1 --antall 2 [--forventet-fil termer.txt]` lager isolerte lesemapper
+   utenfor git med nøytrale navn (`bilde.jpg` med markert innførsel, `bilde-utsnitt.jpg`, 2× og kontrast; metadata
+   fjernet, ingen symlenker, originalen uendret), standardinstruksen og paleografens systemprompt. Forventede navn,
+   steder, datoer og hypoteser lagres bare i en fasitmappe med tilfeldig navn og brukes bare til lekkasjekontroll.
+2. `kontroller MAPPE` (gratis): lekkasjer i filnavn, instruks, systemprompt og metadata; git eller CLAUDE.md oppover;
+   termer i brukerens CLAUDE.md og auto memory. Melder isolasjonsnivå og blindhetsgrad.
+3. `les MAPPE` viser nøyaktige kommandoer (tørrkjøring). `--kjor` kjører betalt, én leser om gangen, bare etter bestått
+   kontroll, med `--max-budget-usd` og `--max-turns`. Kostnad hentes med `agentbruk.py`.
+4. `sammenlign MAPPE`: original per leser, ordnivå-avvik (navn, dato/tall, forkortelser), usikre ord, leserens egen
+   `blind: ja/nei`, verktøyets blindhetsgrad, SHA-256 av originalen og kostnad. Ingen prosent og ingen flertallsfasit.
+
+**Isolasjonsnivå:**
+
+- **Streng** (`--bare`): laster ikke CLAUDE.md, auto memory, skills, underagenter, hooks eller MCP. Krever
+  `ANTHROPIC_API_KEY` (API-betaling; abonnementsinnlogging brukes ikke i bare-modus).
+- **Standard** (egen mappe utenfor git, `--disable-slash-commands`, `--strict-mcp-config`, `--tools Read`): fjerner
+  prosjektets kontekst, men Claude Code laster fortsatt **brukerprofilen**: den globale `~/.claude/CLAUDE.md`, hooks
+  fra plugins og brukerinnstillinger, instrukser fra tilkoblede tjenester og øktens brukeropplysninger (f.eks. e-post).
+  Er etternavnet i brukerens e-post eller profil det samme som et forventet slektsnavn, er lesningen ikke blind for
+  det navnet. Bruk da streng isolasjon (B3), eller registrer lesningen som B0 for det navnet.
+
+Kontrollen er statisk: den ser hva som ligger i mappene og brukerens filer, ikke hva en kjøring faktisk lastet.
+
+**Blindhetsgrader** (verktøyets vurdering; registreres for hver lesning):
+
+| Grad | Betydning | Begrensning |
+|---|---|---|
+| **B0** | Forventet lesning kjent: lekkasje funnet, eller leseren melder «blind: nei» | Kontrollesning, ikke blind |
+| **B1** | Nøytral instruks, men eksisterende prosjektkontekst (git-repo, CLAUDE.md/.claude; f.eks. paleograf via Agent-verktøyet i prosjektmappa) | Git-status, filnavn og prosjektinstrukser kan avsløre navn uten at kontrollen ser det |
+| **B2** | Isolert arbeidsmappe utenfor git, men global brukerkontekst (standard isolasjon) | Brukerens CLAUDE.md, memory, hooks, MCP-instrukser og brukeropplysninger (e-post) lastes; bare CLAUDE.md, memory og skills kontrolleres. Samme etternavn som brukeren = i praksis B0 for det navnet |
+| **B3** | Isolert kjøring uten prosjekt- og brukerkontekst (`--bare`), forventede termer oppgitt og ikke funnet | Bildet selv (stempler, påskrifter), modellens forhåndskunnskap og at kontrollen er statisk |
+
+Streng isolasjon uten forventede termer gir B2, fordi lekkasje da ikke er kontrollert. To blindlesninger bør være
+B3, eller B2 med begrunnelse i rapporten.
+
+Sammenligningen bruker graden som ble lagret da hver lesning startet. En ny
+kontroll kan senke graden ved lekkasje. Å legge til eller fjerne en API-nøkkel
+endrer ikke den opprinnelige isolasjonen. Manglende startgrad gir «ikke vurdert»,
+med mindre det finnes grunnlag for B0.
 
 ## Språk og skrift
 

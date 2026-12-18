@@ -18,7 +18,7 @@ På **Linux og Windows** kan du bruke Claude Code og Python-verktøyene. Kommand
 
 - Installer [Claude Code](https://code.claude.com/docs/en/setup), start `claude` i terminalen og logg inn. Du trenger internettilgang og en konto eller API-tilgang som gir tilgang til Claude Code.
 - Installer [Git](https://git-scm.com/downloads) for å hente skillen med kommandoen nedenfor.
-- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Python 3.12 er testet. Skriptene bruker standardbiblioteket og trenger ingen ekstra pakker fra pip.
+- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Testene er kjørt med Python 3.9, 3.11 og 3.15 på macOS. Skriptene bruker standardbiblioteket og trenger ingen ekstra pakker fra pip.
 
 Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer.
 
@@ -49,7 +49,7 @@ Til interaktive arkivsider foretrekker Claude en tillatt Claude in Chrome-tilkob
 
 Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når du bruker det. Vil du alltid åpne sidene selv, skriv «Bruk alltid manuell nettleser» i `lokal.md` i skillmappa. Vil du unngå alle nettoppslag, skriv «Bruk bare lokale filer».
 
-**1. Åpne kilden selv** – enklest å prøve, også på en jobbmaskin uten utvidelser
+**1. Åpne kilden selv** – enklest å prøve, også uten nettleserutvidelser
 
 Åpne kirkeboka i nettleseren. Hvis arkivets vilkår og arbeidsplassens regler tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.
 
@@ -67,7 +67,7 @@ Claude bruker nettleserens innloggede økter. Gi bare tilgang til nettstedene du
 
 **3. Kjøre JavaScript i en bestemt Chrome-fane på Mac** – for avansert bruk
 
-[chrome-js.sh](scripts/chrome-js.sh) bruker AppleScript (`osascript`) og en fane-ID. Skriptet krever ingen Chrome-utvidelse, men forutsetter at nettleserstyring er tillatt. Bare denne metoden krever «Allow JavaScript from Apple Events» i Chrome. Slå av innstillingen etter bruk. På en administrert maskin bør du avklare dette med IT før du aktiverer det.
+[chrome-js.sh](scripts/chrome-js.sh) bruker AppleScript (`osascript`) og en fane-ID. Skriptet krever ingen Chrome-utvidelse, men forutsetter at nettleserstyring er tillatt. Bare denne metoden krever «Allow JavaScript from Apple Events» i Chrome. Slå av innstillingen etter bruk.
 
 ### For å bygge slektsboka
 
@@ -179,6 +179,71 @@ Ta vare på arkivlenken, sidetallet og originalbildet sammen med lesningen. Da k
 
 Les mer om [hvordan oppdrag fordeles](references/agent-workflows.md), [hvordan bevis vurderes](references/research-protocol.md) og [hvordan håndskrift leses](references/transcription.md).
 
+### Tre hjelpeverktøy
+
+Fra slektsprosjektet ditt kan du bruke den installerte kopien. Sett stien én gang i terminalen.
+
+```sh
+SKILL="$HOME/.claude/skills/norsk-slektsforskning"
+```
+
+#### Blindlesning
+
+En paleograf skal kunne lese en innførsel uten å få vite hvilket navn du leter etter.
+Du trenger ImageMagick 7 og et lokalt bilde. Legg ett forventet navn, sted eller årstall
+per linje i `termer.txt` for lekkasjekontrollen. Hold fila utenfor lesemappene.
+
+| Grad | Hvilken informasjon kunne leseren ha? |
+|---|---|
+| B0 | Forventet svar var kjent, eller kontrollen fant en lekkasje. |
+| B1 | En nøytral instruks ble gitt i et eksisterende prosjekt. |
+| B2 | Leseren hadde egen mappe, men brukerprofilen kan ha vært synlig. Streng isolasjon uten kontrolltermer gir også B2. |
+| B3 | Leseren brukte streng isolasjon, og kontrollen fant ingen av de oppgitte termene. |
+
+Vanlig abonnementsinnlogging gir høyst B2. B3 krever `--isolasjon streng` eller automatisk
+valg av streng isolasjon med `ANTHROPIC_API_KEY`. Da brukes API-fakturering.
+Les mer om [begrensningene ved blindlesning](references/transcription.md).
+
+**Forbered og kontroller uten modellkall.** Kjør eksemplet fra mappa med `side.jpg` og
+`termer.txt`. Tilpass utsnittet til bildet. Tallene angir venstre, øvre, høyre og nedre kant i piksler.
+
+```sh
+MAPPE=$(mktemp -d)
+python3 "$SKILL/scripts/blindlesning.py" forbered --bilde side.jpg \
+  --utsnitt 120,340,1800,600 --antall 2 --ut "$MAPPE" --forventet-fil termer.txt
+python3 "$SKILL/scripts/blindlesning.py" kontroller "$MAPPE"
+python3 "$SKILL/scripts/blindlesning.py" les "$MAPPE"
+```
+
+**Kjør bare når du er klar til å bruke kvote eller betale for API-kall.**
+Sjekk isolasjon og budsjett i tørrkjøringen først. Med `--kjor` sendes bildene til Claude.
+Sammenligningen etterpå bruker de lagrede svarene. To lesninger teller som én historisk kilde.
+
+```sh
+python3 "$SKILL/scripts/blindlesning.py" les "$MAPPE" --kjor
+python3 "$SKILL/scripts/blindlesning.py" sammenlign "$MAPPE"
+```
+
+#### Kirkekalender
+
+```sh
+python3 "$SKILL/scripts/kirkekalender.py" 1791 "3. Sønd: efter Paaske"   # 1791-05-15
+python3 "$SKILL/scripts/kirkekalender.py" --dato 1791-05-20            # store bededag
+```
+
+Datoen er utledet fra betegnelsen. Bevar den opprinnelige ordlyden i transkripsjonen.
+Se [kalenderregler og kilder](references/kirkekalender.md).
+
+#### Kostnad for en økt
+
+Bytt ut `ØKT-ID` med din egen økt og eksempelkursen med ønsket antall kroner per dollar.
+
+```sh
+python3 "$SKILL/scripts/agentbruk.py" --session ØKT-ID --valuta NOK --kurs 10.05
+```
+
+Se [hva det koster](#hva-koster-det-å-bruke-denne-skillen) og [hvordan beregningen virker](references/costs-and-token-usage.md).
+
 ## Hva koster det å bruke denne skillen?
 
 **Selve skillen er gratis** (MIT-lisens). Du trenger tilgang til [Claude Code](https://code.claude.com/docs/en/overview), enten gjennom et abonnement (Pro, Max, Ultra, Team eller Enterprise, se [claude.com/pricing](https://claude.com/pricing)) eller med betaling per bruk gjennom Claude API. På abonnement betaler du en fast pris med en brukskvote; med API betaler du for hvert token. Arkivene skillen bruker (Digitalarkivet, Riksarkivet, Nasjonalbiblioteket) er gratis.
@@ -224,7 +289,8 @@ Se også arbeidsprofilene *sparsom*, *standard* og *grundig* i [agent-workflows.
 ## Innhold
 
 - `SKILL.md`: fremgangsmåte, regler og erfaringer.
-- `scripts/`: søk og nedlasting fra Digitalarkivet (én side om gangen, med pause), avissøk og utsnitt fra Nasjonalbiblioteket, og JavaScript i Chrome via AppleScript (macOS).
+- `scripts/`: søk og nedlasting fra Digitalarkivet (én side om gangen, med pause), avissøk og utsnitt fra Nasjonalbiblioteket, JavaScript i Chrome via AppleScript (macOS), blindlesning, kirkekalender, kostnadsmåling (`agentbruk.py`, prisfiler i `scripts/priser/`), hendelses-ID-er og CSV-kontroll.
+- `CHANGELOG.md`: endringer per versjon.
 - `assets/`: eksempler på personsider og anetavle (oppdiktede personer) og en LaTeX-mal for slektsbok med A3-utbrett og omslag. Malen forventer data i `../kode` og må tilpasses.
 
 ## Hensyn

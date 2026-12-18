@@ -123,8 +123,13 @@ Bakgrunn og tall: `costs-and-token-usage.md`.
 4. Bruk `kildecache/` og eksisterende utsnitt; hent ikke samme bilde på nytt. Send utsnitt av innførselen, ikke hele
    oppslag, når det er nok. Store oppslag koster opptil ca. 4 800 tokens per gang de sendes.
 5. Sett en stoppgrense (antall bilder eller sider) for søk som kan bli resultatløse, og be om rapport ved grensen.
-6. Mål etterpå med `scripts/agentbruk.py` (per oppdrag, og samlet med hovedøkta) og oppgi tallene i
-   forskningsrapporten: rapportert, estimert og ukjent kostnad holdes adskilt.
+6. Mål etterpå med `scripts/agentbruk.py --session ØKT-ID` (hovedøkt og underagenter; isolerte kjøringer med
+   `--tilknyttet`) og oppgi tallene i forskningsrapporten: rapportert, estimert og ukjent kostnad holdes adskilt.
+7. Avgjørende håndskrift: bruk `scripts/blindlesning.py` (isolerte paleografer), ikke paleografen via Agent-verktøyet
+   i prosjektmappa, der git-status og filnavn kan avsløre forventede navn.
+8. Kirkelige datoer: regn ut med `scripts/kirkekalender.py`, aldri fra minnet.
+9. Hold hovedøkta liten: ny økt per runde med statusfil, ingen bildelesing i hovedøkta, korte agentsvar
+   (se `costs-and-token-usage.md`, «Hvorfor forskningslederen koster mest»).
 
 **Profiler (frivillige; brukeren velger, og profilen står i oppdraget):**
 

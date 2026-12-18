@@ -102,11 +102,38 @@ python3 scripts/agentbruk.py ~/.claude/projects/<prosjekt>/<økt>/subagents/agen
   **estimert** listepris, **ukjent** pris (modell uten pris: summen merkes ufullstendig, aldri 0), kjent delsum og
   fullstendig total. `--format json` gir maskinlesbar utdata; `--format tekst` en enkel terminalrapport.
   `--fra/--til` (ISO-tid, UTC) avgrenser en økt i tid. Kurs uten `--kurs-kilde` merkes «manuell»; ingen kurs hentes fra nett.
+- **En hel økt på én gang:** `python3 scripts/agentbruk.py --session ØKT-ID --valuta NOK --kurs 10.05 --format markdown`
+  finner hovedøkta (`~/.claude/projects/<prosjekt>/<økt>.jsonl`) og underagentene (`<økt>/subagents/agent-*.jsonl`,
+  med agenttype fra `.meta.json`) og viser kostnad per rolle (hovedagent, underagent) og per agenttype.
+  Isolerte kjøringer (`claude -p`, f.eks. blindlesninger) har egne økter. De telles bare når du oppgir dem med
+  `--tilknyttet FIL`; andre økter med overlappende tidsrom listes som «usikker tilknytning» og telles ikke, fordi
+  samme tidsrom ikke beviser at de hører til økten. Øktens ID er navnet på `<økt>.jsonl` (uten endelsen); den nyeste fila i prosjektmappa er som regel den pågående økta.
 - **Hovedøkt og underagenter** ligger i separate filer (`<økt>.jsonl` og `<økt>/subagents/agent-*.jsonl`). Mål begge.
   Ved overlapp telles hver `message.id` én gang i den første filen som inneholder meldingen etter tidsfiltrering.
   Rekkefølgen kan derfor påvirke fordelingen per fil. Resultat-JSON uten meldings-ID kan ikke avstemmes
   mot transkripsjoner. Velg én av de to for samme oppdrag. Ikke legg agenttallene oppå et `/usage`-beløp som allerede omfatter dem.
 - **Hold transkripsjonene private.** De inneholder kildeutdrag, stier og øktinformasjon. Del bare summer.
+
+## 6b. Hvorfor forskningslederen (hovedøkta) koster mest
+
+I en målt forskningsrunde kostet hovedøkta 56 % av totalen (19,82 av 35,21 USD). Av hovedøktens kostnad var 64 %
+cache-lesing: samtalen var i snitt ca. 314 000 tokens og ble lest på nytt i hver av 202 runder. Cache-skriving
+med 1 times levetid (2 × input) og output stod for resten. Det er ikke enkeltoppgaver, men den voksende samtalen,
+som driver kostnaden.
+
+Tiltak som ikke svekker forskningskvaliteten:
+
+1. **Ny økt per runde.** Avslutt med en statusfil (hva er gjort, hva gjenstår, filstier) og start neste runde i
+   en ny økt som leser den. Alternativt `/compact` med en presis instruks når en del er ferdig.
+2. **Ikke les bilder i hovedøkta.** La spesialistene lese originalbilder og utsnitt; hovedagenten kontrollerer
+   bare avgjørende utsnitt.
+3. **Korte agentrapporter.** Be agentene levere detaljer i en fil og et kort sammendrag i svaret; lange svar blir
+   værende i hovedøktens kontekst resten av økten.
+4. **Små verktøyutskrifter.** Begrens kommandoutskrift (`head`, `tail`, filtrering) og les bare relevante deler av
+   filer.
+5. **Færre, samlede runder.** Gjør uavhengige kall i samme runde, og unngå mange små statusrunder mens agenter arbeider.
+6. **Hold blindlesning, fagfelle og dokumentasjon uendret.** Disse koster lite (under 1 USD per lesning eller
+   vurdering i målingene) og skal ikke kuttes for å spare.
 
 ## 7. Budsjetter: veiledende og håndhevede
 
@@ -146,5 +173,9 @@ prisgrunnlaget (versjon, kontrolldato, kilde).
 - Fast mode, US-only inference, batch, verktøyavgifter og Haikus høye sats er ikke med (står i prisfila).
 - `<synthetic>`-meldinger i transkripsjonene (ingen modellkall) telles ikke.
 - Meldinger uten `message.id` telles hver for seg med advarsel; samme id på flere linjer (én per innholdsblokk, med lik
-  `usage`) telles én gang.
+  `usage` og modell) telles én gang. Ved uenighet prises hver observasjon for seg.
+  Laveste og høyeste pris avgrenser intervallet i kjent delsum. Summen merkes ufullstendig.
+  Ved ukjent pris for et alternativ utelates hele den omstridte meldingen fra kjent delsum.
+  Tokentabellen viser én hel observasjon med størst samlet tokenmengde fra første fil.
+  Ulike modeller for samme ID vises samlet under «modellkonflikt».
 - Formatert JSON leses i sin helhet (små filer); JSONL leses linje for linje.

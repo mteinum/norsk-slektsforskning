@@ -42,7 +42,7 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
   `cd BLINDMAPPE && claude -p --agent paleographer --allowedTools Read --output-format json "<instruks>"`.
 - Gi bildene nøytrale navn: `bilde.jpg` (hele siden eller oppslaget, innførselen markert med ramme) og
   `bilde-utsnitt.jpg` (forstørret). Ingen stedsnavn, år eller personnavn i filnavn, mappenavn eller instruks.
-- Still ingen ledende spørsmål (ikke «står det et ord som angir tvillinger?»).
+- Still ingen ledende spørsmål: ikke spør om et bestemt ord, navn, tall eller forhold står i innførselen.
 - Bruk denne instruksen ordrett:
 
   > Transkriber hele den markerte innførselen i vedlagte kirkebokbilde så bokstavtro som mulig.

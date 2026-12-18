@@ -251,7 +251,7 @@ def kostnad(t, p):
 
 
 def beregn(r, priser):
-    konflikttall, konfliktpriser = [], {}
+    konflikttall, konfliktpriser, konfliktvalg = [], {}, []
     ukjente = set()
     for valg in r.pop("meldinger", []):
         modell, bruk = valg[0]
@@ -276,6 +276,7 @@ def beregn(r, priser):
             høy = max(h for l, h in intervaller)
             konfliktpriser.setdefault(gruppe, []).append((lav, høy))
         konflikttall.append((gruppe, bruk))
+        konfliktvalg.append(valg)
 
     beløp = {}
     for modell, t in r["per_modell"].items():
@@ -287,6 +288,10 @@ def beregn(r, priser):
     for gruppe, intervaller in konfliktpriser.items():
         l, h = beløp.get(gruppe, (0, 0))
         beløp[gruppe] = (l + sum(a for a, b in intervaller), h + sum(b for a, b in intervaller))
+    # Nedre grense for nye inn-tokens: sikre meldinger + laveste alternativ ved konflikt. Brukes mot budsjett:
+    # er selv nedre grense over budsjettet, er overskridelsen bevist også når data mangler.
+    r["nye_inn_min"] = sum(t["input"] + t["cache_creation"] for t in r["per_modell"].values()) + \
+        sum(min(u[0] + u[1] for _, u in valg) for valg in konfliktvalg)
     # Legg til visningstall etter prising, slik at de aldri prises en gang til.
     for gruppe, bruk in konflikttall:
         _legg_til(r["per_modell"].setdefault(gruppe, _tom()), _fra_bruk(bruk))
@@ -476,8 +481,11 @@ def main(argv=None):
         b = next((v for k, v in budsjett.items() if k in r["navn"]), None)
         r["budsjett_tokens"] = None
         if b is not None:
+            nedre = r.get("nye_inn_min", nye)
             status = "kan ikke avgjøres" if r["datatap"] else "ok"
-            if nye > b and not r["datatap"]:
+            if nedre > b:
+                status = f"over ({nedre - b:+})" + (" minst" if r["datatap"] else "")
+            elif nye > b and not r["datatap"]:
                 status = f"over ({nye - b:+})"
             r["budsjett_tokens"] = {"grense": b, "status": status}
         bu = next((v for k, v in budsjett_agent.items() if k in r["navn"]), None)

@@ -163,6 +163,8 @@ og spør før en ny bølge av oppdrag dersom forbruket nærmer seg det avtalte.
 
 ## Tillatelser (prosjektets `.claude/settings.json`)
 
+Se [prosjektlokal installasjon](tillatelser.md) for å planlegge og kontrollere tillatelser uten å endre delte regler.
+
 Syntaks kontrollert mot code.claude.com/docs/en/permissions (desember 2026):
 
 - `Bash(magick *)` tillater `magick …` (prefiks; `Bash(magick:*)` er likeverdig). Sammensatte kommandoer

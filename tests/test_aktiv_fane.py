@@ -62,7 +62,7 @@ class AktivFane(unittest.TestCase):
     def test_fane_id_lagres_midlertidig_og_slettes(self):
         fil = m["lagre_midlertidig"]("4242")
         self.assertEqual(oct(os.stat(fil).st_mode & 0o777), "0o600")
-        self.assertEqual(open(fil).read(), "4242")
+        self.assertEqual(Path(fil).read_text(), "4242")
         m["slipp"](fil)
         self.assertFalse(os.path.exists(fil))
         self.assertFalse(os.path.exists(os.path.dirname(fil)))
@@ -124,7 +124,7 @@ class VertsnavnBareAppleScript(unittest.TestCase):
         self.assertEqual(d["domene"], "sok.riksarkivet.se")
         self._sjekk_ingen_lekkasje(ut, feil)
         self.assertEqual(oct(os.stat(d["fanefil"]).st_mode & 0o777), "0o600")
-        self.assertEqual(open(d["fanefil"]).read(), "77")
+        self.assertEqual(Path(d["fanefil"]).read_text(), "77")
         # kontroll og slipp
         ut2, feil2 = self._kjør_main(["--kontroller-fane", d["fanefil"], "--domener", "riksarkivet.se"], self._fake("77, sok.riksarkivet.se"))
         self.assertEqual(json.loads(ut2)["status"], "ok")
@@ -135,7 +135,7 @@ class VertsnavnBareAppleScript(unittest.TestCase):
         ut, feil = self._kjør_main(["--aktiv-fane", "--domener", "riksarkivet.se"], self._fake("78, " + HEMMELIG))
         d = json.loads(ut)
         self.assertEqual(d["domene"], "sok.riksarkivet.se")
-        self._sjekk_ingen_lekkasje(ut, feil, open(d["fanefil"]).read())
+        self._sjekk_ingen_lekkasje(ut, feil, Path(d["fanefil"]).read_text())
         self._kjør_main(["--slipp", d["fanefil"]], self._fake(""))
 
     def test_avvist_domene_og_navigert_fane_viser_bare_vert(self):
@@ -161,6 +161,38 @@ class VertsnavnBareAppleScript(unittest.TestCase):
         fid, grunn = m["aktiv_fane"](self.D, kaster)
         self.assertIsNone(fid); self._sjekk_ingen_lekkasje(grunn)
         self._sjekk_ingen_lekkasje(m["kontroller_fane"]("9", self.D, kaster))
+
+    def test_gjenbruk_etter_fokusbytte(self):
+        ut, _ = self._kjør_main(["--aktiv-fane", "--domener", "arkiv.example"],
+                                self._fake("42, arkiv.example"))
+        fil = json.loads(ut)["fanefil"]
+        self.addCleanup(m["slipp"], fil)
+
+        def sjekk(cmd, **kw):
+            self.assertNotIn("active tab", cmd[-1])
+            self.assertIn('is "42"', cmd[-1])
+            return self._fake("99, annet.example", "arkiv.example")(cmd, **kw)
+
+        for _ in range(2):
+            ut, _ = self._kjør_main(["--kontroller-fane", fil, "--domener", "arkiv.example"], sjekk)
+            self.assertEqual(json.loads(ut)["status"], "ok")
+
+    def test_manuell_eller_manglende_domene_kontakter_ikke_chrome(self):
+        fil = m["lagre_midlertidig"]("42")
+        self.addCleanup(m["slipp"], fil)
+        def avvis(*args, **kwargs):
+            self.fail("Chrome ble kontaktet")
+        for ekstra in ([], ["--manuell", "--domener", "arkiv.example"]):
+            ut, _ = self._kjør_main(["--kontroller-fane", fil] + ekstra, avvis)
+            self.assertTrue(json.loads(ut)["status"].startswith("stopp"))
+            self.assertTrue(os.path.exists(fil))
+
+    def test_chrome_js_følger_valgt_id_ved_vindusbytte(self):
+        skript = (ROT / "scripts" / "chrome-js.sh").read_text()
+        self.assertNotIn("front window whose", skript)
+        self.assertIn("repeat with w in windows", skript)
+        self.assertIn("if (id of t) is tid then", skript)
+        self.assertNotIn("active tab", skript)
 
     def test_lukket_fane_stopper(self):
         fil = m["lagre_midlertidig"]("6")

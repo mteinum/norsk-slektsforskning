@@ -1,14 +1,19 @@
 #!/bin/zsh
 # Kjør JavaScript i en Chrome-fane via AppleScript (krever "Allow JavaScript from Apple Events" i Chrome).
 # Bruk: TAB=<fane-id> chrome-js.sh 'javascript'
-# Ny fane:  osascript -e 'tell application "Google Chrome" to tell front window to make new tab with properties {URL:"https://..."}' -e 'tell application "Google Chrome" to get id of active tab of front window'
 osascript - "$1" "${TAB:?sett TAB=fane-id}" <<'AS'
 on run argv
   set js to item 1 of argv
   set tid to (item 2 of argv) as integer
   tell application "Google Chrome"
-    set t to (first tab of front window whose id is tid)
-    return execute t javascript js
+    repeat with w in windows
+      repeat with t in tabs of w
+        if (id of t) is tid then
+          return execute t javascript js
+        end if
+      end repeat
+    end repeat
+    error "Valgt fane finnes ikke lenger."
   end tell
 end run
 AS

@@ -1,10 +1,8 @@
 """Mål endringer i P mellom to lokale målepunkter. Kjør bare betrodd personer.py."""
 import argparse
 from collections import Counter
-import contextlib
 from datetime import datetime, timezone
 import hashlib
-import io
 import json
 from pathlib import Path
 import runpy
@@ -74,20 +72,24 @@ def kostnad(rapport, nye_s):
 
 
 def main():
+    import kvalitetskontroll
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kommando", choices=["start", "slutt"])
     parser.add_argument("grunnlag", type=Path)
     parser.add_argument("--data", type=Path, default=Path("kode/personer.py"))
     parser.add_argument("--session", help="Valgfri Claude-økt for kostnad ved slutt")
     parser.add_argument("--funn", type=Path, help="Lokal JSON-logg for kun denne runden")
+    parser.add_argument("--rapport", type=Path, action="append", default=[], help="Vurderinger til sluttkontrollen")
     args = parser.parse_args()
+    if args.rapport and args.kommando != "slutt":
+        parser.error("--rapport brukes ved slutt")
     if args.funn and args.kommando != "slutt":
         parser.error("--funn brukes ved slutt")
     if args.session and args.kommando != "slutt":
         parser.error("--session brukes ved slutt")
     try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            nå = punkt(runpy.run_path(str(args.data))["P"])
+        data = kvalitetskontroll.les(args.data)
+        nå = punkt(data["P"])
         if args.kommando == "start":
             with args.grunnlag.open("x", encoding="utf-8") as fil:
                 json.dump(nå, fil)
@@ -95,6 +97,8 @@ def main():
             return
         før = json.loads(args.grunnlag.read_text(encoding="utf-8"))
         resultat = sammenlign(før, nå)
+        resultat["kvalitet"] = (kvalitetskontroll.sjekk(data, args.rapport) if data["P"]
+                                  else {"personer": 0, "kontroller": [], "antall": {}, "funn": []})
         if args.funn:
             valider = runpy.run_path(str(Path(__file__).with_name("forskningslogg.py")))["kontroller"]
             resultat["loggposter"] = valider(json.loads(args.funn.read_text(encoding="utf-8")))
@@ -104,7 +108,7 @@ def main():
             rapport = json.loads(subprocess.check_output(cmd))
             resultat["økt"] = kostnad(rapport, resultat["merker"]["S"]["lagt_til"])
         print(json.dumps(resultat, ensure_ascii=False, indent=2))
-    except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.CalledProcessError) as feil:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, subprocess.CalledProcessError) as feil:
         parser.error(str(feil))
 
 

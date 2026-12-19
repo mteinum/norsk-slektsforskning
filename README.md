@@ -285,6 +285,16 @@ python3 "$SKILL/scripts/agentbruk.py" --session ØKT-ID --valuta NOK --kurs 10.0
 
 Se [hva det koster](#hva-koster-det-å-bruke-denne-skillen) og [hvordan beregningen virker](references/costs-and-token-usage.md).
 
+## Kontroll før du avslutter en runde
+
+Ved `rundemaaling.py slutt` får du automatisk kontroll av datoer, kildehenvisninger og bevisgrader i `kvalitet.funn`. Du kan også kjøre kontrollen separat fra prosjektmappen. Bruk bare en **betrodd** Python-fil eller velg en JSON-eksport med `--personer`.
+
+```bash
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/kvalitetskontroll.py
+```
+
+Får du for eksempel et avvik på «nr. 4/H2», sjekk den andre hendelsen for person 4 mot originalen. Verktøyene endrer ingen vurderinger. Se [enkeltverktøy, rapportformat og begrensninger](references/kvalitetskontroll.md).
+
 ## Hva koster det å bruke denne skillen?
 
 **Selve skillen er gratis** (MIT-lisens). Du trenger tilgang til [Claude Code](https://code.claude.com/docs/en/overview), enten gjennom et abonnement (Pro, Max, Ultra, Team eller Enterprise, se [claude.com/pricing](https://claude.com/pricing)) eller med betaling per bruk gjennom Claude API. På abonnement betaler du en fast pris med en brukskvote; med API betaler du for hvert token. Arkivene skillen bruker (Digitalarkivet, Riksarkivet, Nasjonalbiblioteket) er gratis.

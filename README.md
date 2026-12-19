@@ -142,6 +142,23 @@ claude
 
 Agentene ligger nå i `.claude/agents/` i prosjektmappa. Neste gang holder det å gå til mappa med `cd ~/min-slekt` og starte `claude` der.
 
+### Færre godkjenninger i ett prosjekt (valgfritt)
+
+Kjør fra prosjektmappa i en terminal. Les planen først. Velg bare prosjekter der du stoler på både skriptene og testkoden.
+
+```sh
+T="$HOME/.claude/skills/norsk-slektsforskning/scripts/installer-tillatelser.py"
+python3 "$T" plan --prosjekt .
+# Når du har sett gjennom reglene
+python3 "$T" install --prosjekt .
+python3 "$T" status --prosjekt .
+python3 "$T" kontroller --prosjekt .
+```
+
+Bare `install` skriver til `.claude/settings.local.json`. Hold den utenfor Git. Gjenta i hvert prosjekt du vil bruke ordningen i. Start Claude Code på nytt og sjekk `/permissions`.
+
+Du får nettsøk, utvalgte arkivverter, navngitte søkeskript, avgrenset bildearbeid og én testkommando. Chrome og innloggede økter trenger fortsatt eget samtykke. Se [regler, bildeeksempler og begrensninger](references/tillatelser.md).
+
 ### Prøv ditt første oppdrag
 
 Lim inn teksten under **i samtalen med Claude**. Du trenger ingen egne slektsdata eller arkivkonto for å prøve.

@@ -25,7 +25,7 @@ Du er **data-auditor** i et slektsforskningsteam. Hovedagenten er forskningslede
 ## Arbeidsmetode
 
 1. Kjør `{{SKILL_DIR}}/scripts/hendelses_id.py` i tørrkjøring og les kontrollrapporten; ingen stille koblinger.
-2. Kjør `{{SKILL_DIR}}/scripts/slektskontroll.py`-adapteren og prosjektets tester.
+2. Les kvalitet.funn fra rundemålingen eller kjør `python3 "{{SKILL_DIR}}/scripts/kvalitetskontroll.py" --personer kode/personer.py` på betrodde data. Ta med strukturerte rapporter etter [formatbeskrivelsen]({{SKILL_DIR}}/references/kvalitetskontroll.md). Kjør prosjektets tester.
 3. Kontroller kildemodellen (`{{SKILL_DIR}}/scripts/kildemodell.py`): samme url som flere dokumenter, opphav.
 4. Kontroller at bevisvurderinger har gyldig `gjelder`-avtrykk.
 5. Søk etter personopplysninger om levende personer og hemmeligheter i filer som skal committes.

@@ -380,3 +380,36 @@ som bare leser ID og vertsnavn for den aktive fanen (hele URL-en hentes ikke ut 
 Be family-reconstructor lage en kandidatfamilie med alternative forklaringer før du sammenligner med andre slektstrær. [Eksempler og kommandoer](references/familier.md) viser hvordan du kan føre et søk uten treff, importere eksterne tips og kontrollere om to kilder bygger på samme opplysning. [Bilder og tilgang](references/arkivtilgang.md) forklarer visninger og fanegodkjenning.
 
 Bruk nøytral midlertidig mappe ved blindlesning. Prosjektstier kan røpe svaret. Standardmodus kan fortsatt laste brukerprofilen. Streng isolasjon krever egen API-nøkkel og kan koste penger.
+
+## Folketellingsdekning
+
+Hvilke tellinger bør du slå opp for en bestemt person? Kjør fra prosjektmappen med en **betrodd** `kode/personer.py`. Skriptet kjører Python-filen i en midlertidig arbeidsmappe. Det er ingen sikkerhetssandkasse.
+
+```bash
+SKILL="$HOME/.claude/skills/norsk-slektsforskning"
+python3 "$SKILL/scripts/folketellingsdekning.py"
+python3 "$SKILL/scripts/folketellingsdekning.py" --nr 4 --aar 1875 1891 --format oppdrag
+```
+
+Første kommando skriver en tabell for alle personer i `P`. Andre kommando lager en kort oppdragstekst for norsk arkivar. Den starter ingen agent. Bruk `--format json` for maskinlesbare rader og varsler eller `--personer STI` for en annen datafil. Rapporten bruker lokale numre og utelater navn.
+
+Verktøyet sammenholder `liv` med referansedatoene for 1801, 1865, 1875, 1891, 1900, 1910 og 1920. Alder oppgis som intervall når bare året er kjent. Omtrentlige år brukes som anslag. Ved ukjent dødsår kan også sene tellinger foreslås. Sjekk levetid, innvandring og bosted før søk. Manglende fødselsår og kilder utenfor livsintervallet gir varsler.
+
+| Status | Hva gjør jeg videre? |
+|---|---|
+| mangler | Sjekk tidligere oppdrag og søkelogg før nytt søk. |
+| registrert | En S-rad nevner tellingen i kildefeltet. Kontroller at innførselen faktisk gjelder personen. |
+| kontroller | Bare B- eller T-rader er registrert. Les originalen. |
+| i logg | Originalen er loggført. Vurder om den skal inn i dataene. |
+| uten treff / blokkert | Les søkeomfang og tilgangsmerknad før et nytt forsøk. |
+| avstem | Avklar avvik eller motstridende resultater. |
+
+Gjenkjenner blant annet «FT 1891», «Folketelling 1875» og «FT 1910/1920» i hendelsens tredje felt. En omtale i fritekst teller ikke. Statusene beskriver kildebruken og avgjør verken identitet eller fravær.
+
+Med `--logg forskning/ft.json` kan du bruke en [forskningslogg](references/familier.md) med to ekstra felt. Bruk én rad per søk og merk de aktuelle radene med lokalt nummer og tellingsår. Eksempel med oppdiktede data:
+
+```json
+[{"id":"FT-A","type":"negativt","nr":4,"ft_år":1891,"kilde":"FT 1891","søkt":"krets 2","omfang":"husliste 1–5","hull":"resten av kretsen","forventning":"mulig bosted"}]
+```
+
+Oppdragene omfatter statusene mangler, kontroller og avstem. Begrens med `--nr` og `--aar` før du sender et oppdrag til en agent.

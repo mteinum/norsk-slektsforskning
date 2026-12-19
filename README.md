@@ -49,6 +49,16 @@ Til interaktive arkivsider foretrekker Claude en tillatt Claude in Chrome-tilkob
 
 Sjekken kan vise at et verktøy finnes. Tilkoblingen blir først bekreftet når du bruker det. Vil du alltid åpne sidene selv, skriv «Bruk alltid manuell nettleser» i `lokal.md` i skillmappa. Vil du unngå alle nettoppslag, skriv «Bruk bare lokale filer».
 
+**Færre avbrudd under forskningen**
+
+Vanlige åpne søk inngår når du ber om forskning på nett. Trenger du også Chrome, kan du velge en fane én gang for hele runden. På Mac kan du ha arkivet fremst når runden starter og skrive dette i Claude Code.
+
+> Bruk åpne kilder på nett. Jeg godkjenner AppleScript for å lese i den aktive Chrome-fanen på nye.digitalarkivet.no gjennom hele denne forskningsrunden. Gjenbruk samme fane selv om jeg bytter vindu. Samle eventuelle andre tilgangsbehov i én melding.
+
+Bare hovedagenten styrer fanen. Du kan trekke tillatelsen tilbake underveis. Ved lukket fane eller bytte til et domene utenfor godkjenningen stopper bruken.
+
+Claude Codes egne verktøydialoger styres separat. Se `/permissions` hvis du stadig får spørsmål om samme verktøy. Du kan selv tillate `WebSearch` og velge enkeltverter som `WebFetch(domain:www.nb.no)` lokalt i prosjektet. En slik domeneregel kan også gi sandkassekommandoer nettverkstilgang til verten. Se [Anthropics veiledning om tillatelser](https://code.claude.com/docs/en/permissions). Skillen endrer ingen innstillinger.
+
 **1. Åpne kilden selv** – enklest å prøve, også uten nettleserutvidelser
 
 Åpne kirkeboka i nettleseren. Hvis arkivets vilkår tillater det, lagrer du et utsnitt som `side.jpg` i prosjektmappa. Ta vare på sidelenken og innførselsnummeret. Start Claude Code i mappa og skriv for eksempel følgende i samtalen.

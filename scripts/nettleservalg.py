@@ -169,9 +169,12 @@ def main():
     if a.slipp:
         slipp(a.slipp); print(json.dumps({"sluppet": True})); return
     if a.kontroller_fane:
+        if a.manuell or not domener:
+            grunn = "manuell modus" if a.manuell else "mangler --domener"
+            print(json.dumps({"status": "stopp: " + grunn})); return
         if not os.path.exists(a.kontroller_fane):
             print(json.dumps({"status": "stopp: fanefila finnes ikke"}, ensure_ascii=False)); return
-        status = kontroller_fane(open(a.kontroller_fane).read().strip(), domener)
+        status = kontroller_fane(Path(a.kontroller_fane).read_text().strip(), domener)
         if status != "ok":
             slipp(a.kontroller_fane)
         print(json.dumps({"status": status}, ensure_ascii=False)); return

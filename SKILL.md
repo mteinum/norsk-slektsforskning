@@ -242,6 +242,17 @@ Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velge
 
 Skjøde, Auctionsskjøde, Panteobligation, Kjøbesum, Spd. (spesidaler), ort, ß (skilling), Thinglæst, «dat. idag» (datert samme dag som tinget), Do (ditto, samme dokumenttype som linjen over), Lagrettesmænd, Skyld (… Faar), Matr. No, L. No (løpenummer), Amtsseddel (utvisning av jord i Finnmark før 1863), Udmaalingsforretning, Delings- og Skyldsætningsforretning.
 
+## Lesbar boktekst
+
+Dette gjelder alle som skriver boktekst, også hovedagenten når den skriver selv. Bruk reglene fra første utkast og ved hver oppdatering.
+
+Skriv for en leser som møter familien for første gang. Begynn med hvem det gjelder og hva som skjedde. Når nye funn kommer til, rediger hele det berørte avsnittet i stedet for å legge enda en setning til slutt.
+
+- Gi hvert avsnitt ett hovedpoeng, gjerne i to til fire setninger. Begynn på nytt ved skifte av hovedperson, tidsperiode eller spørsmål. Vurder avsnitt over 80 ord på nytt. Del etter mening, aldri mekanisk etter ordtall.
+- Bruk korte, konkrete mellomtitler når en lengre fortelling har flere deler. La dem si noe om innholdet, for eksempel «Fra Luckau til Sørvær». Unngå en overskrift for hvert avsnitt.
+- Hold kildehenvisning, bevisnivå og forbehold sammen med påstanden. Når kildene spriker, forklar kort hva hver kilde sier og hva som er uavklart. Bruk gjerne noter til lange arkivreferanser hvis bokformatet støtter det. Bevar sitater, navn, anenumre og dokumentasjon.
+- Les den endrede teksten i sammenheng før levering. Etter bygging, se etter kompakte tekstblokker, enslige mellomtitler og uheldige sideskift. Rett strukturen i kildeteksten. Behold skriftstørrelsen. Oppgi hva som gjenstår hvis visuell kontroll ikke var mulig.
+
 ## Rapport
 
 Begynn med svaret på spørsmålene i 2–4 setninger. Deretter kommer en tidslinje eller tabell (opplysning, kilde, side og lenke, sikkerhet), uenighetene mellom kildene og det som fortsatt er ukjent, med forslag til hvor man kan lete videre. Legg ved utsnitt av kildene med bildetekster.

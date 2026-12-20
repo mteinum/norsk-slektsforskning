@@ -29,6 +29,8 @@ Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag
 
 ## Regler
 
+Ved konkurrerende forklaringer, bruk `scripts/hypotesetest.py` til å velge et oppslag som skiller modellene. Se `references/hypotesetest.md`.
+
 - **Tilgang:** Installer aldri regler som del av forskning. Bruk tillatte oppslag direkte. Når prosjektet bruker [lokale tillatelser](references/tillatelser.md), gi spesialistene riktig skriptsti og bruk `arkivjobb.py` for åpne bilder med eksisterende manifest og for utsnitt. Respekter avslag i alle kanaler.
 - **Samtykke:** Avtal valgte faner og innloggede arkiver samlet for runden. Bare hovedagenten bruker disse, innenfor avtalt omfang. Krev uttrykkelig godkjenning for git push, sending, bestillinger, kjøp, nye kontoer, endringer av sikkerhetsinnstillinger og publisering av personopplysninger.
 - **Ikke gjett.** Skill mellom det som står i kilden, det du tolker, og det du ikke fant.

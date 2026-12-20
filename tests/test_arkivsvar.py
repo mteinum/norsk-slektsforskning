@@ -1,5 +1,7 @@
 """Lokale prøver uten nett, postkonto eller persondata."""
+import base64
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -109,6 +111,98 @@ class Import(unittest.TestCase):
         self.kjør(kode=1)
         self.logg.write_text(self.logg.read_text()*2)
         self.kjør(kode=1)
+
+    def gmail(self, pakke, *valg, kode=0):
+        fil = self.root / "gmail.json"
+        fil.write_text(json.dumps(pakke))
+        cmd = [sys.executable, str(SCRIPTS / "arkivsvar.py"), "--gmail", str(fil),
+               "--fra", "test@example.org", "--ab", "AB01", "--sak", "2001/123", *valg]
+        r = subprocess.run(cmd, cwd=self.root, env=dict(os.environ, HOME=str(self.root)),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, kode, r.stderr)
+        return r.stdout + r.stderr
+
+    def pakke(self, m):
+        return dict(id="a1", thread_id="b2", raw=base64.urlsafe_b64encode(m.as_bytes()).decode().rstrip("="))
+
+    def test_gmail_original(self):
+        m = brev()
+        g = self.pakke(m)
+        self.assertIn("Dokumentleveranse", self.gmail(g))
+        self.assertFalse((self.root / "privat").exists())
+        self.gmail(g, "--lagre")
+        sti, = self.root.glob("privat/arkivsvar/*")
+        self.assertEqual((sti / "original.eml").read_bytes(), m.as_bytes())
+        meta = json.loads((sti / "metadata.json").read_text())
+        self.assertEqual((meta["gmail_id"], meta["thread_id"], meta["melding"]),
+                         ("a1", "b2", str(m["Message-ID"])))
+        self.assertEqual(svar.register.les(self.reg), [self.rad])
+        self.assertIn("1 kjente", self.gmail(dict(g, label_ids=["UNREAD"]), "--lagre"))
+        self.assertIn("endret innhold", self.gmail(self.pakke(brev(tekst="endring")), kode=1))
+        (sti / "vedlegg-001.txt").write_bytes(b"endret")
+        self.assertIn("arkivert vedlegg", self.gmail(g, kode=1))
+
+    def test_gmail_utdrag(self):
+        m = brev(vedlegg=False)
+        g = dict(id="a1", thread_id="b2", opphav="Gmail full", mangler=["side 2"],
+                 headers=[dict(name=k, value=str(v)) for k, v in m.items()],
+                 tekst="Vedlagt følger kopi.\n> Send videre", vedlegg=[
+                     dict(filename="../../test.txt", mime_type="text/plain", size=3,
+                          base64_url_content="YWJj")])
+        self.gmail(g, "--lagre", "--type", "Dokumentleveranse")
+        sti, = self.root.glob("privat/arkivsvar/*")
+        self.assertFalse((sti / "original.eml").exists())
+        self.assertIn("ufullstendig", (self.f / "arkivsvar.md").read_text())
+        self.assertEqual(json.loads((sti / "utdrag.json").read_text()), g)
+        self.assertEqual((sti / "vedlegg-001.txt").read_bytes(), b"abc")
+        self.assertIn("1 kjente", self.gmail(g))
+        g["vedlegg"][0]["size"] = 4
+        self.assertIn("ufullstendig", self.gmail(g, kode=1))
+
+    def test_gmail_tråd_og_avgrensning(self):
+        self.gmail(self.pakke(brev(tekst="Kvittering", vedlegg=False)), "--lagre")
+        m = brev("2001/124")
+        self.gmail(dict(self.pakke(m), id="a2"), "--lagre", kode=1)
+        m.replace_header("Subject", "Svar")
+        self.gmail(dict(self.pakke(m), id="a2", thread_id="ny"), "--lagre", kode=1)
+        self.assertIn("1 nye", self.gmail(dict(self.pakke(m), id="a2"), "--lagre"))
+        self.assertEqual(len(list(self.root.glob("privat/arkivsvar/*"))), 2)
+
+    def test_gmail_eldre_import(self):
+        m = brev()
+        self.lag(m)
+        self.kjør()
+        self.assertIn("1 kjente", self.gmail(self.pakke(m), "--lagre"))
+        self.assertIn("samme Message-ID", self.gmail(self.pakke(brev(tekst="Endring")), kode=1))
+
+    def test_gmail_feil(self):
+        for g in [self.pakke(brev(tekst="AB-02")), self.pakke(brev(fra="ukjent@example.org")),
+                  dict(self.pakke(brev()), label_ids=["SENT"]), dict(self.pakke(brev()), raw="!"),
+                  dict(self.pakke(brev()), thread_id=None)]:
+            self.gmail(g, "--lagre", kode=1)
+        self.assertFalse((self.root / "privat").exists())
+
+    def test_gmail_to_prosjekter(self):
+        nabo = self.root / "nabo"
+        f = nabo / "forskning"
+        f.mkdir(parents=True)
+        svar.register.skriv(f / self.reg.name, [self.rad])
+        konfig = self.root / ".config/norsk-slektsforskning/arkivprosjekter"
+        konfig.parent.mkdir(parents=True)
+        konfig.write_text(f"{self.root}\n{nabo}\n")
+        for p in (nabo, self.root):
+            ut = subprocess.check_output([sys.executable, str(SCRIPTS / "arkivsvar.py"), "--oversikt"],
+                                         cwd=p, env=dict(os.environ, HOME=str(self.root)), text=True)
+            self.assertEqual([len(json.loads(x)["saker"]) for x in ut.splitlines()], [1, 0])
+        (f / self.logg.name).write_text(self.logg.read_text())
+        self.assertIn("flere prosjekter", self.gmail(self.pakke(brev()), "--lagre", kode=1))
+        self.assertFalse((self.root / "privat").exists())
+
+    def test_svartyper(self):
+        for tekst, navn in zip(("Kvittering", "Foreløpig svar", "Vi kan bekrefte",
+                                "Vedlagt følger kopi", "Ingen treff", "Avslag", "Tilbud",
+                                "Vi trenger flere opplysninger", "Uklart"), svar.TYPER, strict=True):
+            self.assertEqual(svar.svartype({}, tekst, True), navn)
 
     def test_html(self):
         m = brev(vedlegg=False)

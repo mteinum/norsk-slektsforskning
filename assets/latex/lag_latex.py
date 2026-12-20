@@ -167,6 +167,11 @@ BIB.update(FAST)
 BIB.update(PRO.get('BIB', {}))
 
 # ---------------------------------------------------------------- personsider
+# Valgfrie presentasjonsregler i prosjektets personer.py.
+mellomtittel = g.get('mellomtittel', lambda tekst: '')
+hendelsestekst = g.get('hendelsestekst', lambda tekst: tekst)
+
+
 def personside(p):
     n = p['nr']
     o = []
@@ -176,7 +181,11 @@ def personside(p):
     if p.get('foreldre'):
         f = re.sub(r'\((\d+)\)', lambda m: r'(\hyperref[ane:%s]{%s})' % (m.group(1), m.group(1)), esc(p['foreldre']))
         o.append(r'\noindent\textbf{Foreldre:} ' + f + r'\par\smallskip')
-    o.append(esc(p['kort']) + '\n')
+    for avsnitt in p['kort'].split('\n\n'):
+        tittel = mellomtittel(avsnitt)
+        if tittel:
+            o.append(r'\subsection*{%s}' % esc(tittel))
+        o.append(esc(avsnitt) + '\n')
     if p.get('barn'):
         o.append(r'\noindent\textbf{Barn (kjente):}' + '\n' + r'\begin{multicols}{2}\small\begin{itemize}[nosep,leftmargin=*]')
         for b in p['barn']: o.append(r'\item ' + anelenker(h2l(b)))
@@ -184,11 +193,20 @@ def personside(p):
     o.append(r'\begin{hendelser}')
     for dato, hva, kilde, url, s in p['hendelser']:
         tag = {'S': r'\ok', 'B': 'B', 'T': 'T'}[s]
-        o.append(f'{esc(dato)} & {esc(hva)} & {cite(kilde, url, n, dato)} & {tag} \\\\')
+        celle = esc(hendelsestekst(hva)).replace('\n\n', r'\par\smallskip ')
+        o.append(f'{esc(dato)} & {celle} & {cite(kilde, url, n, dato)} & {tag} \\\\')
     o.append(r'\end{hendelser}')
     if p['usikkert']:
-        o.append(r'\subsection*{Usikkert / ukjent}' + '\n' + r'\begin{itemize}')
-        for u in p['usikkert']: o.append(r'\item ' + esc(u))
+        o.append(r'\subsection*{Usikkert / ukjent}')
+        for i, u in enumerate(p['usikkert']):
+            tittel = mellomtittel(u)
+            if tittel:
+                if i:
+                    o.append(r'\end{itemize}')
+                o.append(r'\subsubsection*{%s}' % esc(tittel))
+            if not i or tittel:
+                o.append(r'\begin{itemize}')
+            o.append(r'\item ' + esc(u))
         o.append(r'\end{itemize}')
     if p.get('bilder'):
         o.append(r'\subsection*{Utsnitt fra kildene}')
@@ -261,13 +279,13 @@ def tabell(tb):
          ' & '.join(r'\textbf{%s}' % h2l(x) for _, x in ths) + r' \\ \midrule\endhead']
     for rad in re.findall(r'<tr>(.*?)</tr>', tb, re.S):
         tds = re.findall(r'<td[^>]*>(.*?)</td>', rad, re.S)
-        if tds: o.append(' & '.join(h2l(x) for x in tds) + r' \\')
+        if tds: o.append(' & '.join(h2l(x).replace(r'\newline{}\newline{}', r'\par\smallskip ') for x in tds) + r' \\')
     o.append(r'\bottomrule\end{xltabular}')
     return '\n'.join(o)
 
 def blokker(s, nivaa):
     o = []
-    for m in re.finditer(r'<h2>(.*?)</h2>|<h3>(.*?)</h3>|<p( class="(\w+)")?>(.*?)</p>|<div class="fig"><img src="img/([^"]+)"(?: style="max-height:(\d+)mm")?><div class="cap">(.*?)</div></div>|<table class="hend">(.*?)</table>', s, re.S):
+    for m in re.finditer(r'<h2>(.*?)</h2>|<h3>(.*?)</h3>|<p( class="(\w+)")?>(.*?)</p>|<div class="fig"><img src="img/([^"]+)"(?: style="max-height:(\d+)mm")?><div class="cap">(.*?)</div></div>|<table class="hend">(.*?)</table>|<h4>(.*?)</h4>', s, re.S):
         if m.group(1): o.append(r'\%s{%s}' % (nivaa[0], h2l(m.group(1))))
         elif m.group(2): o.append(r'\%s{%s}' % (nivaa[1], h2l(m.group(2))))
         elif m.group(5) is not None:
@@ -276,6 +294,7 @@ def blokker(s, nivaa):
         elif m.group(6):
             h = m.group(7) or '120'
             o.append(r'\kart{%s}{%smm}{%s}' % (m.group(6), h, h2l(m.group(8))))
+        elif m.group(10): o.append(r'\subsubsection*{%s}' % h2l(m.group(10)))
         else: o.append(tabell(m.group(9)))
     return '\n\n'.join(o) + '\n'
 

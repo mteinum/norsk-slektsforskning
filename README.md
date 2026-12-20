@@ -2,11 +2,43 @@
 
 ![Norsk slektsforskning – Fra arkiv til slektsbok. En linje knytter en kirkebok til et familieportrett og en gård.](assets/banner.jpg)
 
-En [Claude Code](https://claude.com/claude-code)-skill for slektsforskning og eiendomshistorie i norske arkiver: Digitalarkivet, Nasjonalbiblioteket, Arkivportalen og DigitaltMuseum.
+Et verktøysett for Codex og ChatGPT med støtte for Claude Code. Bruk det til slektsforskning og eiendomshistorie i norske arkiver: Digitalarkivet, Nasjonalbiblioteket, Arkivportalen og DigitaltMuseum.
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og pantebøker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).
 
-**Ny i Claude Code?** [Installer skillen](#installasjon), [prøv et oppdiktet eksempel](#prøv-ditt-første-oppdrag), [se hva de tretten agentene gjør](#hvilken-agent-trenger-du) eller [les hva det koster](#hva-koster-det-å-bruke-denne-skillen).
+## Start med Codex
+
+Installer [Codex CLI](https://developers.openai.com/codex/cli/), Python 3.9+ og Git.
+Logg inn i Codex. Kjør følgende én gang for et nytt prosjekt.
+
+```sh
+mkdir -p ~/.agents/skills
+git clone https://github.com/mteinum/norsk-slektsforskning.git ~/.agents/skills/norsk-slektsforskning
+S="$HOME/.agents/skills/norsk-slektsforskning/scripts"
+python3 "$S/nytt-prosjekt.py" ~/min-slekt --opprett
+cd ~/min-slekt
+codex
+```
+
+For et eksisterende prosjekt kjører du disse kommandoene i prosjektroten
+etter at du har klonet metodebiblioteket som ovenfor.
+
+```sh
+S="$HOME/.agents/skills/norsk-slektsforskning/scripts"
+python3 "$S/installer-codex.py" plan --prosjekt .
+python3 "$S/installer-codex.py" install --prosjekt .
+python3 "$S/installer-codex.py" kontroller --prosjekt .
+```
+
+Start en ny økt. Prøv «Bruk $norsk-slektsforskning. Les siste status og foreslå
+det neste oppslaget som kan avklare en åpen hypotese.»
+
+[Codex og ChatGPT med GitHub](references/codex.md) forklarer migrering,
+prosjektregler, 13 spesialistroller og hvilke funksjoner som er plattformavhengige.
+[Se rolleoversikten](#hvilken-agent-trenger-du). Testene krever også Zsh.
+
+<details>
+<summary>Alternativt oppsett med Claude Code, eldre eksempler og priser</summary>
 
 ## Forutsetninger
 
@@ -113,7 +145,7 @@ Har du Python 3.9 eller nyere og Git 2.28 eller nyere, kan du sette opp et nytt 
 
 ```sh
 python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt
-python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt --opprett
+python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt --opprett --claude
 cd ~/min-slekt
 claude
 ```
@@ -354,6 +386,8 @@ Se også arbeidsprofilene *sparsom*, *standard* og *grundig* i [agent-workflows.
 - **`bok-oppsett.tex`** i prosjektets `latex/`-mappe: navn, undertittel, forfatter, fotokreditt og omslag til boka. Se `assets/latex/bok-oppsett-eksempel.tex`.
 - **`kilder_prosjekt.py`** i prosjektets `latex/`-mappe: egne kilderegler og referanser for slektsboka. Se `assets/latex/kilder_prosjekt-eksempel.py`.
 
+</details>
+
 ## Innhold
 
 - `SKILL.md`: fremgangsmåte, regler og erfaringer.
@@ -376,7 +410,7 @@ MIT, se `LICENSE`.
 Kjør fra skillmappa (ikke fra slektsprosjektet).
 
 ```sh
-cd ~/.claude/skills/norsk-slektsforskning
+cd ~/.agents/skills/norsk-slektsforskning
 python3 -m unittest discover -s tests -v
 ```
 
@@ -403,7 +437,7 @@ Bruk nøytral midlertidig mappe ved blindlesning. Prosjektstier kan røpe svaret
 Hvilke tellinger bør du slå opp for en bestemt person? Kjør fra prosjektmappen med en **betrodd** `kode/personer.py`. Skriptet kjører Python-filen i en midlertidig arbeidsmappe. Det er ingen sikkerhetssandkasse.
 
 ```bash
-SKILL="$HOME/.claude/skills/norsk-slektsforskning"
+SKILL="$HOME/.agents/skills/norsk-slektsforskning"
 python3 "$SKILL/scripts/folketellingsdekning.py"
 python3 "$SKILL/scripts/folketellingsdekning.py" --nr 4 --aar 1875 1891 --format oppdrag
 ```

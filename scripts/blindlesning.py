@@ -32,7 +32,7 @@ Blindhetsgrader og begrensninger:
   B0  Forventet lesning kjent: en forventet term finnes i filnavn, instruks, systemprompt, metadata eller
       brukerens kontekst, eller leseren melder selv «blind: nei». Lesningen er en kontrollesning, ikke blind.
   B1  Nøytral instruks, men eksisterende prosjektkontekst: lesemappen ligger i et git-repo eller under
-      CLAUDE.md/.claude (f.eks. paleograf via Agent-verktøyet i prosjektmappa). Git-status, filnavn og
+      AGENTS.md/.codex eller CLAUDE.md/.claude (f.eks. paleograf via Agent-verktøyet i prosjektmappa). Git-status, filnavn og
       prosjektinstrukser kan avsløre forventede navn uten at kontrollen ser det. `forbered` lager aldri slike mapper.
   B2  Isolert arbeidsmappe utenfor git, men global brukerkontekst (standard isolasjon): brukerens CLAUDE.md,
       auto memory, hooks fra plugins, MCP-instrukser og øktens brukeropplysninger (f.eks. e-post) lastes.
@@ -155,7 +155,8 @@ def _finn_oppover(start):
             git = p
         if cl is None:
             har = os.path.exists(os.path.join(p, "CLAUDE.md")) or os.path.exists(os.path.join(p, "CLAUDE.local.md"))
-            if p != hjem and os.path.isdir(os.path.join(p, ".claude")):
+            har = har or any(os.path.exists(os.path.join(p, f)) for f in ("AGENTS.md", "AGENTS.override.md"))
+            if p != hjem and any(os.path.isdir(os.path.join(p, f)) for f in (".claude", ".codex")):
                 har = True            # ~/.claude er brukerkonfigurasjon, ikke prosjektkonfigurasjon
             if har:
                 cl = p
@@ -265,7 +266,7 @@ def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
     if git or cl:
         if not os.path.exists(ut):
             pass
-        raise SystemExit(f"feil: {ut} ligger " + (f"inne i git-repoet {git}" if git else f"under en mappe med CLAUDE.md/.claude ({cl})")
+        raise SystemExit(f"feil: {ut} ligger " + (f"inne i git-repoet {git}" if git else f"under en mappe med AGENTS.md/.codex eller CLAUDE.md/.claude ({cl})")
                          + "; bruk en mappe utenfor (standard: midlertidig katalog)")
     fasit = _ny_fasit(ut)
     os.makedirs(fasit, exist_ok=True)
@@ -518,6 +519,68 @@ def agentbruk(filer):
     return json.loads(r.stdout), ""
 
 
+def les_codex(mappe, kjor=False):
+    """Les i midlertidige mapper uten å tilordne en Claude-spesifikk blindhetsgrad."""
+    mappe = os.path.abspath(mappe)
+    sjekk = kontroll(mappe, "standard")
+    if not sjekk["ok"]:
+        skriv_kontroll(sjekk)
+        return 1
+    for navn in sorted(_manifest(mappe)["lesere"]):
+        d = os.path.join(mappe, navn)
+        if not re.fullmatch(r"lesning-[1-9][0-9]*", navn) or os.path.islink(d):
+            raise SystemExit("Ugyldig lesemappe")
+        nr = navn.split("-")[1]
+        svar = os.path.join(_fasit(mappe), f"svar-{nr}.json")
+        logg = os.path.join(_fasit(mappe), f"kjoring-{nr}.json")
+        if os.path.lexists(svar) or os.path.lexists(logg):
+            print(navn, "har tidligere resultat. Beholder dette.")
+            continue
+        cmd = ["codex", "exec", "--ephemeral", "--skip-git-repo-check",
+               "--sandbox", "read-only", "--ignore-user-config", "--json",
+               "--output-last-message", "svar.txt"]
+        for bilde in BILDEFILER:
+            cmd.extend(["--image", bilde])
+        cmd.append("-")
+        print(navn, shlex.join(cmd))
+        if not kjor:
+            continue
+        with tempfile.TemporaryDirectory(prefix="les-") as cwd:
+            if any(_finn_oppover(cwd)) or _lekkasjer(_termer(mappe), os.path.realpath(cwd)):
+                raise SystemExit("Midlertidig mappe er ikke nøytral")
+            for f in (*BILDEFILER, *REFERANSER, "instruks.txt", "systemprompt.md"):
+                kilde = os.path.join(d, f)
+                if os.path.islink(kilde):
+                    raise SystemExit("Uventet lenke")
+                shutil.copyfile(kilde, os.path.join(cwd, f))
+            prompt = "\n".join(_lesfil(os.path.join(cwd, f)) for f in ("systemprompt.md", "instruks.txt"))
+            env = {k: v for k, v in os.environ.items() if k not in
+                   ("PWD", "OLDPWD", "INIT_CWD", "CLAUDE_PROJECT_DIR", "CODEX_THREAD_ID")}
+            try:
+                p = subprocess.run(cmd, input=prompt, text=True, cwd=cwd, env=env,
+                                   capture_output=True, timeout=1800)
+                if p.returncode:
+                    print("Codex feilet. Kontroller CLI-versjon og innlogging.", file=sys.stderr)
+                    return 1
+                tekst = _lesfil(os.path.join(cwd, "svar.txt"))
+                if not tekst.strip():
+                    return 1
+                bruk = []
+                for linje in p.stdout.splitlines():
+                    event = json.loads(linje)
+                    if event.get("type") == "turn.completed":
+                        bruk.append(event.get("usage"))
+            except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+                print("Codex stoppet", type(e).__name__, file=sys.stderr)
+                return 1
+        _skrivjson(logg, {"leser": navn, "motor": "codex", "bruk": bruk,
+                          "isolasjon": "ikke vurdert", "returkode": 0})
+        _skrivjson(svar, {"result": tekst})
+    if not kjor:
+        print("Tørrkjøring. --kjor sender bilder til Codex og kan bruke kvote.")
+    return 0
+
+
 def les(mappe, modell="opus", maks_usd=1.0, maks_runder=8, isolasjon="auto", claude_bin="claude", kjor=False):
     mappe = os.path.abspath(mappe)
     k = kontroll(mappe, isolasjon)
@@ -707,7 +770,7 @@ def sammenlign_data(mappe):
                        "egen_blindhet": egen, "isolasjon_brukt": meta.get("isolasjon"),
                        "blindhetsgrad_ved_start": meta.get("blindhetsgrad_ved_start"),
                        "blindhetsgrad_verktoy": _rapportgrad(meta, egen, k),
-                       "modell": meta.get("modell")})
+                       "modell": meta.get("modell"), "motor": meta.get("motor"), "bruk": meta.get("bruk")})
     par = []
     med = [l for l in lesere if l.get("svar") and l.get("tokens")]
     for i in range(len(med)):
@@ -727,7 +790,8 @@ def sammenlign_data(mappe):
             par.append({"a": med[i]["leser"], "b": med[j]["leser"], "like_ord": like, "ord_a": len(a), "ord_b": len(b),
                         "avvik": avvik, "linjer_a": len(med[i]["diplomatisk_linjer"]), "linjer_b": len(med[j]["diplomatisk_linjer"])})
     bruk, feil = (None, "")
-    svarfiler = [os.path.join(_fasit(mappe), f"svar-{l['leser'].split('-')[1]}.json") for l in lesere if l.get("svar")]
+    svarfiler = [os.path.join(_fasit(mappe), f"svar-{l['leser'].split('-')[1]}.json") for l in lesere
+                 if l.get("svar") and l.get("motor") != "codex"]
     if svarfiler:
         bruk, feil = agentbruk(svarfiler)
     kost = {}
@@ -776,6 +840,8 @@ def markdown(d):
                  f"; isolasjon brukt: {l['isolasjon_brukt'] or 'ukjent'}; modell: {l['modell'] or 'ukjent'}")
         if l["feil"]:
             L.append(f"- Feil: {l['feil']}")
+        if l.get("motor") == "codex":
+            L.append("- Codex rapporterte følgende bruk " + json.dumps(l.get("bruk")))
         c = d["kostnad_per_lesning"].get(l["leser"])
         if c:
             L.append(f"- Kostnad: {c['rapportert_usd'] if c['rapportert_usd'] is not None else 'ukjent'} USD (agentbruk.py)")
@@ -822,6 +888,9 @@ def main(argv=None):
     k.add_argument("mappe")
     k.add_argument("--isolasjon", choices=["auto", "streng", "standard"], default="auto")
     k.add_argument("--format", choices=["tekst", "json"], default="tekst")
+    cx = s.add_parser("codex")
+    cx.add_argument("mappe")
+    cx.add_argument("--kjor", action="store_true")
     r = s.add_parser("les")
     r.add_argument("mappe")
     r.add_argument("--modell", default="opus")
@@ -848,6 +917,8 @@ def main(argv=None):
         else:
             skriv_kontroll(res)
         return 0 if res["ok"] else 1
+    if x.kmd == "codex":
+        return les_codex(x.mappe, x.kjor)
     if x.kmd == "les":
         return les(x.mappe, x.modell, x.maks_usd, x.maks_runder, x.isolasjon, x.claude_bin, x.kjor)
     d = sammenlign_data(x.mappe)

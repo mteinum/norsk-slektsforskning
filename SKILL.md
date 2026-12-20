@@ -7,11 +7,16 @@ description: Slektsforskning og eiendomshistorie i norske arkiver (Digitalarkive
 
 Fremgangsmåten er utviklet i et reelt slektsprosjekt i Finnmark og Troms. Et typisk eksempel: bygdeboka sa at en mann kjøpte en plass i 1855, men tingboka viste at han kjøpte den i 1862 av en handelsmann for 276 Spd.
 
-**Lokale tillegg:** Hvis `lokal.md` finnes i denne mappa, les den først. Den inneholder brukerens egne eksempler og innstillinger og går foran eksemplene her. Les også `CLAUDE.md` i prosjektmappa for opplysninger om prosjektet (hovedperson, steder, kilder).
+**Lokale tillegg:** Hvis `lokal.md` finnes i denne mappa, les den først. Den inneholder brukerens egne eksempler og innstillinger og går foran eksemplene her. Les også `AGENTS.md` (eldre prosjekt eller Claude Code bruker `CLAUDE.md`) i prosjektmappa for opplysninger om prosjektet (hovedperson, steder, kilder).
 
 ## Automatisk nettleservalg ved oppstart
 
-Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag. Ikke åpne faner, les nettleserdata eller endre tillatelser for å teste tilgang.
+I Codex og ChatGPT bruker du tilgjengelige søke- og nettleserverktøy innenfor oppdraget.
+Bruk mappen med aktiv SKILL.md for relative stier. Hopp over Claude-spesifikk
+oppdagelse og steg 1–4 nedenfor. Ved manglende nettleser, bruk manuell kanal.
+Respekter samtykke, tilgangsgrenser og personvern som beskrevet nedenfor.
+
+I Claude Code gjør du dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag. Ikke åpne faner, les nettleserdata eller endre tillatelser for å teste tilgang.
 
 **Åpne kilder:** Når brukeren ber om arkivsøk på nett, bruk tillatte WebSearch-, WebFetch- og arkivverktøy direkte innenfor oppdraget. Ikke be om ny bekreftelse for hvert søk, nettsted eller deloppdrag. Gi spesialistene samme avgrensning. Bruk lokale kopier først. Respekter personvern, lokale begrensninger og verktøyavslag. Ikke endre tillatelser.
 
@@ -41,9 +46,11 @@ Gjør dette som hovedagent når skillen aktiveres, før du fordeler arkivoppdrag
 
 ## Spesialistagenter
 
+I Codex og ChatGPT, bruk prosjektets AGENTS.md og Codex-oppsettet for roller, tilgang og ressursbruk. Se `references/codex.md`.
+
 Ved oppstart av en forskningsrunde leser du siste status og eventuelt `forskning/kildetilganger.md`. Noter startpunkt før endringer. Ved knapp kvote bruker du sparsom profil og utsetter bokproduksjon med mindre brukeren ber om den. Før sluttstatus og bokcommit skal `data-auditor` kontrollere endringene etter [rundeavslutning](references/agent-workflows.md#rundeavslutning).
 
-Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, family-reconstructor, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. Installer i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
+Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archivist, swedish-archivist, finnish-archivist, family-reconstructor, war-historian, newspaper-researcher, paleographer, genealogist, historical-geographer, photo-historian, evidence-reviewer, book-editor og data-auditor. Hovedagenten er forskningsleder og eier de autoritative filene. Se `references/agent-workflows.md` (roller, modellvalg, kontrollflyt, installasjon), `references/research-protocol.md` (felles regler og resultatformat) og `references/transcription.md` (diplomatisk transkripsjon og blindlesning). Ressursbruk: velg arbeidsprofil (sparsom, standard, grundig) og følg sjekklisten i `references/agent-workflows.md` («Arbeidsprofiler og ressursbruk»); mål med `scripts/agentbruk.py` (se `references/costs-and-token-usage.md`). Kildekritiske krav reduseres aldri for å spare tokens. I Claude Code installerer du i et prosjekt med `python3 scripts/installer-agenter.py install --prosjekt DIR` (tørrkjøring: `plan`).
 
 ## Kildene og hva de brukes til
 
@@ -75,7 +82,8 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
 - `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
 - `da-q.sh "param=…&param=…"` søker også i folketellingene, med lenker til `/en/census/person/`. Nyttige felter er `firstname`, `lastname`, `birth_year_from`/`to`, `birth_place`, `domicile`, `event_year_from`/`to` og `related_first_name`. `birth_date` og jokertegn virker ikke. **Viktig:** søket viser bare de første treffene på landsbasis. Bruk derfor alltid fylkesfilter `c%5B%5D=18` (Nordland), `19` (Troms) eller `20` (Finnmark), kildetype `sc%5B%5D=kb` (kirkebøker) eller `ft` (folketellinger) og rolle `roles%5B%5D=barn`, `brudgom` eller `brur`. Da kommer de lokale treffene fram. I treff med fødselsdato kan du søke etter selve datoen med grep, for eksempel `1846-09-09`. En husstand finner du ved å åpne personlenken og lese «Residents».
-- `blindlesning.py forbered|kontroller|les|sammenlign`: isolerte blindlesninger av en avgjørende innførsel (nøytrale filer utenfor git, lekkasjekontroll, tørrkjøring som standard, ordnivå-sammenligning). Se `references/transcription.md`.
+- I Codex bruker du `blindlesning.py codex MAPPE` etter forberedelse. Se `references/codex.md` før modellkall.
+- `blindlesning.py forbered|kontroller|codex|les|sammenlign`: isolerte blindlesninger av en avgjørende innførsel (nøytrale filer utenfor git, lekkasjekontroll, tørrkjøring som standard, ordnivå-sammenligning). Se `references/transcription.md`.
 - `kirkekalender.py ÅR "BETEGNELSE"` / `--dato ÅÅÅÅ-MM-DD` / `--aar ÅR --hele-aaret` / `--json`: dansk-norske kirkelige betegnelser til dato (juliansk til 1700, påskeregel 1700–1775, helligdagsreformen 1770, store bededag). Regn aldri om en kirkeårsoverskrift fra minnet. Se `references/kirkekalender.md`.
 - `agentbruk.py --session ØKT-ID`: kostnad for en hel Claude Code-økt (hovedagent, underagenter, `--tilknyttet` isolerte kjøringer). Se `references/costs-and-token-usage.md`.
 - `csvkontroll.py fil.csv [--unik K] [--dato K] [--obligatorisk K] [--tillatt K=a,b] [--ref K=annen.csv:K]` eller `--spec spec.json`: kontrollerer kolonneantall, skilletegn, sitering, unike nøkler, datoer, obligatoriske felt, tillatte verdier og kryssreferanser; exit 1 ved funn.

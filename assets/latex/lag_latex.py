@@ -285,7 +285,7 @@ def tabell(tb):
 
 def blokker(s, nivaa):
     o = []
-    for m in re.finditer(r'<h2>(.*?)</h2>|<h3>(.*?)</h3>|<p( class="(\w+)")?>(.*?)</p>|<div class="fig"><img src="img/([^"]+)"(?: style="max-height:(\d+)mm")?><div class="cap">(.*?)</div></div>|<table class="hend">(.*?)</table>|<h4>(.*?)</h4>', s, re.S):
+    for m in re.finditer(r'<h2>(.*?)</h2>|<h3>(.*?)</h3>|<p( class="(\w+)")?>(.*?)</p>|<div class="fig"><img src="img/([^"]+)"(?: style="max-height:(\d+)mm")?><div class="cap">(.*?)</div></div>|<table class="hend">(.*?)</table>|<h4(?:\s[^>]*)?>(.*?)</h4>', s, re.S):
         if m.group(1): o.append(r'\%s{%s}' % (nivaa[0], h2l(m.group(1))))
         elif m.group(2): o.append(r'\%s{%s}' % (nivaa[1], h2l(m.group(2))))
         elif m.group(5) is not None:
@@ -294,7 +294,7 @@ def blokker(s, nivaa):
         elif m.group(6):
             h = m.group(7) or '120'
             o.append(r'\kart{%s}{%smm}{%s}' % (m.group(6), h, h2l(m.group(8))))
-        elif m.group(10): o.append(r'\subsubsection*{%s}' % h2l(m.group(10)))
+        elif m.group(10) is not None: o.append(r'\subsubsection*{%s}' % h2l(m.group(10)))
         else: o.append(tabell(m.group(9)))
     return '\n\n'.join(o) + '\n'
 

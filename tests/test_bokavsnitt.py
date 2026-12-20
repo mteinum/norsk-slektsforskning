@@ -19,7 +19,10 @@ class Bokavsnitt(unittest.TestCase):
             shutil.copyfile(mal, skript)
             (kode / "tre.html").write_text('<div class="leg"></div><div class="tekst"></div>')
             (kode / "steder.html").write_text('')
-            (kode / "historie.html").write_text('<h4>Ved sjøen</h4><p>Tekst.</p>')
+            (kode / "historie.html").write_text((
+                '<h4>Ved sjøen</h4><p>Før.</p>'
+                '<h4 id="sted">Fjord &amp; fjell</h4><p>Etter.</p>'
+            ))
             for fil in ("tidslinje", "etterkommer"):
                 (kode / (fil + ".html")).write_text('<p class="kort">Start</p><p class="small">Slutt</p>')
             personer = kode / "personer.py"
@@ -43,4 +46,9 @@ def hendelsestekst(s):
                 self.assertEqual(tekst.count(r"\end{itemize}"), 2 if regler else 1)
                 self.assertIn(r"A\par\smallskip B" if regler else "A B", tekst)
                 self.assertIn(" & T ", tekst)
-                self.assertIn(r"\subsubsection*{Ved sjøen}", (rot / "latex/generert/historie.tex").read_text())
+                historie = (rot / "latex/generert/historie.tex").read_text()
+                self.assertIn(r"\subsubsection*{Ved sjøen}", historie)
+                tittel = r"\subsubsection*{Fjord \& fjell}"
+                self.assertEqual(historie.count(tittel), 1)
+                self.assertLess(historie.index("Før."), historie.index(tittel))
+                self.assertLess(historie.index(tittel), historie.index("Etter."))

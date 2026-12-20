@@ -69,6 +69,28 @@ class Arkivbestilling(unittest.TestCase):
     def kjør(self, *a):
         return subprocess.run([sys.executable, os.path.join(ROT, "scripts", "arkivbestilling.py"), self.fil, *a], capture_output=True, text=True)
 
+    def test_na_grenser(self):
+        rader = [{"ID": "AB01", "Institusjon": "Arkivverket", "Status": "Identifisert", "Dato sendt": ""}]
+        sak = dict(ID="AB01", Del="1", Skjema="Generell", Tid="1900", Sted="By",
+                   Politisak="Nei", Merknad="", Kort="å"*230, Innsyn="i"*300, Kilder="k"*200)
+        self.assertFalse(self.m.na_sjekk(rader, [sak]))
+        for k in ("Kort", "Innsyn", "Kilder"):
+            self.assertTrue(self.m.na_sjekk(rader, [{**sak, k: sak[k]+"x"}]))
+        self.assertTrue(self.m.na_sjekk(rader, [dict(sak, Kort="a"*229+"😀")]))
+        self.assertTrue(self.m.na_sjekk(rader, [dict(sak, Innsyn="")]))
+        self.assertTrue(self.m.na_sjekk(rader, [dict(sak, Politisak="ukjent")]))
+        self.assertFalse(self.m.na_sjekk(rader, [dict(sak, Kilder="")]))
+
+    def test_na_dekning_og_sendestatus(self):
+        r = {"ID": "AB-01", "Institusjon": "Nasjonalarkivet", "Status": "Utkast klart", "Dato sendt": ""}
+        sak = dict(ID="AB-01", Del="1", Skjema="Skifte", Tid="1900", Sted="By",
+                   Politisak="Nei", Merknad="", Kort="Bo", Innsyn="Kopi", Kilder="")
+        self.assertTrue(self.m.na_sjekk([r], []))
+        self.assertTrue(self.m.na_sjekk([r], [sak, sak]))
+        self.assertFalse(self.m.na_sjekk([r], [sak, dict(sak, Del="2", Innsyn="Annen sak")]))
+        self.assertTrue(self.m.na_sjekk([dict(r, Status="Sendt", **{"Dato sendt": "2026-12-01"})], [sak]))
+        self.assertFalse(self.m.na_sjekk([dict(r, Institusjon="Museum")], []))
+
     def test_flyt_og_sjekk(self):
         self.assertEqual(self.kjør("init").returncode, 0)
         self.assertEqual(self.kjør("add", "X-01", "Institusjon=Arkiv", "Dokumentbeskrivelse=D", "Prioritet=1").returncode, 0)

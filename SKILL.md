@@ -230,6 +230,8 @@ Til PDF: skriv HTML og kjør `"/Applications/Google Chrome.app/Contents/MacOS/Go
 
 ## Avstemming og videreføring
 
+Bruk `scripts/kildedekning.py` før nytt oppdrag for å finne uleste intervaller per spørsmål. Se `references/kildedekning.md`.
+
 - Bruk family-reconstructor før genealogist ved uklare søskenflokker. Se [kandidatfamilier, kildeopphav og rundelogg](references/familier.md). Hold eksterne tips tilbake i første pass.
 - Bruk oppdragspakke.py kilde med --cache og --cache-nokkel for tidligere bilder og utsnitt. Før leveranser under samme nøkkel med egne undernøkler. Ikke vis fasit eller kildeliste til blindlesere.
 - Sjekk faktisk agentstatus før omstart. En ventende skallkommando eller en forsinket sluttmelding avgjør ikke om agenten fortsatt arbeider.

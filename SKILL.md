@@ -87,6 +87,8 @@ Lese sidene:
 
 ## Utsnitt fra originalen (kirkebøker og folketellinger)
 
+Kontroller katalog, bilde-ID, indeks og lokal original med `scripts/kildeverifisering.py` før publisering. Se `references/kildeverifisering.md`.
+
 - Folketelling: postsiden har lenken «See scanned version» (`media.digitalarkivet.no/ft…`, eller `fs…` for 1910–20). Den sender deg videre til `view/<kilde>/<bilde>`, og bildet hentes som vanlig.
 - Kirkebok: postsiden lenker til `nye.digitalarkivet.no/source/<id>/parish/<uuid>?current_list_type=..`. `scripts/nye-manifest.py POST-URL ut.json` henter IIIF-listen over alle bildene og nummeret der hver seksjon begynner (dp = døpte, kf = konfirmerte, vi = viede, gr = begravde, fl = flyttede). `scripts/nye-img.sh ut.json I BREDDE fil.jpg` henter bilde nr. I (`…/full/<bredde>,/0/default.jpg`).
 - Finn riktig bilde ved å regne fra folio/side og seksjonsstart. Hent forhåndsvisninger i 1000 px, legg dem side om side med `magick a b +append` og les dem. Hent deretter i 2000 px og lag utsnitt (koordinatene ganges med 2).

@@ -1,0 +1,454 @@
+{
+  "versjon": 1,
+  "kilder": {
+    "finnmark": "https://www.nasjonalarkivet.no/innbyggere-nearingsliv/historikk-for-prestegjeld-og-sogn/prestegjeld-og-sogn-i-finnmark/",
+    "troms": "https://www.nasjonalarkivet.no/innbyggere-nearingsliv/historikk-for-prestegjeld-og-sogn/prestegjeld-og-sogn-i-troms/",
+    "nordland": "https://www.nasjonalarkivet.no/innbyggere-nearingsliv/historikk-for-prestegjeld-og-sogn/prestegjeld-og-sogn-i-nordland/"
+  },
+  "navnekilde": "https://img4.custompublish.com/getfile.php/1193324.984.pdtbyycsbu/Bygde-%2Bog%2Bgrendenavn.pdf?return=tana.custompublish.com#page=1",
+  "steder": [
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Tana"
+      ],
+      "fra": 1820,
+      "til": 1846,
+      "prestegjeld": [
+        "Lebesby"
+      ],
+      "sokn": "Tana",
+      "grad": "søkespor",
+      "merknad": "Kontroller overgangen i 1846."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Tana"
+      ],
+      "fra": 1846,
+      "til": 1861,
+      "prestegjeld": [
+        "Nesseby"
+      ],
+      "sokn": "Tana",
+      "grad": "søkespor",
+      "merknad": "Klokkerbok 1846–1852 under Nesseby. Søk også i Tanas egne ministerialbøker."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Tana"
+      ],
+      "fra": 1861,
+      "til": 1940,
+      "prestegjeld": [
+        "Tana"
+      ],
+      "sokn": "Tana",
+      "grad": "søkespor",
+      "merknad": "Undersøk grenseendringen mot Gamvik og Berlevåg i 1914."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Polmak",
+        "Buolbmát"
+      ],
+      "fra": 1862,
+      "til": 1940,
+      "prestegjeld": [
+        "Nesseby"
+      ],
+      "sokn": "Polmak",
+      "grad": "søkespor",
+      "merknad": "Polmak fulgte ikke Tana i 1861. Kontroller lokal liste."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Seida",
+        "Vestre Seida",
+        "Oarjjit Sieiddá"
+      ],
+      "fra": 1862,
+      "til": 1940,
+      "prestegjeld": [
+        "Nesseby",
+        "Tana"
+      ],
+      "sokn": null,
+      "grad": "kontroller",
+      "merknad": "Uavklart. Undersøk Polmak og Tana separat. Kontroller grend og distriktsgrenser."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Gamvik"
+      ],
+      "fra": 1862,
+      "til": 1940,
+      "prestegjeld": [
+        "Tana"
+      ],
+      "sokn": "Gamvik",
+      "grad": "søkespor",
+      "merknad": "Kontroller grense mot Tana i 1914."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Berlevåg"
+      ],
+      "fra": 1914,
+      "til": 1940,
+      "prestegjeld": [
+        "Tana"
+      ],
+      "sokn": "Berlevåg",
+      "grad": "søkespor",
+      "merknad": "Eget sokn fra 1914."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Nesseby",
+        "Næsseby"
+      ],
+      "fra": 1821,
+      "til": 1846,
+      "prestegjeld": [
+        "Vadsø"
+      ],
+      "sokn": "Nesseby",
+      "grad": "søkespor",
+      "merknad": "Se Vadsø særlig 1821–1839."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Nesseby",
+        "Næsseby"
+      ],
+      "fra": 1846,
+      "til": 1940,
+      "prestegjeld": [
+        "Nesseby"
+      ],
+      "sokn": "Nesseby",
+      "grad": "søkespor",
+      "merknad": "Kontroller grensen i 1864."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Hasvik"
+      ],
+      "fra": 1720,
+      "til": 1940,
+      "prestegjeld": [
+        "Loppa"
+      ],
+      "sokn": "Hasvik",
+      "grad": "søkespor",
+      "merknad": "Vedtak 5. april 1720. Undersøk også Alta i overgangsåret."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Øksfjord"
+      ],
+      "fra": 1849,
+      "til": 1940,
+      "prestegjeld": [
+        "Loppa"
+      ],
+      "sokn": "Øksfjord",
+      "grad": "søkespor",
+      "merknad": "Utskilt som sokn i 1848."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Alta"
+      ],
+      "fra": 1779,
+      "til": 1862,
+      "prestegjeld": [
+        "Talvik"
+      ],
+      "sokn": null,
+      "grad": "kontroller",
+      "merknad": "Se Talvik før 1858. Alta eget sokn i 1857."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Alta"
+      ],
+      "fra": 1862,
+      "til": 1940,
+      "prestegjeld": [
+        "Alta"
+      ],
+      "sokn": "Alta",
+      "grad": "søkespor",
+      "merknad": "Vedtak 27. september 1862."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Kåfjord"
+      ],
+      "fra": 1836,
+      "til": 1862,
+      "prestegjeld": [
+        "Talvik"
+      ],
+      "sokn": null,
+      "grad": "kontroller",
+      "merknad": "Kontroller kapellet ved kobberverket og Alta."
+    },
+    {
+      "fylke": "finnmark",
+      "navn": [
+        "Kåfjord"
+      ],
+      "fra": 1862,
+      "til": 1940,
+      "prestegjeld": [
+        "Alta"
+      ],
+      "sokn": null,
+      "grad": "kontroller",
+      "merknad": "Gjelder Kåfjord ved Alta."
+    },
+    {
+      "fylke": "troms",
+      "navn": [
+        "Kåfjord"
+      ],
+      "fra": 1930,
+      "til": 1940,
+      "prestegjeld": [
+        "Lyngen"
+      ],
+      "sokn": "Kåfjord",
+      "grad": "søkespor",
+      "merknad": "Lyngen delt i 1929."
+    },
+    {
+      "fylke": "troms",
+      "navn": [
+        "Sørreisa",
+        "Reisa"
+      ],
+      "fra": 1845,
+      "til": 1940,
+      "prestegjeld": [
+        "Tranøy"
+      ],
+      "sokn": "Sørreisa",
+      "grad": "søkespor",
+      "merknad": "Kontroller klokkerbok og ministerialbok hver for seg."
+    },
+    {
+      "fylke": "troms",
+      "navn": [
+        "Nordreisa",
+        "Reisa",
+        "Reisen"
+      ],
+      "fra": 1863,
+      "til": 1940,
+      "prestegjeld": [
+        "Skjervøy"
+      ],
+      "sokn": "Nordreisa",
+      "grad": "søkespor",
+      "merknad": "Kontroller gård ved grensen i 1889."
+    },
+    {
+      "fylke": "troms",
+      "navn": [
+        "Kvænangen"
+      ],
+      "fra": 1863,
+      "til": 1940,
+      "prestegjeld": [
+        "Skjervøy"
+      ],
+      "sokn": "Kvænangen",
+      "grad": "søkespor",
+      "merknad": "Vedtak i 1862."
+    },
+    {
+      "fylke": "troms",
+      "navn": [
+        "Malangen"
+      ],
+      "fra": 1857,
+      "til": 1940,
+      "prestegjeld": [
+        "Balsfjord"
+      ],
+      "sokn": "Malangen",
+      "grad": "søkespor",
+      "merknad": "Utskilt fra Tromsø sammen med Balsfjord."
+    },
+    {
+      "fylke": "nordland",
+      "navn": [
+        "Meløy"
+      ],
+      "fra": 1823,
+      "til": 1902,
+      "prestegjeld": [
+        "Rødøy"
+      ],
+      "sokn": "Meløy",
+      "grad": "søkespor",
+      "merknad": "Anneks til Rødøy."
+    },
+    {
+      "fylke": "nordland",
+      "navn": [
+        "Meløy"
+      ],
+      "fra": 1903,
+      "til": 1940,
+      "prestegjeld": [
+        "Meløy"
+      ],
+      "sokn": "Meløy",
+      "grad": "søkespor",
+      "merknad": "Selvstendig fra 1. januar 1903."
+    },
+    {
+      "fylke": "nordland",
+      "navn": [
+        "Træna"
+      ],
+      "fra": 1823,
+      "til": 1940,
+      "prestegjeld": [
+        "Lurøy"
+      ],
+      "sokn": "Træna",
+      "grad": "søkespor",
+      "merknad": "Se også Rødøy til og med 1824."
+    }
+  ],
+  "sivile": [
+    {
+      "navn": [
+        "Gamvik",
+        "Berlevåg"
+      ],
+      "type": "kommune",
+      "distrikt": "Tana",
+      "fra": 1900,
+      "til": 1913,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://snl.no/Gamvik"
+    },
+    {
+      "navn": [
+        "Gamvik"
+      ],
+      "type": "kommune",
+      "distrikt": "Gamvik",
+      "fra": 1914,
+      "til": 1940,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://snl.no/Gamvik"
+    },
+    {
+      "navn": [
+        "Berlevåg"
+      ],
+      "type": "kommune",
+      "distrikt": "Berlevåg",
+      "fra": 1914,
+      "til": 1940,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://snl.no/Gamvik"
+    },
+    {
+      "navn": [
+        "Alta",
+        "Hammerfest"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Vest-Finnmark",
+      "fra": 1815,
+      "til": 1839,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    },
+    {
+      "navn": [
+        "Alta"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Alta",
+      "fra": 1839,
+      "til": 1940,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    },
+    {
+      "navn": [
+        "Hammerfest"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Hammerfest",
+      "fra": 1839,
+      "til": 1940,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    },
+    {
+      "navn": [
+        "Tana"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Øst-Finnmark",
+      "fra": 1815,
+      "til": 1853,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    },
+    {
+      "navn": [
+        "Tana"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Tana",
+      "fra": 1853,
+      "til": 1959,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    },
+    {
+      "navn": [
+        "Vardø"
+      ],
+      "type": "sorenskriverembete",
+      "distrikt": "Vardø",
+      "fra": 1869,
+      "til": 1940,
+      "fylke": "finnmark",
+      "grad": "kontroller",
+      "kilde": "https://lokalhistoriewiki.no/index.php/Sorenskriverembeter"
+    }
+  ]
+}

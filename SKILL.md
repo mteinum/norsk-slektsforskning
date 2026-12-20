@@ -110,6 +110,8 @@ Lese sidene:
 
 ## Flere kilder og erfaringer
 
+Ved flytting over grensen, bruk `scripts/navnevarianter.py` for søkeformer og manglende ledd i hver kandidats migrasjon. Se `references/nordkalotten.md`.
+
 **Personsøk, fallgruver**
 - Filtrer ikke på fødselsår når du leter etter dødsfall. Mange begravelser mangler fødselsår og faller ut. Søk heller på fornavn, år og fylke (`event_year_from/to`, `c[]=`, `roles[]=avdød`) og grep etter sted.
 - Prøv skrivemåter: Hedly/Hedley, Ane/Anna/Anne, Olsen/Nilsen (farsnavn kontra etternavn). Gifte kvinner står ofte under mannens navn (en «Anne Jensen» kan være født Nilsdatter og gift med en Jensen).

@@ -212,6 +212,8 @@ Lese sidene:
 
 ## Adresser
 
+Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velger arkiv i Nord-Norge. Se `references/geografi.md`.
+
 - Visning: `https://media.digitalarkivet.no/view/<kilde>/<bilde>`. HTML-en inneholder `media.digitalarkivet.no/image/<uuid>`.
 - Kildeinfo: `https://www.digitalarkivet.no/en/source/<id>`. Sjekk merknaden: «Konkursbo» er ikke vanlige skifter.
 - Personpost: `https://www.digitalarkivet.no/en/view/<db>/<id>`

@@ -60,12 +60,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mappe", type=Path)
     parser.add_argument("--opprett", action="store_true", help="Opprett nytt Git-repo og installer prosjektagenter")
+    parser.add_argument("--claude", action="store_true", help="Bruk Claude Code i stedet for Codex")
     args = parser.parse_args()
+    filer = FILER.copy()
+    if not args.claude:
+        filer["AGENTS.md"] = filer.pop("CLAUDE.md").replace("Bruk norsk-", "Bruk $norsk-")
+        filer["README.md"] = filer["README.md"].replace("Start Claude", "Start Codex")
+    verktøy = "installer-agenter.py" if args.claude else "installer-codex.py"
     rot = args.mappe.expanduser().absolute()
     if rot.exists() or rot.is_symlink():
         parser.error("Velg en ny mappe. Eksisterende mapper endres aldri.")
     print("Nytt lokalt Git-repo med prosjektagenter:", rot)
-    print("\n".join((*MAPPER, *FILER, "forskning/arkivbestillinger.csv")))
+    print("\n".join((*MAPPER, *filer, "forskning/arkivbestillinger.csv")))
     if not args.opprett:
         print("Plan. Bruk --opprett for å opprette prosjektet.")
         return
@@ -75,7 +81,7 @@ def main():
         rot.mkdir(mode=0o700, parents=True)
         for navn in MAPPER:
             (rot / navn).mkdir(mode=0o700, parents=True)
-        for navn, tekst in FILER.items():
+        for navn, tekst in filer.items():
             fil = rot / navn
             fil.parent.mkdir(parents=True, exist_ok=True)
             with fil.open("x", encoding="utf-8") as ut:
@@ -86,11 +92,11 @@ def main():
         kjør("git", "init", "-q", "-b", "main")
         kjør(sys.executable, SKRIPT / "arkivbestilling.py", "forskning/arkivbestillinger.csv", "init")
         for cmd in ("install", "kontroller"):
-            kjør(sys.executable, SKRIPT / "installer-agenter.py", cmd, "--prosjekt", ".")
+            kjør(sys.executable, SKRIPT / verktøy, cmd, "--prosjekt", ".")
         kjør(sys.executable, "-m", "unittest", "discover", "-s", "tests")
     except (OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Oppsett stoppet. Kontroller eventuell delvis opprettet mappe {rot}. {exc}\n")
-    print("Klart. Start claude i", rot)
+    print("Klart. Start", "claude" if args.claude else "codex", "i", rot)
 
 
 if __name__ == "__main__":

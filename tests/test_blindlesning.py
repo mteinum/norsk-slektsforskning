@@ -439,3 +439,34 @@ class DiplomatiskUttrekk(unittest.TestCase):
     def test_uten_kode_som_for(self):
         svar = "## Diplomatisk transkripsjon\nAnno 1801 døbt\nPer Ols.\n## Normalisert\nx\n"
         self.assertEqual(B.diplomatisk(svar), ["Anno 1801 døbt", "Per Ols."])
+
+
+@unittest.skipUnless(MAGICK, SKIP)
+class CodexLeser(Basis):
+    def test_codex(self):
+        self.forbered(2)
+        kode, ut, feil = kjor("codex", self.ut)
+        self.assertEqual(kode, 0, ut + feil)
+        self.assertIn("Tørrkjøring", ut)
+        ekte = subprocess.run
+        mapper = []
+
+        def kjør(cmd, **kwargs):
+            if cmd[0] != "codex":
+                return ekte(cmd, **kwargs)
+            self.assertIn("read-only", cmd)
+            self.assertNotIn("Zøqxæz", kwargs["input"])
+            mapper.append(kwargs["cwd"])
+            skriv(os.path.join(kwargs["cwd"], "svar.txt"), "blind: ja\n`tekst`")
+            return subprocess.CompletedProcess(cmd, 0, '{"type":"turn.completed","usage":{}}', "")
+
+        with mock.patch.object(B.subprocess, "run", kjør):
+            self.assertEqual(kjor("codex", self.ut, "--kjor")[0], 0)
+            self.assertEqual(kjor("codex", self.ut, "--kjor")[0], 0)
+        self.assertEqual(len(set(mapper)), 2)
+        self.assertEqual(len(mapper), 2)
+        with mock.patch.object(B, "agentbruk") as kostnad:
+            r = B.sammenlign_data(self.ut)
+            kostnad.assert_not_called()
+            self.assertEqual(r["lesere"][0]["blindhetsgrad_verktoy"], "ikke vurdert")
+            self.assertEqual(r["lesere"][0]["bruk"], [{}])

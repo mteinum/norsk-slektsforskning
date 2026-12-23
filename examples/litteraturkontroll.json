@@ -1,0 +1,45 @@
+{
+  "poster": [
+    {
+      "id": "A",
+      "år": 1850,
+      "nivå": "ocr",
+      "påstand": "K1"
+    },
+    {
+      "id": "B",
+      "år": 1900,
+      "nivå": "side",
+      "påstand": "K1",
+      "side": "12",
+      "tekst": "Eldste datter født 1752",
+      "avvik": [
+        "år 1752"
+      ],
+      "fotnoter": [
+        "A"
+      ],
+      "nevnt": [
+        "P1"
+      ],
+      "kontroll": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "id": "C",
+      "år": 1950,
+      "nivå": "side",
+      "påstand": "K1",
+      "side": "45",
+      "tekst": "Eldste datter født 1752 i dalen",
+      "avvik": [
+        "år 1752"
+      ],
+      "fotnoter": [
+        "B"
+      ]
+    }
+  ]
+}

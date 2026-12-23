@@ -107,6 +107,8 @@ Kontroller katalog, bilde-ID, indeks og lokal original med `scripts/kildeverifis
 
 ## Anetavle (slektstre) – erfaringer
 
+Ved usikre foreldreledd, sammenlign scenarier med biologiske stier og hold stefamilie, fosterforhold og ekteskap adskilt. Se [veiledningen](references/slektsveier.md) og `scripts/slektsveier.py`.
+
 - Ved oppstart og avslutning av en forskningsrunde med betrodde slektsdata, kjør `python3 "$SKILL/scripts/folketellingsdekning.py"` fra prosjektmappen med SKILL satt til skillens rot. Bruk [dekningsrapporten](README.md#folketellingsdekning) og søkeloggen til å velge avgrensede oppdrag. Kontroller at en registrert kilde gjelder personen selv. Manglende kilde sier ingenting alene om bosted eller slektskap.
 - Arbeid generasjon for generasjon. Bruk folketellingene 1910, 1900, 1891, 1875, 1865 og 1845 for husstand og fødedato. Dåp og vielse gir foreldrenes navn.
 - Brudgommens og brudens far står i vielsene. Hvis en persons egen dåp mangler, kan søskens vielse gi faren. Merk det da som en tolkning.

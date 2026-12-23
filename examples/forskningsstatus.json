@@ -1,0 +1,29 @@
+{
+  "vurderinger": [
+    {
+      "id": "K1",
+      "runde": 9,
+      "bevis": 3,
+      "identitet": 3,
+      "kilde": "A"
+    },
+    {
+      "id": "K1",
+      "runde": 10,
+      "bevis": 2,
+      "identitet": 3,
+      "kilde": "B",
+      "neste": "Kontroller skiftebrev"
+    }
+  ],
+  "referanser": [
+    {
+      "id": "K1",
+      "runde": 9,
+      "fil": "rapport.md"
+    }
+  ],
+  "undersøkt": [
+    "A/1–5"
+  ]
+}

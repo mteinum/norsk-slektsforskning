@@ -261,6 +261,8 @@ Til PDF: skriv HTML og kjør `"/Applications/Google Chrome.app/Contents/MacOS/Go
 
 ## Avstemming og videreføring
 
+Før delegering, sjekk overlapp, cache og budsjett. Registrer faktisk leste bilder separat fra oppslag og ventende jobber. Se [veiledningen](references/forskningsleder.md) og `scripts/forskningsleder.py`.
+
 Bruk `scripts/kildedekning.py` før nytt oppdrag for å finne uleste intervaller per spørsmål. Se `references/kildedekning.md`.
 
 - Bruk family-reconstructor før genealogist ved uklare søskenflokker. Se [kandidatfamilier, kildeopphav og rundelogg](references/familier.md). Hold eksterne tips tilbake i første pass.

@@ -1,0 +1,35 @@
+{
+  "grense": 2,
+  "cache": [
+    "S/2"
+  ],
+  "oppdrag": [
+    {
+      "id": "A",
+      "agent": "leser",
+      "serie": "S",
+      "fra": 1,
+      "til": 3,
+      "budsjett": 10,
+      "brukt": 5,
+      "nytte": 3,
+      "bilder": [
+        1,
+        1,
+        2
+      ],
+      "status": "aktiv"
+    },
+    {
+      "id": "B",
+      "agent": "arkivar",
+      "serie": "S",
+      "fra": 3,
+      "til": 6,
+      "budsjett": 6,
+      "brukt": 0,
+      "nytte": 4,
+      "status": "klar"
+    }
+  ]
+}

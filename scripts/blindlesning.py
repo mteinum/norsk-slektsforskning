@@ -326,13 +326,13 @@ def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
 def _lekkasjer(termer, hay_tekst, delstrenger=True):
     """Liste (term, funnet, type) for tekst. type: hel | delstreng."""
     hay = norm(hay_tekst)
-    ns = hay.replace(" ", "")
+
     ut = []
     for t in termer:
         n = norm(t)
         if not n:
             continue
-        if re.search(rf"(?<![0-9a-z]){re.escape(n)}(?![0-9a-z])", hay) or (len(n.replace(" ", "")) >= 4 and n.replace(" ", "") in ns):
+        if re.search(rf"(?<![0-9a-z]){re.escape(n)}(?![0-9a-z])", hay) or (len(n.replace(" ", "")) >= 4 and re.search(r"(?<![0-9a-z])" + r" *".join(n.replace(" ", "")) + r"(?![0-9a-z])", hay)):
             ut.append((t, n, "hel"))
             continue
         ord_ = n.split()

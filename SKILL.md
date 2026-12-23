@@ -244,6 +244,8 @@ Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velge
 
 ## Gotisk håndskrift, ordliste
 
+Ved usikker skrift, bruk nøytrale utsnitt og kjente kontrolltegn fra samme hånd. Skill lesernes treffsikkerhet fra deres egen sikkerhet. Se [veiledningen](references/skriftproeve.md) og `scripts/skriftproeve.py`.
+
 Skjøde, Auctionsskjøde, Panteobligation, Kjøbesum, Spd. (spesidaler), ort, ß (skilling), Thinglæst, «dat. idag» (datert samme dag som tinget), Do (ditto, samme dokumenttype som linjen over), Lagrettesmænd, Skyld (… Faar), Matr. No, L. No (løpenummer), Amtsseddel (utvisning av jord i Finnmark før 1863), Udmaalingsforretning, Delings- og Skyldsætningsforretning.
 
 ## Lesbar boktekst

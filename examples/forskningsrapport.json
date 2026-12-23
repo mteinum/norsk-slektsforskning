@@ -1,0 +1,39 @@
+{
+  "poster": [
+    {
+      "type": "tidslinje",
+      "tekst": "1800 · Et hushold er registrert i Øvingsvik.",
+      "familie": true
+    },
+    {
+      "type": "forbindelse",
+      "fra": "A",
+      "til": "B",
+      "tekst": "Mulig søster",
+      "familie": true
+    },
+    {
+      "type": "konflikt",
+      "tekst": "To ulike fødselsår er oppgitt.",
+      "familie": true
+    },
+    {
+      "type": "kilde",
+      "fra": "K1",
+      "til": "K2",
+      "tekst": "Mulig avskrift"
+    },
+    {
+      "type": "arkiv",
+      "tekst": "AB-1 · avvent svar"
+    },
+    {
+      "type": "historikk",
+      "tekst": "Bevis 3 til 2 etter motprøve"
+    },
+    {
+      "type": "neste",
+      "tekst": "Les originalen på nytt."
+    }
+  ]
+}

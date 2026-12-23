@@ -271,6 +271,8 @@ Skriv for en leser som møter familien for første gang. Begynn med hvem det gje
 
 ## Rapport
 
+Ved overlevering, lag en fagrapport eller en familieutgave med eksplisitt godkjente opplysninger. Kontroller resultatet før deling. Se [veiledningen](references/forskningsrapport.md) og `scripts/forskningsrapport.py`.
+
 Begynn med svaret på spørsmålene i 2–4 setninger. Deretter kommer en tidslinje eller tabell (opplysning, kilde, side og lenke, sikkerhet), uenighetene mellom kildene og det som fortsatt er ukjent, med forslag til hvor man kan lete videre. Legg ved utsnitt av kildene med bildetekster.
 
 Til PDF: skriv HTML og kjør `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --print-to-pdf=UT.pdf file:///sti/rapport.html`. Bruk `max-height` på bildene, så det ikke blir én side per bilde. Se over sidene med `pdftoppm -r 45 -png`.

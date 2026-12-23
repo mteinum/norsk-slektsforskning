@@ -1,0 +1,16 @@
+{
+  "type": "ekteskapsbevilling",
+  "år": 1765,
+  "sted": "Øvingssogn",
+  "kilde": "K1",
+  "saker": [
+    {
+      "spor": "søknad",
+      "id": "AB-1",
+      "status": "sendt"
+    }
+  ],
+  "henvisninger": [
+    "vedlagt attest"
+  ]
+}

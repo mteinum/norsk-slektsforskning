@@ -71,6 +71,8 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 
 ## Fremgangsmåte
 
+Når litteratur gjentar en slektsopplysning, sammenlign korte utdrag og henvisninger. Skill leste sider fra OCR, katalog og søketreff. Se [veiledningen](references/litteraturkontroll.md) og `scripts/litteraturkontroll.py`.
+
 1. **Bygdeboka:** Les avsnittet om gården og slektskapittelet, og sidene rundt. Noter matr.nr., gammelt nr., årstall og kildelisten.
 2. **Panteregisteret:** Søk på `https://www.digitalarkivet.no/en/search/sources?s=<sorenskriveri>+<tinglag>+panteregister`. Åpne registeret, finn eiendommen i stedsregisteret og gå til folioen.
    - «2 – 171» betyr pantebok nr. 2, folio 171. «Contin. fol. 6» betyr at oppføringen fortsetter et annet sted.

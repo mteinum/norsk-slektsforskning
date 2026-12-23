@@ -50,7 +50,7 @@ På **Linux og Windows** kan du bruke Claude Code og Python-verktøyene. Kommand
 
 - Installer [Claude Code](https://code.claude.com/docs/en/setup), start `claude` i terminalen og logg inn. Du trenger internettilgang og en konto eller API-tilgang som gir tilgang til Claude Code.
 - Installer [Git](https://git-scm.com/downloads) for å hente skillen med kommandoen nedenfor.
-- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Testene er kjørt med Python 3.9, 3.11 og 3.15 på macOS. Skriptene bruker standardbiblioteket og trenger ingen ekstra pakker fra pip.
+- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Testene er kjørt med Python 3.9, 3.11 og 3.15 på macOS. De fleste skriptene bruker bare standardbiblioteket. PDF-rapporter krever ReportLab, og leseark fra `skriftproeve.py` krever Pillow.
 
 Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer.
 
@@ -391,7 +391,7 @@ Se også arbeidsprofilene *sparsom*, *standard* og *grundig* i [agent-workflows.
 ## Innhold
 
 - `SKILL.md`: fremgangsmåte, regler og erfaringer.
-- `scripts/`: søk og nedlasting fra Digitalarkivet (én side om gangen, med pause), avissøk og utsnitt fra Nasjonalbiblioteket, JavaScript i Chrome via AppleScript (macOS), blindlesning, kirkekalender, kostnadsmåling (`agentbruk.py`, prisfiler i `scripts/priser/`), hendelses-ID-er og CSV-kontroll.
+- [Oversikt over skriptene](scripts/README.md) med beskrivelser og kjøreeksempler for arkivsøk, bildeutsnitt, håndskrift, kildekritikk, kvalitetskontroll og rapporter.
 - `CHANGELOG.md`: endringer per versjon.
 - `assets/`: eksempler på personsider og anetavle (oppdiktede personer) og en LaTeX-mal for slektsbok med A3-utbrett og omslag. Malen forventer data i `../kode` og må tilpasses.
 

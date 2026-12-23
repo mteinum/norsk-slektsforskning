@@ -81,6 +81,8 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 
 ## Verktøy (scripts/)
 
+Ved skifte, kontroller regneenheten og skill gjeld, arv, arbeid og tidligere utbetalinger før alternative lodd prøves. Se [veiledningen](references/skifteberegning.md) og `scripts/skifteberegning.py`.
+
 - `nva-merkeregister.py`, `nb-bok-sok.py` og `nb-avis-periode.py`: se «Fiskefartøy» og «Lokalhistorie» over.
 - `da-dl.sh KILDE FRA TIL [UTKAT]` henter skannede sider fra Digitalarkivet, én om gangen med pause, og stopper ved sperre. Kjør det i bakgrunnen, siden siden svarer tregt (10–25 s per bilde).
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.

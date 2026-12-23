@@ -1,0 +1,40 @@
+{
+  "tegn": [
+    {
+      "id": "a",
+      "hånd": "1",
+      "skrift": "gotisk",
+      "fasit": "T"
+    },
+    {
+      "id": "b",
+      "hånd": "1",
+      "skrift": "gotisk",
+      "fasit": "J"
+    },
+    {
+      "id": "c",
+      "hånd": "1",
+      "skrift": "gotisk"
+    }
+  ],
+  "svar": [
+    {
+      "leser": "L",
+      "id": "a",
+      "svar": "F",
+      "sikkerhet": 90
+    },
+    {
+      "leser": "L",
+      "id": "b",
+      "svar": "J",
+      "sikkerhet": 80
+    },
+    {
+      "leser": "L",
+      "id": "c",
+      "svar": "F"
+    }
+  ]
+}

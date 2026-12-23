@@ -45,7 +45,7 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
 - Still ingen ledende spørsmål: ikke spør om et bestemt ord, navn, tall eller forhold står i innførselen.
 - Bruk denne instruksen ordrett:
 
-  > Transkriber hele den markerte innførselen i vedlagte kirkebokbilde så bokstavtro som mulig.
+  > Skriv av hele den markerte teksten i det vedlagte bildet så bokstavtro som mulig.
   > Bevar original skrivemåte, tegnsetting, forkortelser og linjeskift.
   > Marker usikre bokstaver og alternative lesninger.
   > Oppgi deretter en normalisert transkripsjon på originalspråket og norsk oversettelse.

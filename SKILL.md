@@ -132,6 +132,8 @@ Ved usikre foreldreledd, sammenlign scenarier med biologiske stier og hold stefa
 
 ## Flere kilder og erfaringer
 
+På Nordkalotten, prøv navnevarianter og dokumenterte flytteledd mot to adskilte kandidater. Bevar avvik i dato, sted og familie. Se [veiledningen](references/personidentitet.md) og `scripts/personidentitet.py`.
+
 Ved flytting over grensen, bruk `scripts/navnevarianter.py` for søkeformer og manglende ledd i hver kandidats migrasjon. Se `references/nordkalotten.md`.
 
 **Personsøk, fallgruver**

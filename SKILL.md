@@ -40,6 +40,8 @@ Ved konkurrerende forklaringer, bruk `scripts/hypotesetest.py` til å velge et o
 - **Samtykke:** Avtal valgte faner og innloggede arkiver samlet for runden. Bare hovedagenten bruker disse, innenfor avtalt omfang. Krev uttrykkelig godkjenning for git push, sending, bestillinger, kjøp, nye kontoer, endringer av sikkerhetsinnstillinger og publisering av personopplysninger.
 - **Ikke gjett.** Skill mellom det som står i kilden, det du tolker, og det du ikke fant.
 - Gjengi navn, datoer og beløp nøyaktig, med myntenhet (Spd., ort, skilling). Merk usikre ord med `[?]`.
+Ved flere belegg for samme påstand, følg kildehenvisningene bakover og prøv hva som står igjen uten hvert opphav. Se [veiledningen](references/kildeavhengighet.md) og `scripts/kildeavhengighet.py`.
+
 - Oppgi kilde, folio og bildenummer, og en lenke for hvert funn. Lag et utsnitt av den avgjørende passasjen.
 - Samtidige kilder (tingbok, pantebok, kirkebok) veier tyngre enn bygdeboka. Hvis de er uenige, vis begge.
 - **Nasjonalbiblioteket:** Bokhylla-bøker kan bare leses i Norge, og kopiering er ikke tillatt. Les side for side, og last aldri ned hele boka.

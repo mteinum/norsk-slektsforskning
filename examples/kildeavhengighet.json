@@ -1,0 +1,27 @@
+{
+  "påstand": "K1",
+  "kilder": [
+    {
+      "id": "A",
+      "original": true
+    },
+    {
+      "id": "B",
+      "fra": [
+        "A"
+      ]
+    },
+    {
+      "id": "C",
+      "fra": [
+        "B"
+      ]
+    },
+    {
+      "id": "D",
+      "mulig": [
+        "C"
+      ]
+    }
+  ]
+}

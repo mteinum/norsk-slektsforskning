@@ -1,0 +1,49 @@
+{
+  "kandidater": [
+    {
+      "id": "A",
+      "felt": {
+        "navn": [
+          "Heikki",
+          "K1"
+        ],
+        "født": [
+          "1850",
+          "K2"
+        ],
+        "far": [
+          "P3",
+          "K2"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "felt": {
+        "navn": [
+          "Henrik",
+          "K3"
+        ],
+        "født": [
+          "1851",
+          "K4"
+        ]
+      }
+    }
+  ],
+  "flytting": {
+    "utflytting": {
+      "sted": "Øvingsby",
+      "kilde": "K2",
+      "kobling": "A"
+    }
+  },
+  "varianter": {
+    "gård": [
+      [
+        "Øvingsby",
+        "Harjoituskylä"
+      ]
+    ]
+  }
+}

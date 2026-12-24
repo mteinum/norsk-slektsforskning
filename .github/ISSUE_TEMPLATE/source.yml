@@ -1,0 +1,24 @@
+name: Ny arkivkilde
+description: Foreslå en kilde eller et arkiv.
+body:
+  - type: markdown
+    attributes:
+      value: Bruk oppdiktede persondata. Utelat privat informasjon og hemmeligheter. Rapporter sikkerhetsproblemer privat.
+  - type: textarea
+    id: felt1
+    attributes:
+      label: "Hvilket arkiv, hvilken serie og hvilken stabil lenke?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt2
+    attributes:
+      label: "Hva dekker kilden, og hvilke hull finnes?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt3
+    attributes:
+      label: "Hvilke tilgangsvilkår og rettigheter gjelder?"
+    validations:
+      required: true

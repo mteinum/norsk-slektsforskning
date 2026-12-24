@@ -1,0 +1,24 @@
+name: Funksjonsforslag
+description: Foreslå en forbedring av verktøyene.
+body:
+  - type: markdown
+    attributes:
+      value: Bruk oppdiktede persondata. Utelat privat informasjon og hemmeligheter. Rapporter sikkerhetsproblemer privat.
+  - type: textarea
+    id: felt1
+    attributes:
+      label: "Hvilket problem vil du løse?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt2
+    attributes:
+      label: "Hvordan bør det fungere?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt3
+    attributes:
+      label: "Hvordan kan vi teste løsningen?"
+    validations:
+      required: true

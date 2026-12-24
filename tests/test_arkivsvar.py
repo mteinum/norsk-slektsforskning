@@ -199,9 +199,11 @@ class Import(unittest.TestCase):
         self.assertFalse((self.root / "privat").exists())
 
     def test_svartyper(self):
-        for tekst, navn in zip(("Kvittering", "Foreløpig svar", "Vi kan bekrefte",
-                                "Vedlagt følger kopi", "Ingen treff", "Avslag", "Tilbud",
-                                "Vi trenger flere opplysninger", "Uklart"), svar.TYPER, strict=True):
+        tekster = ("Kvittering", "Foreløpig svar", "Vi kan bekrefte",
+                   "Vedlagt følger kopi", "Ingen treff", "Avslag", "Tilbud",
+                   "Vi trenger flere opplysninger", "Uklart")
+        self.assertEqual(len(tekster), len(svar.TYPER))
+        for tekst, navn in zip(tekster, svar.TYPER):
             self.assertEqual(svar.svartype({}, tekst, True), navn)
 
     def test_html(self):

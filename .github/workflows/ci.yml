@@ -27,6 +27,17 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: sudo apt-get update -qq && sudo apt-get install -y zsh
+      - name: Installer ImageMagick 7 for bildetestene
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38-x86_64.AppImage -o magick
+          echo "77cd33eca32b54057a507887b65587c8f30356b8816695f141cad3d9eddc7585  magick" | sha256sum -c -
+          chmod +x magick
+          ./magick --appimage-extract >/dev/null
+          mkdir bin
+          ln -s "$PWD/squashfs-root/AppRun" bin/magick
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - run: magick -version
       - run: python -m pip install Pillow reportlab
       - run: python -m unittest discover -s tests -v
 

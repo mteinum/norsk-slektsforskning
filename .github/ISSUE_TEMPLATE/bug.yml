@@ -1,0 +1,24 @@
+name: Feilrapport
+description: Meld en feil med et oppdiktet eksempel.
+body:
+  - type: markdown
+    attributes:
+      value: Bruk oppdiktede persondata. Utelat privat informasjon og hemmeligheter. Rapporter sikkerhetsproblemer privat.
+  - type: textarea
+    id: felt1
+    attributes:
+      label: "Hvordan kan feilen gjenskapes?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt2
+    attributes:
+      label: "Hva forventet du, og hva skjedde?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt3
+    attributes:
+      label: "Hvilket operativsystem, Python-versjon og commit brukte du?"
+    validations:
+      required: true

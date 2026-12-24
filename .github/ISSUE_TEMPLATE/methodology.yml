@@ -1,0 +1,24 @@
+name: Forskningsmetodikk
+description: Diskuter en endring i kildekritikk eller arbeidsmåte.
+body:
+  - type: markdown
+    attributes:
+      value: Bruk oppdiktede persondata. Utelat privat informasjon og hemmeligheter. Rapporter sikkerhetsproblemer privat.
+  - type: textarea
+    id: felt1
+    attributes:
+      label: "Hvilken regel vil du endre og hvorfor?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt2
+    attributes:
+      label: "Hva er det faglige grunnlaget?"
+    validations:
+      required: true
+  - type: textarea
+    id: felt3
+    attributes:
+      label: "Hvordan påvirkes motstrid, usikkerhet og eksisterende konklusjoner?"
+    validations:
+      required: true

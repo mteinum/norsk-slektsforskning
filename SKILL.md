@@ -246,6 +246,7 @@ Følg henvisninger til bilag og kontroller eksisterende saker før du foreslår 
 
 ## Adresser
 
+Kjør [soknekontroll](references/soknekontroll.md) på registrerte hendelser før arkivvalg. Undersøk avvik og tvetydige år manuelt.
 Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velger arkiv i Nord-Norge. Se `references/geografi.md`.
 
 - Visning: `https://media.digitalarkivet.no/view/<kilde>/<bilde>`. HTML-en inneholder `media.digitalarkivet.no/image/<uuid>`.

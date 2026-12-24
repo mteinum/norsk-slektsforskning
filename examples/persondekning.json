@@ -1,0 +1,38 @@
+[
+  {
+    "person": "P1",
+    "fra": 1740,
+    "til": 1805,
+    "sted": "Tana",
+    "fylke": "Finnmark",
+    "yrke": "fisker",
+    "typer": [
+      "kirkebok",
+      "skifte",
+      "sjeleregister"
+    ],
+    "kilder": [
+      {
+        "type": "kirkebok",
+        "kilde": "Eksempel",
+        "serie": "Dåp",
+        "spørsmål": "Foreldre",
+        "enhet": "bilde",
+        "fra": 1,
+        "til": 10,
+        "logg": [
+          [
+            1,
+            5,
+            "original"
+          ],
+          [
+            5,
+            6,
+            "transkripsjon"
+          ]
+        ]
+      }
+    ]
+  }
+]

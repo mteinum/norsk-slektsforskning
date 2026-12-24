@@ -1,0 +1,4 @@
+# Python-pakker brukt av CI og valgfrie tester.
+Pillow
+reportlab
+PyYAML==6.0.3

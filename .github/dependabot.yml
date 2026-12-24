@@ -8,6 +8,8 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: pip
-    directory: "/.github/checks"
+    directories:
+      - "/.github/checks"
+      - "/.github/security"
     schedule:
       interval: weekly

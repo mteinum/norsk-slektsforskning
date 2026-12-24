@@ -1,0 +1,64 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.11', '3.15']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y zsh
+      - run: python -m pip install Pillow reportlab
+      - run: python -m unittest discover -s tests -v
+
+  files:
+    name: Filformater og lenker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.3
+      - run: python .github/checks/files.py
+      - name: Sjekk syntaks i skallskript
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y zsh
+          git ls-files -z '*.sh' | while IFS= read -r -d '' file; do
+            case "$(head -1 "$file")" in
+              *zsh*) zsh -n "$file" ;;
+              *bash*) bash -n "$file" ;;
+              *) sh -n "$file" ;;
+            esac
+          done
+        shell: bash
+      - name: Ruff (rådgivende)
+        continue-on-error: true
+        run: |
+          python -m pip install ruff
+          ruff check --output-format=github --target-version=py39 .
+      - name: ShellCheck for Bash og sh (rådgivende)
+        continue-on-error: true
+        run: git grep -lzE '^#!.*[/ ](ba)?sh$' -- '*.sh' | xargs -0 -r shellcheck

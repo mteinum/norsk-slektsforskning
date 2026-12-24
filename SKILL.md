@@ -65,6 +65,7 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 | Bygdebok (nb.no) | Hypoteser, matr.nr. og gammelt nr., navn | Kan ta feil. Sjekk om kildelisten nevner pantebøker. |
 | **Panteregister** (realregister) | Alle tinglyste dokumenter for én eiendom | Begynn her. Bruk stedsregisteret forrest. Eiendommen kan stå under et eldre navn. |
 | Pantebok | Fulltekst av skjøter | Ordnet etter dato og ting. Mange bind 1850–1920 er **ikke skannet**. |
+| [Sjøinnrullering](references/sjoinnrullering.md) | Sjøfolk og fartstid | Bruk `scripts/sjoinnrullering.py` med distrikt og tidsrom. |
 | **Tingbok / justisprotokoll** | Liste over hva som ble tinglyst | **Reserve når panteboka mangler.** Se under «Thinglæst» → «private Documenter». |
 | Kirkebok (transkribert) | Bosted ved dåp, vielse og begravelse, forlovere, faddere | Tidfester flytting. Personsøket gir rask oversikt. |
 | [Sjeleregister](references/sjeleregister.md) | Hushold og lesekunnskap | Kjør `scripts/sjeleregister.py` med sokn og prestegjeld. Kontroller hvem listen omfatter. |

@@ -76,7 +76,7 @@ jobs:
           curl -fsSL --retry 3 https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 -o "$RUNNER_TEMP/osv"
           echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/osv"
-          "$RUNNER_TEMP/osv" scan source -r .github/workflows
+          "$RUNNER_TEMP/osv" scan source -r .
       - name: Kontroller løste Python-avhengigheter
         if: hashFiles('.github/checks/requirements.txt') != ''
         run: |

@@ -67,6 +67,7 @@ Store undersøkelser deles mellom spesialistagenter (`agents/`): norwegian-archi
 | Pantebok | Fulltekst av skjøter | Ordnet etter dato og ting. Mange bind 1850–1920 er **ikke skannet**. |
 | **Tingbok / justisprotokoll** | Liste over hva som ble tinglyst | **Reserve når panteboka mangler.** Se under «Thinglæst» → «private Documenter». |
 | Kirkebok (transkribert) | Bosted ved dåp, vielse og begravelse, forlovere, faddere | Tidfester flytting. Personsøket gir rask oversikt. |
+| [Sjeleregister](references/sjeleregister.md) | Hushold og lesekunnskap | Kjør `scripts/sjeleregister.py` med sokn og prestegjeld. Kontroller hvem listen omfatter. |
 | Folketelling | Status (f.eks. «selveier») og bosted | Kontroller dekning i 1801, 1865, 1875, 1891, 1900, 1910 og 1920. |
 
 ## Fremgangsmåte

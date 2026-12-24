@@ -2,6 +2,8 @@
 
 Gjelder `paleographer` og alle som siterer originaler.
 
+Bruk **Claude Opus 5.6** (`claude-opus-5-6`) til gotisk håndskrift. Les innførselen i sammenheng og kontroller usikre navn, datoer og beløp i egne utsnitt. Behold usikkerheten dersom avskriftene spriker. Enighet mellom lesere av samme bilde gir fortsatt bare én historisk kilde.
+
 ## Nivåer
 
 1. **Diplomatisk transkripsjon:** tegn for tegn slik det står: original staving, store og små
@@ -39,7 +41,7 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
 
 - Kjør blindlesningen **utenfor prosjektets git-repo**, i en egen mappe med bare paleograf-agenten, lokale kopier av
   `transcription.md` og `research-protocol.md`, og bildet. Eksempel:
-  `cd BLINDMAPPE && claude -p --agent paleographer --allowedTools Read --output-format json "<instruks>"`.
+  `cd BLINDMAPPE && claude -p --agent paleographer --model claude-opus-5-6 --allowedTools Read --output-format json "<instruks>"`.
 - Gi bildene nøytrale navn: `bilde.jpg` (hele siden eller oppslaget, innførselen markert med ramme) og
   `bilde-utsnitt.jpg` (forstørret). Ingen stedsnavn, år eller personnavn i filnavn, mappenavn eller instruks.
 - Still ingen ledende spørsmål: ikke spør om et bestemt ord, navn, tall eller forhold står i innførselen.
@@ -64,7 +66,7 @@ Erfaring (desember 2026): paleografer startet i prosjektmappa fikk git-statusen 
    steder, datoer og hypoteser lagres bare i en fasitmappe med tilfeldig navn og brukes bare til lekkasjekontroll.
 2. `kontroller MAPPE` (gratis): lekkasjer i filnavn, instruks, systemprompt og metadata; git eller CLAUDE.md oppover;
    termer i brukerens CLAUDE.md og auto memory. Melder isolasjonsnivå og blindhetsgrad.
-3. `les MAPPE` viser nøyaktige kommandoer (tørrkjøring). `--kjor` kjører betalt, én leser om gangen, bare etter bestått
+3. `les MAPPE` viser kommandoene for Claude Opus 5.6 (tørrkjøring). `--kjor` kjører betalt, én leser om gangen, bare etter bestått
    kontroll, med `--max-budget-usd` og `--max-turns`. Kostnad hentes med `agentbruk.py`.
 4. `sammenlign MAPPE`: original per leser, ordnivå-avvik (navn, dato/tall, forkortelser), usikre ord, leserens egen
    `blind: ja/nei`, verktøyets blindhetsgrad, SHA-256 av originalen og kostnad. Ingen prosent og ingen flertallsfasit.

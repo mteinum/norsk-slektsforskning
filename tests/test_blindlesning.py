@@ -36,7 +36,7 @@ with open(os.environ["SIM_LOGG"], "a") as f:
 tekst = json.load(open(os.environ["SIM_SVAR"]))[nr]
 print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "num_turns": 2, "result": tekst, "total_cost_usd": 0.25,
   "usage": {{"input_tokens": 100, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 50}},
-  "modelUsage": {{"claude-opus-5-5": {{"inputTokens": 100, "outputTokens": 50, "cacheReadInputTokens": 0, "cacheCreationInputTokens": 0, "costUSD": 0.25}}}}}}))
+  "modelUsage": {{sys.argv[sys.argv.index("--model") + 1]: {{"inputTokens": 100, "outputTokens": 50, "cacheReadInputTokens": 0, "cacheCreationInputTokens": 0, "costUSD": 0.25}}}}}}))
 """
 
 
@@ -231,6 +231,7 @@ class Les(Basis):
             kode, o, f = kjor("les", self.ut)
         self.assertEqual(kode, 0)
         self.assertIn("--bare --system-prompt-file systemprompt.md", o)
+        self.assertEqual(o.count("--model claude-opus-5-6"), 2)
         self.assertNotIn("--disable-slash-commands", o)
         self.assertIn("API-fakturering", o)
         self.assertFalse(os.path.exists(os.path.join(B._fasit(self.ut), "svar-1.json")))
@@ -244,6 +245,9 @@ class Les(Basis):
             self.assertTrue(os.path.isfile(os.path.join(B._fasit(self.ut), f"svar-{n}.json")))
             self.assertFalse(os.path.exists(os.path.join(self.ut, f"lesning-{n}", f"svar-{n}.json")))
         loggs = [json.loads(l) for l in B._lesfil(self.logg).splitlines()]
+        for row in loggs:
+            argv = row["argv"]
+            self.assertEqual(argv[argv.index("--model") + 1], "claude-opus-5-6")
         self.assertEqual([os.path.basename(l["cwd"]) for l in loggs], ["lesning-1", "lesning-2"])
         self.assertNotEqual(os.path.dirname(loggs[0]["cwd"]), os.path.dirname(loggs[1]["cwd"]))
         self.assertTrue(all(not os.path.exists(row["cwd"]) for row in loggs))
@@ -252,6 +256,17 @@ class Les(Basis):
         bruk = B._lesjson(os.path.join(B._fasit(self.ut), "bruk.json"))
         self.assertEqual([f["rapportert_usd"] for f in bruk["filer"]], [0.25, 0.25])
         self.assertIn("Kostnad", o)
+
+    def test_manglende_modellpris_gir_ikke_null_dollar(self):
+        self.forbered(1)
+        sk = self.sim({"1": "blind: ja\nDiplomatisk transkripsjon\nfoo"})
+        kode, o, f = kjor("les", self.ut, "--modell", "claude-uten-pris", "--claude-bin", sk, "--kjor")
+        self.assertEqual(kode, 0, o + f)
+        self.assertIn("Listeprisestimatet er ukjent", o)
+        d = B.sammenlign_data(self.ut)
+        self.assertEqual(d["kostnad_sum_usd"]["rapportert"], 0.25)
+        self.assertIsNone(d["kostnad_sum_usd"]["listepris_estimat"])
+        self.assertIn("Listeprisestimatet er ukjent", B.markdown(d))
 
     def test_nekter_ved_lekkasje(self):
         self.forbered(1)

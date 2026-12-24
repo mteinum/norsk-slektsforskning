@@ -57,7 +57,10 @@ class Definisjoner(unittest.TestCase):
         for navn, t in agenter().items():
             felt, body = frontmatter(t)
             self.assertLessEqual(set(felt), FELT, navn)
-            self.assertIn(felt["model"], MODELLER, navn)
+            if navn == "paleographer":
+                self.assertEqual(felt["model"], "claude-opus-5-6")
+            else:
+                self.assertIn(felt["model"], MODELLER, navn)
             if "color" in felt:
                 self.assertIn(felt["color"], FARGER, navn)
             self.assertRegex(felt["name"], r"^[a-z][a-z-]+$")

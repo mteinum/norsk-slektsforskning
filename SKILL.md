@@ -92,7 +92,7 @@ Ved skifte, kontroller regneenheten og skill gjeld, arv, arbeid og tidligere utb
 - `da-full.sh KILDE BILDE UT.jpg` henter én side i full oppløsning, til utsnitt av den avgjørende passasjen.
 - `da-person.sh "fornavn" "etternavn" FRA TIL [regex]` søker i de transkriberte kirkebøkene.
 - `da-q.sh "param=…&param=…"` søker også i folketellingene, med lenker til `/en/census/person/`. Nyttige felter er `firstname`, `lastname`, `birth_year_from`/`to`, `birth_place`, `domicile`, `event_year_from`/`to` og `related_first_name`. `birth_date` og jokertegn virker ikke. **Viktig:** søket viser bare de første treffene på landsbasis. Bruk derfor alltid fylkesfilter `c%5B%5D=18` (Nordland), `19` (Troms) eller `20` (Finnmark), kildetype `sc%5B%5D=kb` (kirkebøker) eller `ft` (folketellinger) og rolle `roles%5B%5D=barn`, `brudgom` eller `brur`. Da kommer de lokale treffene fram. I treff med fødselsdato kan du søke etter selve datoen med grep, for eksempel `1846-09-09`. En husstand finner du ved å åpne personlenken og lese «Residents».
-- I Codex bruker du `blindlesning.py codex MAPPE` etter forberedelse. Se `references/codex.md` før modellkall.
+- Ved gotisk håndskrift bruker du `blindlesning.py les MAPPE` med Claude Opus 5.6, også fra Codex. For en separat Codex-lesning bruker du `blindlesning.py codex MAPPE` i en egen lesemappe. Se `references/codex.md` før modellkall.
 - `blindlesning.py forbered|kontroller|codex|les|sammenlign`: isolerte blindlesninger av en avgjørende innførsel (nøytrale filer utenfor git, lekkasjekontroll, tørrkjøring som standard, ordnivå-sammenligning). Se `references/transcription.md`.
 - `kirkekalender.py ÅR "BETEGNELSE"` / `--dato ÅÅÅÅ-MM-DD` / `--aar ÅR --hele-aaret` / `--json`: dansk-norske kirkelige betegnelser til dato (juliansk til 1700, påskeregel 1700–1775, helligdagsreformen 1770, store bededag). Regn aldri om en kirkeårsoverskrift fra minnet. Se `references/kirkekalender.md`.
 - `agentbruk.py --session ØKT-ID`: kostnad for en hel Claude Code-økt (hovedagent, underagenter, `--tilknyttet` isolerte kjøringer). Se `references/costs-and-token-usage.md`.
@@ -253,6 +253,8 @@ Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velge
 - NB, sidebilde (fra nettleserøkta): `https://www.nb.no/services/image/resolver/URN:NBN:no-nb_digibok_<nr>_<NNNN>/full/0,1800/0/native.jpg`. Bildefilnummeret er ofte to høyere enn trykt sidetall.
 
 ## Gotisk håndskrift, ordliste
+
+Bruk Claude Opus 5.6 (`claude-opus-5-6`) til å lese gotisk håndskrift. Hvis modellen er utilgjengelig eller bildet ikke kan deles med Claude, oppgi hindringen før du vurderer en annen leser. Ved avgjørende lesninger følger du kravene til [uavhengig blindlesning](references/transcription.md). Kontroller navn, datoer og beløp mot originalbildet.
 
 Ved usikker skrift, bruk nøytrale utsnitt og kjente kontrolltegn fra samme hånd. Skill lesernes treffsikkerhet fra deres egen sikkerhet. Se [veiledningen](references/skriftproeve.md) og `scripts/skriftproeve.py`.
 

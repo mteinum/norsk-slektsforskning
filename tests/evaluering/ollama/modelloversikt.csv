@@ -1,0 +1,14 @@
+modell,drift,dåp_tegnfeil_prosent,dåp_fornavn_av_6,utdrag_tegnfeil_prosent,utdrag_fornavn_av_21,utdrag_datouttrykk_av_3,småfelt_riktige_av_12,småfelt_fornavn_av_9,dåp_status,utdrag_status,bilder_per_kall_utdrag,bilder_per_kall_småfelt
+Claude Opus 5.6,Sky,8.1,6,5.1,17,1,9,9,besvart,besvart,7,12
+GPT-6.2-Sol,Sky,14.2,4,14.1,15,2,10,9,besvart,besvart,7,12
+GPT-6.3-Astra,Sky,17.3,4,25.0,11,1,7,7,besvart,besvart,7,12
+GPT-6.1-Terra,Sky,21.8,4,,0,0,4,6,besvart,tomme svar,7,12
+GPT-6.2-Astra,Sky,23.9,4,36.2,6,0,8,8,besvart,besvart,7,12
+GPT-6-Astra,Sky,36.5,4,,0,0,6,7,besvart,tomme svar,7,12
+GPT-6.1-Sol,Sky,44.2,2,,0,0,5,6,besvart,tomme svar,7,12
+Qwen 3.5 4B,Lokal,50.8,2,57.6,6,0,2,4,besvart,besvart,1,1
+GPT-5.6-Luna,Sky,58.9,1,,0,0,1,3,besvart,tomme svar,7,12
+GPT-6-Luna,Sky,73.6,0,98.1,0,0,0,1,besvart,besvart,7,12
+Tesseract norsk (OCR),Lokal,87.8,0,84.6,0,0,0,0,besvart,besvart,1,1
+Gemma 4 12B,Lokal,94.4,0,168.6,1,0,3,5,besvart,besvart,1,1
+GPT-6-Sol,Sky,,,,0,0,4,4,avsto,tomme svar,7,12

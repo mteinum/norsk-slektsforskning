@@ -3,7 +3,7 @@
 
   blindlesning.py forbered --bilde FIL [--utsnitt x0,y0,x1,y1] [--antall N] [--ut MAPPE] [--forventet-fil FIL]
   blindlesning.py kontroller MAPPE [--isolasjon auto|streng|standard]
-  blindlesning.py les MAPPE [--modell opus] [--maks-usd 1.0] [--maks-runder 8] [--isolasjon auto|streng|standard]
+  blindlesning.py les MAPPE [--modell claude-opus-5-6] [--maks-usd 1.0] [--maks-runder 8] [--isolasjon auto|streng|standard]
                             [--claude-bin claude] [--kjor]
   blindlesning.py sammenlign MAPPE [--format markdown|json]
 
@@ -67,6 +67,7 @@ Begrensninger (les dette):
 import argparse, datetime, difflib, glob, hashlib, json, os, re, shutil, shlex, subprocess, sys, tempfile, unicodedata
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PALEOGRAF_MODELL = "claude-opus-5-6"
 BILDEFILER = ["bilde.jpg", "bilde-utsnitt.jpg", "bilde-utsnitt-2x.jpg", "bilde-kontrast.jpg"]
 REFERANSER = ["transcription.md"]   # research-protocol.md utelates: genealogiske eksempler og hypoteser kan påvirke lesningen
 VERKTOYTEKSTER = set(REFERANSER) | {"instruks.txt", "systemprompt.md"}
@@ -581,14 +582,14 @@ def les_codex(mappe, kjor=False):
     return 0
 
 
-def les(mappe, modell="opus", maks_usd=1.0, maks_runder=8, isolasjon="auto", claude_bin="claude", kjor=False):
+def les(mappe, modell=PALEOGRAF_MODELL, maks_usd=1.0, maks_runder=8, isolasjon="auto", claude_bin="claude", kjor=False):
     mappe = os.path.abspath(mappe)
     k = kontroll(mappe, isolasjon)
     m = _manifest(mappe)
     kommando = bygg_kommando(claude_bin, k["isolasjon"], modell, maks_usd, maks_runder)
     n = len(m["lesere"])
     print(f"Isolasjon: {k['isolasjon']}; modell: {modell}; {n} lesninger; maks {maks_usd:g} USD og {maks_runder} runder per lesning")
-    print(f"Øvre kostnadsgrense: {n * maks_usd:g} USD (typisk ca. 0,3 USD per lesning med Opus, jf. TODO.md). "
+    print(f"Øvre kostnadsgrense: {n * maks_usd:g} USD. "
           "Prompten sendes på stdin fra instruks.txt.")
     if k["isolasjon"] == "streng":
         print("Merk: --bare bruker ANTHROPIC_API_KEY (API-fakturering), ikke abonnementsinnlogging.")
@@ -642,11 +643,20 @@ def les(mappe, modell="opus", maks_usd=1.0, maks_runder=8, isolasjon="auto", cla
         print(f"advarsel: agentbruk.py feilet: {feil}", file=sys.stderr)
     else:
         _skrivjson(os.path.join(_fasit(mappe), "bruk.json"), bruk)
-        s = bruk["sum"]["kjent_delsum_usd"]
         rap = [f["rapportert_usd"] for f in bruk["filer"]]
-        print("Kostnad: rapportert " + (f"{sum(rap):.3f} USD" if all(r is not None for r in rap) else "ukjent")
-              + f"; listeprisestimat fra tokens (agentbruk.py) {s['lav']:.3f}–{s['høy']:.3f} USD")
+        rapportert = f"{sum(rap):.3f} USD" if all(r is not None for r in rap) else "ukjent"
+        print(f"Kostnad rapportert av Claude Code er {rapportert}. {_listepristekst(_listepris(bruk))}")
     return 0
+
+
+def _listepris(bruk):
+    return bruk["sum"]["kjent_delsum_usd"] if bruk["sum"]["fullstendig"] else None
+
+
+def _listepristekst(estimat):
+    if estimat is None:
+        return "Listeprisestimatet er ukjent fordi pris- eller bruksdata mangler."
+    return f"Anslått listepris er {estimat['lav']:.3f}–{estimat['høy']:.3f} USD."
 
 
 # ---------------------------------------------------------------- sammenlign
@@ -807,7 +817,7 @@ def sammenlign_data(mappe):
                         {"blindhetsgrad": grad},
             "lesere": lesere, "par": par, "kostnad_per_lesning": kost,
             "kostnad_sum_usd": ({"rapportert": (sum(c["rapportert_usd"] for c in kost.values()) if kost and all(c["rapportert_usd"] is not None for c in kost.values()) else None),
-                                 "listepris_estimat": bruk["sum"]["kjent_delsum_usd"]} if bruk else None), "kostnadsfeil": feil or None}
+                                 "listepris_estimat": _listepris(bruk)} if bruk else None), "kostnadsfeil": feil or None}
 
 
 def markdown(d):
@@ -866,9 +876,7 @@ def markdown(d):
     if d["kostnad_sum_usd"]:
         s = d["kostnad_sum_usd"]
         rap = "ukjent" if s["rapportert"] is None else f"{s['rapportert']:.3f} USD"
-        e = s["listepris_estimat"]
-        L.append(f"Samlet rapportert av claude (total_cost_usd): {rap}. Estimat etter listepris fra tokens (agentbruk.py): "
-                 f"{e['lav']:.3f}–{e['høy']:.3f} USD.")
+        L.append(f"Samlet kostnad rapportert av Claude Code er {rap}. {_listepristekst(s['listepris_estimat'])}")
     else:
         L.append(f"Ingen kostnad tilgjengelig{(' (' + d['kostnadsfeil'] + ')') if d['kostnadsfeil'] else ''}.")
     return "\n".join(L) + "\n"
@@ -893,7 +901,7 @@ def main(argv=None):
     cx.add_argument("--kjor", action="store_true")
     r = s.add_parser("les")
     r.add_argument("mappe")
-    r.add_argument("--modell", default="opus")
+    r.add_argument("--modell", default=PALEOGRAF_MODELL, help="Claude-modell (standard %(default)s)")
     r.add_argument("--maks-usd", type=float, default=1.0)
     r.add_argument("--maks-runder", type=int, default=8)
     r.add_argument("--isolasjon", choices=["auto", "streng", "standard"], default="auto")

@@ -225,7 +225,7 @@ flowchart TD
 
 Dette er én mulig arbeidsflyt. Claude i hovedsamtalen er forskningsleder og samler svarene. Til en enkel oppgave holder det ofte med én agent. Hvert ekstra oppdrag bruker av Claude-kvoten din eller koster penger ved API-bruk.
 
-Ved vanskelig håndskrift kan du be om to **blindlesninger**. Gi begge paleografene samme bilde med et nøytralt filnavn, uten å røpe forventet navn eller tidligere lesning. To lesninger kan avdekke en feiltolkning. De teller fortsatt som én historisk kilde.
+Bruk **Claude Opus 5.6** til gotisk håndskrift, [også når du arbeider i Codex](references/codex.md#gotisk-håndskrift-fra-codex). Ved vanskelig eller avgjørende håndskrift skal to paleografer gjøre uavhengige **blindlesninger**. Gi begge samme bilde med et nøytralt filnavn, uten å røpe forventet navn eller tidligere lesning. To lesninger kan avdekke en feiltolkning. De teller fortsatt som én historisk kilde.
 
 ### Når du har lite igjen av Claude-kvoten
 
@@ -251,7 +251,7 @@ Navnene i tabellen er de du kan bruke i samtalen. Klikk på et navn for å lese 
 | Hvordan kan jeg rekonstruere en søskenflokk eller kandidatfamilie? | [`family-reconstructor`](agents/family-reconstructor.md) | Sonnet |
 | Hva kan et fangekort fortelle om dommen og soningstiden? | [`war-historian`](agents/war-historian.md) | Opus |
 | Gjengir to aviser den samme dødsannonsen eller reportasjen? | [`newspaper-researcher`](agents/newspaper-researcher.md) | Sonnet |
-| Hva står det i den håndskrevne merknaden i margen? | [`paleographer`](agents/paleographer.md) | Opus |
+| Hva står det i den håndskrevne merknaden i margen? | [`paleographer`](agents/paleographer.md) | Opus 5.6 |
 | Er brudgommen i kirkeboka den samme personen som i folketellingen? | [`genealogist`](agents/genealogist.md) | Opus |
 | Hvilken gård er dette, og hvilket sogn lå den i den gangen? | [`historical-geographer`](agents/historical-geographer.md) | Sonnet |
 | Hva kan fotografens stempel, klærne og bygningene si om når bildet ble tatt? | [`photo-historian`](agents/photo-historian.md) | Sonnet |

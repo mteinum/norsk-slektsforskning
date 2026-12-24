@@ -51,6 +51,24 @@ Claude. Ikke kjør agentbruk.py på Codex-logger eller blindlesning.py les --kjo
 som del av Codex-oppsettet. Registrer oppslag og gjenstående arbeid i status.
 Bruk separat, uavhengig leser ved krav om blindlesning.
 
+## Gotisk håndskrift fra Codex
+
+Bruk Claude Opus 5.6 via Claude Code til gotisk håndskrift. Codex-rollen
+`paleographer` arver øktens modell. Start derfor lesningen med `les` fra
+forskningslederens økt. Bruk bare bilder som kan deles med Claude. Oppgi
+hindringen hvis modellen eller tilgangen mangler.
+
+Velg en ny mappe utenfor Git som `LES`. Kontroller modell, isolasjon og
+kostnadsgrense i tørrkjøringen. `--kjor` sender bildene til Claude og kan
+bruke abonnementskvote eller API-kreditt.
+
+```sh
+python3 "$S/blindlesning.py" forbered --bilde side.jpg --utsnitt 50,60,250,160 --antall 2 --ut "$LES"
+python3 "$S/blindlesning.py" les "$LES" --modell claude-opus-5-6
+python3 "$S/blindlesning.py" les "$LES" --modell claude-opus-5-6 --kjor
+python3 "$S/blindlesning.py" sammenlign "$LES"
+```
+
 ## Separat lesning med lokal Codex CLI
 
 Bruk bare bilder som kan sendes til modellen. Krever ImageMagick og en innlogget

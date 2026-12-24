@@ -21,8 +21,9 @@ code.claude.com/docs/en/sub-agents (desember 2026).
   slik at e-post-, dokument- og kalenderkoblinger i økten ikke blir tilgjengelige for fagagentene.
   (Kontrollert: agentene lastes og rapporterer bare verktøyene i lista. At jokertegnet faktisk sperrer
   hver MCP-server, er ikke verifisert uavhengig.)
-- **Modell:** `model:` bruker alias (`sonnet`, `opus`, `haiku`, `inherit`), ikke versjonsnummer. Endre
-  aliaset i fila, eller overstyr alt med `CLAUDE_CODE_SUBAGENT_MODEL`.
+- **Modellvalg.** Paleografen bruker den [fulle modell-ID-en](https://code.claude.com/docs/en/sub-agents#choose-a-model)
+  `claude-opus-5-6` for å beholde samme versjon ved lesing av gotisk håndskrift.
+  De øvrige rollene bruker modellaliaser.
 
 ## Agentene
 
@@ -33,7 +34,7 @@ code.claude.com/docs/en/sub-agents (desember 2026).
 | finnish-archivist | sonnet | samme | finske sogn, Astia, HisKi, SSHY, rippikirjat og flytting | avgjørende håndskrift og endelig identitetsvurdering |
 | war-historian | opus | samme | tapsmeldinger, fangearkiver, domstoler, krigsdagbøker | å tilskrive personer kamphandlinger uten kilde |
 | newspaper-researcher | sonnet | samme | NB-aviser, annonser, felles opphav | bøker med NB-tilgang |
-| paleographer | opus | Read, Bash, Write | diplomatisk transkripsjon, blindlesning | søk, identitetsvurdering |
+| paleographer | claude-opus-5-6 | Read | diplomatisk transkripsjon, blindlesning | søk, identitetsvurdering |
 | family-reconstructor | sonnet | Read | søsken, barnetall og kandidatfamilier | nye kildesøk og avgjørelser om aner |
 | genealogist | opus | Read, Grep, Glob, Bash, Write | identitet, husstander, FAN, motstrid | store arkivsøk |
 | historical-geographer | sonnet | Read, Grep, Glob, Bash, Write, WebFetch, WebSearch | steder, eiendom, grenser, GeoJSON | personidentifikasjon |
@@ -121,8 +122,8 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
   Agentenes transkripsjoner lagres som `agent-<id>.jsonl` og inneholder tokentall per svar.
 - **Spar tokens:** korte oppdrag; gi stier, ikke innhold; la agenten lese bare protokollen og 1–3
   referanser; ikke la flere agenter lese hele forskningsarkivet; bruk cache i stedet for ny henting.
-- **Modellvalg:** sonnet for søk, aviser, kart, redigering og kode; opus for håndskrift, identitet,
-  motstrid, krigshistorisk bevisføring og fagfellevurdering.
+- **Modellvalg.** Bruk Sonnet for søk, aviser, kart, redigering og kode. Bruk Opus 5.6 for gotisk
+  håndskrift og Opus for identitet, motstrid, krigshistorisk bevisføring og fagfellevurdering.
 
 ## Arbeidsprofiler og ressursbruk
 

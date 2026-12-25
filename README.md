@@ -231,6 +231,38 @@ grep -rhoE --include='*.md' --include='settings*.json' '/[^ "`]*/norsk-slektsfor
 
 Ser du flere stier, installer agentene fra skillmappa du vil beholde. Kjør deretter `installer-tillatelser.py` fra samme mappe, [som beskrevet over](#færre-godkjenninger-i-ett-prosjekt-valgfritt). Gamle regler fjernes ikke automatisk. Fjern dem med `/permissions`. Tillatelsene dekker ikke alle skript agentene kan bruke, så Claude kan fortsatt spørre, for eksempel før `kvalitetskontroll.py`.
 
+### Vis en meny i prosjektmappa (valgfritt)
+
+Kommandoen [`slekt`](bin/slekt) viser hva du kan gjøre, og starter Claude med riktig modell.
+
+| Kommando | Hva den gjør |
+|---|---|
+| `slekt` | Viser menyen. |
+| `slekt status` | Viser gren, siste statusfil og resultatet av datakontrollen. Bruker ikke kvote. |
+| `slekt start` | Starter Claude med Sonnet. |
+| `slekt forslag` | Starter Claude med Sonnet, leser siste statusfil og foreslår tre oppslag. Du velger før søket starter. |
+| `slekt opus` | Starter Claude med Opus når motstrid eller identitet skal avgjøres. |
+
+Med [direnv](https://direnv.net/) får du menyen automatisk når du går inn i prosjektmappa. Installer det med `brew install direnv`, og legg denne linjen nederst i `~/.zshrc`. Åpne deretter et nytt terminalvindu.
+
+```sh
+eval "$(direnv hook zsh)"
+```
+
+Kjør så dette én gang i prosjektmappa. Har du en `.envrc` fra før, blir linjene lagt til nederst.
+
+```sh
+cat >> .envrc <<'SLUTT'
+PATH_add "$HOME/.claude/skills/norsk-slektsforskning/bin"
+if has slekt; then slekt; fi
+SLUTT
+direnv allow
+```
+
+`.envrc` kjører kode når du går inn i mappa. Derfor må du godkjenne den med `direnv allow` i hvert arbeidstre, og på nytt når den endres. `slekt status` kjører koden i `kode/personer.py`, så bruk den bare i prosjekter du stoler på.
+
+Uten direnv kan du kjøre `~/.claude/skills/norsk-slektsforskning/bin/slekt` direkte.
+
 ### Prøv ditt første oppdrag
 
 Lim inn teksten under **i samtalen med Claude**. Du trenger ingen egne slektsdata eller arkivkonto for å prøve.

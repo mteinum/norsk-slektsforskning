@@ -1,19 +1,32 @@
 #!/bin/zsh
-# Meny, lokal status og oppstart av Claude Code for et slektsprosjekt.
-# Bruk: slekt [hjelp | status | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]]
-# hjelp og status gjør ingen modellkall. status kjører Python-koden i kode/personer.py.
+# Meny, lokale kontroller og oppstart av Claude Code for et slektsprosjekt.
+# Bruk: slekt [hjelp | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]
+#              | status | kontroll [VALG ...] | bestillinger [STATUS] | avslutt [REGISTER.json]
+#              | kostnad [ØKT-ID] [VALG ...] | agenter [plan] | oppdater]
+# Bare start, forslag og opus gjør modellkall. status, kontroll og avslutt kjører Python-koden
+# i kode/personer.py. oppdater kjører git pull --ff-only i skillmappa.
 set -eu
-skript=${0:A:h:h}/scripts
+skill=${0:A:h:h}
+skript=$skill/scripts
 rot=$(git rev-parse --show-toplevel 2>/dev/null) || rot=$PWD
+bestillinger=forskning/arkivbestillinger.csv
 
 meny() {
   print -r -- "
   Slektsprosjekt: ${rot:t}
 
-  slekt start      Start Claude med Sonnet
-  slekt forslag    Start med Sonnet og få forslag til neste oppslag
-  slekt opus       Start med Opus når motstrid eller identitet skal avgjøres
-  slekt status     Siste status og datakontroll, uten å bruke kvote
+  slekt start         Start Claude med Sonnet
+  slekt forslag       Start med Sonnet og få forslag til neste oppslag
+  slekt opus          Start med Opus når motstrid eller identitet skal avgjøres
+
+  Uten å bruke kvote:
+  slekt status        Siste status og datakontroll
+  slekt kontroll      Full datakontroll av kode/personer.py
+  slekt bestillinger  Arkivbestillinger og kontroll av registeret
+  slekt avslutt       Kontroller før runden avsluttes
+  slekt kostnad       Tokenbruk og anslått kostnad for siste økt
+  slekt agenter       Installer eller oppdater agentene i prosjektet
+  slekt oppdater      Hent siste versjon av skillen og oppdater agentene
 "
 }
 
@@ -33,25 +46,96 @@ siste_status() {
   fi
 }
 
+gren() {
+  if git rev-parse --git-dir >/dev/null 2>&1; then
+    local endret=(${(f)"$(git status --short)"})
+    print -r -- "Gren:         $(git branch --show-current) ($#endret endrede eller nye filer)"
+  fi
+}
+
 valg=${1:-hjelp}
 if (( $# )); then shift; fi
 case $valg in
   hjelp|-h|--help) meny ;;
   status)
     prosjekt
-    if git rev-parse --git-dir >/dev/null 2>&1; then
-      endret=(${(f)"$(git status --short)"})
-      print -r -- "Gren:         $(git branch --show-current) ($#endret endrede eller nye filer)"
-    fi
+    gren
     fil=$(siste_status)
     print -r -- "Siste status: ${fil:-ingen funnet}"
     if [[ -f kode/personer.py ]]; then
       if svar=$(python3 "$skript/kvalitetskontroll.py" 2>&1); then
         print -r -- "Datakontroll: ${svar%%$'\n'*}"
       else
-        print -r -- "Datakontroll: feilet. Kjør kvalitetskontroll.py for detaljer."
+        print -r -- "Datakontroll: feilet. Kjør slekt kontroll for detaljer."
       fi
     fi ;;
+  kontroll)
+    prosjekt
+    [[ -f kode/personer.py ]] || feil "kode/personer.py finnes ikke. Ingenting å kontrollere."
+    exec python3 "$skript/kvalitetskontroll.py" "$@" ;;
+  bestillinger)
+    prosjekt
+    [[ -f $bestillinger ]] || feil "$bestillinger finnes ikke. Opprett den med arkivbestilling.py $bestillinger init."
+    python3 "$skript/arkivbestilling.py" "$bestillinger" list "$@"
+    exec python3 "$skript/arkivbestilling.py" "$bestillinger" check ;;
+  avslutt)
+    prosjekt
+    (( $# <= 1 )) || feil "bruk: slekt avslutt [REGISTER.json]"
+    feilet=0
+    gren
+    if [[ -f kode/personer.py ]]; then
+      print -r -- "== Datakontroll (streng)"
+      python3 "$skript/kvalitetskontroll.py" --streng || feilet=$((feilet + 1))
+    else
+      print -r -- "Datakontroll: hoppet over, kode/personer.py finnes ikke"
+    fi
+    if [[ -f $bestillinger ]]; then
+      print -r -- "== Arkivbestillinger"
+      python3 "$skript/arkivbestilling.py" "$bestillinger" check || feilet=$((feilet + 1))
+    fi
+    if (( $# )); then
+      print -r -- "== Forskningsstatus"
+      python3 "$skript/forskningsstatus.py" --modus avslutt --prosjekt . "$1" || feilet=$((feilet + 1))
+    fi
+    if (( feilet )); then
+      print -ru2 -- "$feilet kontroll(er) feilet. Rett dem før runden avsluttes."
+      exit 1
+    fi
+    print -r -- "Kontrollene er bestått." ;;
+  kostnad)
+    prosjekt
+    if (( $# )) && [[ $1 != -* ]]; then
+      okt=$1; shift
+    else
+      # Claude Code lagrer øktene under prosjektstien med alle andre tegn enn bokstaver og tall byttet til -.
+      okter=(${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${rot//[^A-Za-z0-9]/-}/*.jsonl(N.om))
+      (( $#okter )) || feil "fant ingen Claude Code-økter for $rot"
+      okt=${okter[1]:t:r}
+      print -r -- "Siste økt: $okt"
+    fi
+    exec python3 "$skript/agentbruk.py" --session "$okt" "$@" ;;
+  agenter)
+    prosjekt
+    handling=${1:-install}
+    [[ $handling == (plan|install) ]] || feil "bruk: slekt agenter [plan]"
+    exec python3 "$skript/installer-agenter.py" "$handling" --prosjekt . ;;
+  oppdater)
+    prosjekt
+    [[ $(git -C "$skill" rev-parse --show-toplevel 2>/dev/null) == $skill ]] \
+      || feil "$skill er ikke en Git-klon. Oppdater skillen manuelt."
+    skillgren=$(git -C "$skill" branch --show-current)
+    [[ $skillgren == main ]] || feil "skillmappa $skill står på ${skillgren:-en løsrevet commit}, ikke main. Oppdaterer ikke."
+    [[ -z $(git -C "$skill" status --porcelain) ]] || feil "skillmappa $skill har lokale endringer. Oppdaterer ikke."
+    fra=$(git -C "$skill" rev-parse HEAD)
+    git -C "$skill" pull --ff-only -q || feil "git pull --ff-only feilet i $skill" 1
+    etter=$(git -C "$skill" rev-parse HEAD)
+    if [[ $fra == $etter ]]; then
+      print -r -- "Skillen er allerede oppdatert ($(git -C "$skill" log -1 --format=%h))."
+    else
+      print -r -- "Nye endringer i skillen:"
+      git -C "$skill" log --oneline "$fra..$etter"
+    fi
+    exec python3 "$skript/installer-agenter.py" install --prosjekt . ;;
   start)
     prosjekt
     exec "$skript/arkivrunde.sh" . "$@" ;;

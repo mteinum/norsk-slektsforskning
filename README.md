@@ -276,10 +276,18 @@ Kommandoen [`slekt`](bin/slekt) viser hva du kan gjøre, og starter Claude med r
 | Kommando | Hva den gjør |
 |---|---|
 | `slekt` | Viser menyen. |
-| `slekt status` | Viser gren, siste statusfil og resultatet av datakontrollen. Bruker ikke kvote. |
 | `slekt start` | Starter Claude med Sonnet. |
 | `slekt forslag` | Starter Claude med Sonnet, leser siste statusfil og foreslår tre oppslag. Du velger før søket starter. |
 | `slekt opus` | Starter Claude med Opus når motstrid eller identitet skal avgjøres. |
+| `slekt status` | Viser gren, siste statusfil og resultatet av datakontrollen. Bruker ikke kvote. |
+| `slekt kontroll` | Kjører hele datakontrollen av `kode/personer.py`. Med `--streng` gir også avvik og funn som krever manuell vurdering returkode 1. |
+| `slekt bestillinger` | Viser arkivbestillingene i `forskning/arkivbestillinger.csv` og kontrollerer registeret. Oppgi en status, for eksempel `Sendt`, for å vise bare de bestillingene. |
+| `slekt avslutt` | Kjører streng datakontroll og kontroll av bestillingsregisteret før du avslutter en runde. Oppgi et forskningsregister, for eksempel `slekt avslutt forskning/register.json`, for også å sjekke uavklarte vurderinger. Returnerer 1 hvis en kontroll feiler. |
+| `slekt kostnad` | Viser tokenbruk og anslått kostnad for siste Claude Code-økt i prosjektet. Oppgi en økt-ID for å velge en annen økt. |
+| `slekt agenter` | Installerer eller oppdaterer agentene i `.claude/agents/` i prosjektroten. `slekt agenter plan` viser hva som vil skje, uten å endre filer. Lokalt tilpassede agenter overskrives ikke. |
+| `slekt oppdater` | Henter siste versjon av skillen med `git pull --ff-only` og oppdaterer agentene. Stopper hvis skillmappa ikke står på `main` eller har lokale endringer. |
+
+Bare `start`, `forslag` og `opus` bruker kvote. `status`, `kontroll` og `avslutt` kjører koden i `kode/personer.py`.
 
 Med [direnv](https://direnv.net/) får du menyen automatisk når du går inn i prosjektmappa. Installer det med `brew install direnv`, og legg denne linjen nederst i `~/.zshrc`. Åpne deretter et nytt terminalvindu.
 

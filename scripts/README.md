@@ -174,7 +174,7 @@ python3 "$S/kvalitetskontroll.py" --personer eksport.json --format json
 | Skript | Bruk |
 | --- | --- |
 | [arkivrunde.sh](arkivrunde.sh) | Starter Claude Code med [Sonnet i hovedøkta](../references/agent-workflows.md#modellvalg-ved-delegering). Tar `[PROSJEKT [CLAUDE-ARGUMENT ...]]` og bruker gjeldende mappe uten argumenter. Resten sendes videre til `claude`. |
-| [slekt](../bin/slekt) | [Meny for prosjektmappa](../README.md#vis-en-meny-i-prosjektmappa-valgfritt). `status` viser gren, siste statusfil og datakontroll uten modellkall. `start`, `forslag` og `opus` starter Claude Code. |
+| [slekt](../bin/slekt) | [Meny for prosjektmappa](../README.md#vis-en-meny-i-prosjektmappa-valgfritt). `status` viser gren, siste statusfil og datakontroll uten modellkall. `agenter [plan]` kjører `installer-agenter.py install` (eller `plan`) i prosjektroten. `start`, `forslag` og `opus` starter Claude Code. |
 | [forskningsstatus.py](forskningsstatus.py) | Finner siste vurdering per påstand, konflikter og utdaterte referanser. `--prosjekt .` viser også statusfiler og Git-grener som gjenstår å flette. [Eksempel](../examples/forskningsstatus.json) |
 | [kildedekning.py](kildedekning.py) | Leser en [logg over sider eller bilder](../references/kildedekning.md). Viser dekning per spørsmål, uleste intervaller med `--hull` og første tilgjengelige intervall med `--neste-oppdrag`. |
 | [persondekning.py](persondekning.py) | Grupperer [leselogger](../references/persondekning.md) per person og kildetype. «Lest» gjelder bare de registrerte intervallene. [Eksempel](../examples/persondekning.json) |

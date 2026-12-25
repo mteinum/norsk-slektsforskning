@@ -40,7 +40,7 @@ class Slekt(unittest.TestCase):
     def test_uten_argumenter_vises_menyen(self):
         r = self.kjør()
         self.assertEqual(r.returncode, 0, r.stderr)
-        for valg in ("min slekt", "slekt start", "slekt forslag", "slekt opus", "slekt status"):
+        for valg in ("min slekt", "slekt start", "slekt forslag", "slekt opus", "slekt status", "slekt agenter"):
             self.assertIn(valg, r.stdout)
 
     def test_start_fra_undermappe_bruker_sonnet_i_prosjektroten(self):
@@ -76,8 +76,24 @@ class Slekt(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Datakontroll: feilet", r.stdout)
 
+    def test_agenter_plan_endrer_ingenting_og_install_fra_undermappe(self):
+        agenter = os.path.join(self.prosjekt, ".claude", "agents")
+        r = self.kjør("agenter", "plan")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("ny", r.stdout)
+        self.assertFalse(os.path.exists(agenter))
+        r = self.kjør("agenter", mappe=os.path.join(self.prosjekt, "forskning", "notater"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        md = lambda d: sorted(f for f in os.listdir(d) if f.endswith(".md"))
+        self.assertEqual(md(agenter), md(os.path.join(ROT, "agents")))
+
+    def test_agenter_avviser_ukjent_handling(self):
+        r = self.kjør("agenter", "slett")
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("slekt agenter [plan]", r.stderr)
+
     def test_utenfor_prosjekt_startes_ikke_claude(self):
-        for valg in ("start", "forslag", "opus", "status"):
+        for valg in ("start", "forslag", "opus", "status", "agenter"):
             with self.subTest(valg):
                 r = self.kjør(valg, mappe=self.t)
                 self.assertEqual((r.returncode, r.stdout), (2, ""))

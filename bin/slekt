@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Meny, lokal status og oppstart av Claude Code for et slektsprosjekt.
-# Bruk: slekt [hjelp | status | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]]
-# hjelp og status gjør ingen modellkall. status kjører Python-koden i kode/personer.py.
+# Bruk: slekt [hjelp | status | agenter [plan] | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]]
+# hjelp, status og agenter gjør ingen modellkall. status kjører Python-koden i kode/personer.py.
 set -eu
 skript=${0:A:h:h}/scripts
 rot=$(git rev-parse --show-toplevel 2>/dev/null) || rot=$PWD
@@ -14,6 +14,7 @@ meny() {
   slekt forslag    Start med Sonnet og få forslag til neste oppslag
   slekt opus       Start med Opus når motstrid eller identitet skal avgjøres
   slekt status     Siste status og datakontroll, uten å bruke kvote
+  slekt agenter    Installer eller oppdater agentene i prosjektet
 "
 }
 
@@ -52,6 +53,11 @@ case $valg in
         print -r -- "Datakontroll: feilet. Kjør kvalitetskontroll.py for detaljer."
       fi
     fi ;;
+  agenter)
+    prosjekt
+    handling=${1:-install}
+    [[ $handling == (plan|install) ]] || feil "bruk: slekt agenter [plan]"
+    exec python3 "$skript/installer-agenter.py" "$handling" --prosjekt . ;;
   start)
     prosjekt
     exec "$skript/arkivrunde.sh" . "$@" ;;

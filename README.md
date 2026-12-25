@@ -277,6 +277,7 @@ Kommandoen [`slekt`](bin/slekt) viser hva du kan gjøre, og starter Claude med r
 |---|---|
 | `slekt` | Viser menyen. |
 | `slekt status` | Viser gren, siste statusfil og resultatet av datakontrollen. Bruker ikke kvote. |
+| `slekt agenter` | Installerer eller oppdaterer agentene i `.claude/agents/` i prosjektroten. `slekt agenter plan` viser hva som vil skje, uten å endre filer. Lokalt tilpassede agenter overskrives ikke. |
 | `slekt start` | Starter Claude med Sonnet. |
 | `slekt forslag` | Starter Claude med Sonnet, leser siste statusfil og foreslår tre oppslag. Du velger før søket starter. |
 | `slekt opus` | Starter Claude med Opus når motstrid eller identitet skal avgjøres. |

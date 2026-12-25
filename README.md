@@ -133,6 +133,8 @@ Med [Homebrew](https://brew.sh/) på Mac kan du installere PDF-verktøyene utenf
 git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/norsk-slektsforskning
 ```
 
+Har du skillen fra før, se [hvordan du oppdaterer](#oppdater-skillen-agentene-og-tillatelsene).
+
 ## Fra første spørsmål til ferdig slektsbok
 
 En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsmåte. Du kan bruke skillen alene til å planlegge et arkivsøk eller vurdere en kilde. For større oppgaver kan du installere tretten valgfrie **spesialistagenter**. Hver agent er en hjelper som arbeider i en egen kontekst med en avgrenset oppgave, egne instrukser og utvalgte verktøy.
@@ -191,6 +193,29 @@ Bare `install` skriver til `.claude/settings.local.json`. Hold den utenfor Git. 
 
 Du får nettsøk, utvalgte arkivverter, navngitte søkeskript, avgrenset bildearbeid og én testkommando. Chrome og innloggede økter trenger fortsatt eget samtykke. Se [regler, bildeeksempler og begrensninger](references/tillatelser.md).
 
+### Oppdater skillen, agentene og tillatelsene
+
+Agentene i et prosjekt er kopier og følger ikke med når du oppdaterer skillen. Avslutt pågående økter først, for agentene leser referansene direkte fra skillmappa. Kjør så dette fra prosjektmappa.
+
+```sh
+S="$HOME/.claude/skills/norsk-slektsforskning"
+git -C "$S" pull --ff-only
+python3 "$S/scripts/installer-agenter.py" diff --prosjekt .
+# Når du har sett gjennom endringene
+python3 "$S/scripts/installer-agenter.py" install --prosjekt .
+python3 "$S/scripts/installer-agenter.py" kontroller --prosjekt .
+```
+
+Lokalt tilpassede agenter overskrives ikke. Gjenta i hvert prosjekt. Ligger `.claude/agents/` i Git, gjelder oppdateringen bare grenen du står på til den er flettet.
+
+**Bruk samme skillmappe overalt.** Agentene og tillatelsesreglene inneholder den fulle stien til skillen. Peker de på hver sin kopi, passer ikke reglene, og Claude kan be om godkjenning eller få avslag når agentene kjører skript. Denne kommandoen skal bare vise én sti.
+
+```sh
+grep -rhoE --include='*.md' --include='settings*.json' '/[^ "`]*/norsk-slektsforskning/' .claude | sort | uniq -c
+```
+
+Ser du flere stier, installer agentene fra skillmappa du vil beholde. Kjør deretter `installer-tillatelser.py` fra samme mappe, [som beskrevet over](#færre-godkjenninger-i-ett-prosjekt-valgfritt). Gamle regler fjernes ikke automatisk. Fjern dem med `/permissions`. Tillatelsene dekker ikke alle skript agentene kan bruke, så Claude kan fortsatt spørre, for eksempel før `kvalitetskontroll.py`.
+
 ### Prøv ditt første oppdrag
 
 Lim inn teksten under **i samtalen med Claude**. Du trenger ingen egne slektsdata eller arkivkonto for å prøve.
@@ -229,7 +254,15 @@ Bruk **Claude Opus 5.6** til gotisk håndskrift, [også når du arbeider i Codex
 
 ### Når du har lite igjen av Claude-kvoten
 
-Start en ny samtale i prosjektmappa. Prøv denne bestillingen med ditt eget spørsmål.
+Start en ny samtale med Sonnet i hovedøkta. Skriptet går til prosjektmappa og kjører `claude --model sonnet`.
+
+```sh
+~/.claude/skills/norsk-slektsforskning/scripts/arkivrunde.sh ~/min-slekt
+```
+
+Fagagentene beholder [modellen i egen definisjon](references/agent-workflows.md#modellvalg-ved-delegering). Bruk Opus i hovedøkta når du skal avgjøre motstrid eller identitet. Lagre funnene og skriv `/clear` før du går videre til neste spørsmål, for hele samtalen leses på nytt i hvert trinn.
+
+Prøv denne bestillingen med ditt eget spørsmål.
 
 > Bruk sparsom profil. Finn ut hvor brudeparet bodde før vielsen. Les siste status og søkeloggen for dette paret. Velg det mest lovende oppslaget og bruk én arkivar om gangen. Stopp etter ti nye bilder eller ved en tilgangssperre. Oppgi hva som er lest og neste side. Vent med bok og kart.
 

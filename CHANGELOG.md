@@ -7,6 +7,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 
 ### Lagt til
 - `scripts/arkivrunde.sh`: starter en arkivrunde i Claude Code med Sonnet i hovedøkta.
+- README: hvordan du oppdaterer skillen, agentene og tillatelsene, og sjekker at de bruker samme skillmappe.
 - `finnish-archivist` og norsk kildeguide for finske kirkebøker, historiske sogn og flytting over grensen.
 - `scripts/blindlesning.py`: isolerte blindlesninger av avgjørende håndskrift med nøytrale filer utenfor git,
   lekkasjekontroll, standard og streng (`--bare`) isolasjon, tørrkjøring som standard, kostnad via `agentbruk.py`

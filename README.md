@@ -87,7 +87,44 @@ og foreslå det neste oppslaget som kan avklare en åpen hypotese.» Vil du prø
 data, kan du bruke [første oppdrag](#prøv-ditt-første-oppdrag).
 
 Har du skillen fra før, se [hvordan du oppdaterer](#oppdater-skillen-agentene-og-tillatelsene).
-Menyen [`slekt`](#vis-en-meny-i-prosjektmappa-valgfritt) starter Claude med riktig modell.
+
+### Få menyen når du åpner prosjektmappa (valgfritt)
+
+Menyen `slekt` starter Claude med riktig modell og kjører kontroller som ikke bruker kvote.
+Med [direnv](https://direnv.net/) vises den hver gang du går inn i prosjektmappa. På Mac
+installerer du direnv med Homebrew og kobler det til Zsh. Gjør dette én gang.
+
+```sh
+brew install direnv
+echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
+```
+
+Åpne et nytt terminalvindu, og kjør dette én gang i hvert prosjekt. Har du en `.envrc` fra
+før, blir linjene lagt til nederst.
+
+```sh
+cd ~/min-slekt
+cat >> .envrc <<'SLUTT'
+PATH_add "$HOME/.claude/skills/norsk-slektsforskning/bin"
+if has slekt; then slekt; fi
+SLUTT
+direnv allow
+```
+
+Nå vises menyen, og du kan skrive disse kommandoene i prosjektmappa:
+
+- `slekt start` starter Claude med Sonnet.
+- `slekt forslag` starter Claude og ber om tre forslag til neste oppslag.
+- `slekt status` viser siste statusfil og datakontroll uten å bruke kvote.
+
+[Se alle valgene i menyen](#vis-en-meny-i-prosjektmappa-valgfritt).
+
+`.envrc` kjører kode når du går inn i mappa. Derfor må du godkjenne den med `direnv allow`
+i hvert arbeidstre, og på nytt når den endres. `slekt status` kjører koden i
+`kode/personer.py`, så bruk den bare i prosjekter du stoler på.
+
+### Mer om oppsett og bruk
+
 Detaljene nedenfor gjelder forutsetninger, nettleser, tillatelser og kostnader.
 
 <details>
@@ -119,6 +156,7 @@ python3 --version
 |---|---|
 | Søke i Digitalarkivet med skallskriptene | Bash eller Zsh avhengig av skriptet, `curl` og Perl. Enkelte bildeskript bruker også `sips` på Mac. |
 | Finne tekstlinjer og lage utsnitt med `scripts/linjeutsnitt.py` | [Tesseract OCR](https://tesseract-ocr.github.io/) og [ImageMagick 7](https://imagemagick.org/) med kommandoen `magick`. |
+| Vise [menyen `slekt`](#få-menyen-når-du-åpner-prosjektmappa-valgfritt) når du går inn i prosjektmappa | Zsh og [direnv](https://direnv.net/). |
 | Kjøre testene | Python 3 og Zsh. Testene bruker `zsh -n` for å sjekke skallskriptene. |
 | Bygge slektsboka som PDF | Se oppsettet nedenfor. Du kan drive slektsforskning uten å installere LaTeX. |
 
@@ -289,25 +327,7 @@ Kommandoen [`slekt`](bin/slekt) viser hva du kan gjøre, og starter Claude med r
 
 Bare `start`, `forslag` og `opus` bruker kvote. `status`, `kontroll` og `avslutt` kjører koden i `kode/personer.py`.
 
-Med [direnv](https://direnv.net/) får du menyen automatisk når du går inn i prosjektmappa. Installer det med `brew install direnv`, og legg denne linjen nederst i `~/.zshrc`. Åpne deretter et nytt terminalvindu.
-
-```sh
-eval "$(direnv hook zsh)"
-```
-
-Kjør så dette én gang i prosjektmappa. Har du en `.envrc` fra før, blir linjene lagt til nederst.
-
-```sh
-cat >> .envrc <<'SLUTT'
-PATH_add "$HOME/.claude/skills/norsk-slektsforskning/bin"
-if has slekt; then slekt; fi
-SLUTT
-direnv allow
-```
-
-`.envrc` kjører kode når du går inn i mappa. Derfor må du godkjenne den med `direnv allow` i hvert arbeidstre, og på nytt når den endres. `slekt status` kjører koden i `kode/personer.py`, så bruk den bare i prosjekter du stoler på.
-
-Uten direnv kan du kjøre `~/.claude/skills/norsk-slektsforskning/bin/slekt` direkte.
+Du kan kjøre `~/.claude/skills/norsk-slektsforskning/bin/slekt` direkte. Med direnv [vises menyen automatisk](#få-menyen-når-du-åpner-prosjektmappa-valgfritt), og du kan skrive bare `slekt`.
 
 ### Prøv ditt første oppdrag
 

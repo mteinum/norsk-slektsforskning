@@ -9,6 +9,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - `bin/slekt`: meny, lokal status og oppstart av Claude Code. Kan vises automatisk med direnv.
 - `slekt`: nye valg uten modellkall: `kontroll`, `bestillinger`, `avslutt`, `kostnad`, `agenter [plan]` og `oppdater`.
 - `scripts/arkivrunde.sh`: starter en arkivrunde i Claude Code med Sonnet i hovedøkta.
+- README: oppsett av direnv og menyen `slekt` i den synlige delen av «Start med Claude Code».
 - README: hvordan du oppdaterer skillen, agentene og tillatelsene, og sjekker at de bruker samme skillmappe.
 - README: valget mellom Codex og Claude Code, og hvordan modellvalg per agent sparer kvote.
 - `finnish-archivist` og norsk kildeguide for finske kirkebøker, historiske sogn og flytting over grensen.

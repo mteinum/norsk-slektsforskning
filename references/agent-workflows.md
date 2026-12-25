@@ -24,6 +24,10 @@ code.claude.com/docs/en/sub-agents (desember 2026).
 - **Modellvalg.** Paleografen bruker den [fulle modell-ID-en](https://code.claude.com/docs/en/sub-agents#choose-a-model)
   `claude-opus-5-6` for å beholde samme versjon ved lesing av gotisk håndskrift.
   De øvrige rollene bruker modellaliaser.
+- **Rekkefølge for modellvalg.** Claude Code bruker den første som er satt av `model` i selve agentkallet,
+  `model:` i agentdefinisjonen, miljøvariabelen `CLAUDE_CODE_SUBAGENT_MODEL` og modellen i samtalen som starter agenten
+  ([dokumentasjon](https://code.claude.com/docs/en/sub-agents#choose-a-model), kontrollert 25.12.2026).
+  `general-purpose` arver derfor Opus når hovedøkta kjører Opus. Se [reglene under](#modellvalg-ved-delegering).
 
 ## Agentene
 
@@ -124,6 +128,28 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
   referanser; ikke la flere agenter lese hele forskningsarkivet; bruk cache i stedet for ny henting.
 - **Modellvalg.** Bruk Sonnet for søk, aviser, kart, redigering og kode. Bruk Opus 5.6 for gotisk
   håndskrift og Opus for identitet, motstrid, krigshistorisk bevisføring og fagfellevurdering.
+
+### Modellvalg ved delegering
+
+- Start arkivrunder med [arkivrunde.sh](../scripts/arkivrunde.sh), som kjører `claude --model sonnet` i prosjektmappa.
+  Bruk Opus i hovedøkta når runden skal avgjøre motstrid eller identitet.
+- Bruk en navngitt fagagent når en passer. Ikke send arkivsøk, håndskrift eller identitetsvurdering til
+  `general-purpose`, som mangler fagagentenes regler og arver modellen fra hovedøkta.
+- Må du bruke `general-purpose` til søk, katalogarbeid eller sammenstilling, oppgi `model: sonnet` i kallet.
+- Ikke overstyr `norwegian-archivist`, `swedish-archivist` eller `finnish-archivist` til Opus. Blir håndskriften
+  avgjørende, send utsnittet til isolert blindlesning. Blir identiteten uklar, send observasjonene til `genealogist`.
+- Ikke overstyr `paleographer`, `genealogist`, `evidence-reviewer` eller `war-historian` til en rimeligere modell
+  for å spare.
+- Kontroller modellen med `/tasks` mens agenten kjører, og med `agentbruk.py --session ØKT-ID` etterpå.
+
+Vil du ha Sonnet som standard for agenter uten eget modellvalg, legg dette i prosjektets `.claude/settings.json`:
+
+```json
+{"env": {"CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"}}
+```
+
+Fagagentene beholder modellen i egen definisjon. Ikke sett `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`. Da overstyres også
+`paleographer`, `genealogist`, `evidence-reviewer` og `war-historian`.
 
 ## Arbeidsprofiler og ressursbruk
 

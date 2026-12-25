@@ -3,7 +3,7 @@
 Kort introduksjon: [README, «Hva koster det å bruke denne skillen?»](../README.md#hva-koster-det-å-bruke-denne-skillen).
 
 Kildene er Anthropics og Claude Codes egen dokumentasjon, kontrollert 18.12.2026:
-[API-priser](https://platform.claude.com/docs/en/about-claude/pricing),
+[API-priser](https://platform.claude.com/docs/en/about-claude/pricing) (kontrollert på nytt 25.12.2026),
 [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
 [bilder (vision)](https://platform.claude.com/docs/en/build-with-claude/vision),
 [Claude Code: kostnader](https://code.claude.com/docs/en/costs),
@@ -24,7 +24,7 @@ lokalt beregnet listepris-estimat. Faktisk belastning følger abonnementet og ev
 
 ## 2. Tokenkategorier
 
-| Kategori | Felt i transkripsjonen | Pris (Opus 5.5 / Sonnet 5.5, USD per million) |
+| Kategori | Felt i transkripsjonen | Pris (Opus 5.5 og 5.6 / Sonnet 5.5 og 5.6, USD per million) |
 |---|---|---|
 | Ny input | `input_tokens` | 4 / 2 |
 | Cache-skriving, 5 minutter | `cache_creation.ephemeral_5m_input_tokens` | 5 / 2,50 |
@@ -32,7 +32,7 @@ lokalt beregnet listepris-estimat. Faktisk belastning følger abonnementet og ev
 | Cache-lesing | `cache_read_input_tokens` | 0,20 / 0,10 |
 | Output (inkl. tenking) | `output_tokens` | 20 / 10 |
 
-Fullstendige priser og kilde: `scripts/priser/anthropic-2026-12-18.json`. Ikke med i verktøyets estimat: fast mode,
+Fullstendige priser og kilde: `scripts/priser/anthropic-2026-12-25.json`. Ikke med i verktøyets estimat: fast mode,
 US-only inference (1,1 ×), batch-rabatt, verktøyavgifter (web search o.l.) og Haikus høyere sats over 100 000 tokens.
 
 **Prompt caching:** Når samme begynnelse av en forespørsel (systemtekst, verktøy, tidligere samtale, bilder) sendes

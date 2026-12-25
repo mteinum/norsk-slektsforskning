@@ -114,6 +114,11 @@ class Forbered(Basis):
         self.assertNotEqual(kode, 0)
         self.assertIn("CLAUDE.md", f)
 
+    def test_standard_er_to_lesere(self):
+        kode, o, f = kjor("forbered", "--bilde", self.bilde, "--ut", self.ut)
+        self.assertEqual(kode, 0, f)
+        self.assertEqual(sorted(n for n in os.listdir(self.ut) if n.startswith("lesning-")), ["lesning-1", "lesning-2"])
+
     def test_standard_ut_er_midlertidig_katalog(self):
         kode, o, f = kjor("forbered", "--bilde", self.bilde, "--antall", "1")
         self.assertEqual(kode, 0, f)

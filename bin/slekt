@@ -1,0 +1,69 @@
+#!/bin/zsh
+# Meny, lokal status og oppstart av Claude Code for et slektsprosjekt.
+# Bruk: slekt [hjelp | status | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]]
+# hjelp og status gjør ingen modellkall. status kjører Python-koden i kode/personer.py.
+set -eu
+skript=${0:A:h:h}/scripts
+rot=$(git rev-parse --show-toplevel 2>/dev/null) || rot=$PWD
+
+meny() {
+  print -r -- "
+  Slektsprosjekt: ${rot:t}
+
+  slekt start      Start Claude med Sonnet
+  slekt forslag    Start med Sonnet og få forslag til neste oppslag
+  slekt opus       Start med Opus når motstrid eller identitet skal avgjøres
+  slekt status     Siste status og datakontroll, uten å bruke kvote
+"
+}
+
+feil() { print -ru2 -- "feil: $1"; exit ${2:-2} }
+
+prosjekt() {
+  [[ -d $rot/forskning ]] || feil "$rot mangler mappen forskning/. Gå til et slektsprosjekt først."
+  cd -- "$rot"
+}
+
+siste_status() {
+  local filer=(forskning/status-runde-<->.md(Nn))
+  if (( $#filer )); then
+    print -r -- "$filer[-1]"
+  elif [[ -f forskning/status.md ]]; then
+    print -r -- forskning/status.md
+  fi
+}
+
+valg=${1:-hjelp}
+if (( $# )); then shift; fi
+case $valg in
+  hjelp|-h|--help) meny ;;
+  status)
+    prosjekt
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+      endret=(${(f)"$(git status --short)"})
+      print -r -- "Gren:         $(git branch --show-current) ($#endret endrede eller nye filer)"
+    fi
+    fil=$(siste_status)
+    print -r -- "Siste status: ${fil:-ingen funnet}"
+    if [[ -f kode/personer.py ]]; then
+      if svar=$(python3 "$skript/kvalitetskontroll.py" 2>&1); then
+        print -r -- "Datakontroll: ${svar%%$'\n'*}"
+      else
+        print -r -- "Datakontroll: feilet. Kjør kvalitetskontroll.py for detaljer."
+      fi
+    fi ;;
+  start)
+    prosjekt
+    exec "$skript/arkivrunde.sh" . "$@" ;;
+  forslag)
+    prosjekt
+    fil=$(siste_status)
+    exec "$skript/arkivrunde.sh" . "Bruk sparsom profil. Les ${fil:-siste status} og foreslå tre konkrete neste oppslag. Begrunn rekkefølgen. Ikke start søk før jeg har valgt." ;;
+  opus)
+    prosjekt
+    (( $+commands[claude] )) || feil "finner ikke claude i PATH" 127
+    exec claude --model opus "$@" ;;
+  *)
+    meny >&2
+    feil "ukjent valg: $valg" ;;
+esac

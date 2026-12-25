@@ -7,7 +7,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 
 ### Lagt til
 - `bin/slekt`: meny, lokal status og oppstart av Claude Code. Kan vises automatisk med direnv.
-- `slekt agenter [plan]`: installerer eller oppdaterer agentene i prosjektet fra menyen.
+- `slekt`: nye valg uten modellkall: `kontroll`, `bestillinger`, `avslutt`, `kostnad`, `agenter [plan]` og `oppdater`.
 - `scripts/arkivrunde.sh`: starter en arkivrunde i Claude Code med Sonnet i hovedøkta.
 - README: hvordan du oppdaterer skillen, agentene og tillatelsene, og sjekker at de bruker samme skillmappe.
 - README: valget mellom Codex og Claude Code, og hvordan modellvalg per agent sparer kvote.

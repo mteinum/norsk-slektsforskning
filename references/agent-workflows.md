@@ -131,6 +131,8 @@ Tilpass omfanget: et rutinefunn trenger ikke steg 2–4; en ny ane eller en avgj
 
 ### Modellvalg ved delegering
 
+- Start arkivrunder med [arkivrunde.sh](../scripts/arkivrunde.sh), som kjører `claude --model sonnet` i prosjektmappa.
+  Bruk Opus i hovedøkta når runden skal avgjøre motstrid eller identitet.
 - Bruk en navngitt fagagent når en passer. Ikke send arkivsøk, håndskrift eller identitetsvurdering til
   `general-purpose`, som mangler fagagentenes regler og arver modellen fra hovedøkta.
 - Må du bruke `general-purpose` til søk, katalogarbeid eller sammenstilling, oppgi `model: sonnet` i kallet.

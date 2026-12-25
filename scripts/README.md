@@ -173,6 +173,7 @@ python3 "$S/kvalitetskontroll.py" --personer eksport.json --format json
 
 | Skript | Bruk |
 | --- | --- |
+| [arkivrunde.sh](arkivrunde.sh) | Starter Claude Code med [Sonnet i hovedøkta](../references/agent-workflows.md#modellvalg-ved-delegering). Tar `[PROSJEKT [CLAUDE-ARGUMENT ...]]` og bruker gjeldende mappe uten argumenter. Resten sendes videre til `claude`. |
 | [forskningsstatus.py](forskningsstatus.py) | Finner siste vurdering per påstand, konflikter og utdaterte referanser. `--prosjekt .` viser også statusfiler og Git-grener som gjenstår å flette. [Eksempel](../examples/forskningsstatus.json) |
 | [kildedekning.py](kildedekning.py) | Leser en [logg over sider eller bilder](../references/kildedekning.md). Viser dekning per spørsmål, uleste intervaller med `--hull` og første tilgjengelige intervall med `--neste-oppdrag`. |
 | [persondekning.py](persondekning.py) | Grupperer [leselogger](../references/persondekning.md) per person og kildetype. «Lest» gjelder bare de registrerte intervallene. [Eksempel](../examples/persondekning.json) |
@@ -184,7 +185,13 @@ python3 "$S/kvalitetskontroll.py" --personer eksport.json --format json
 | [agentbruk.py](agentbruk.py) | Beregner [tokenbruk og anslått kostnad](../references/costs-and-token-usage.md) fra lokale Claude Code-logger eller `--session ØKT-ID`. Bruker [prisfiler](priser/) og gjør ingen modellkall. |
 | [forskningsrapport.py](forskningsrapport.py) | Lager en [rapport](../references/forskningsrapport.md) i en ny HTML- eller PDF-fil. Familieutgaven tar bare med poster merket `"familie": true`. `--maalgruppe fag` tar med alle. [Eksempel](../examples/forskningsrapport.json) |
 
-Prøv begge trinnene fra roten av repoet med en oppdiktet person. Velg et ledig filnavn for mellomresultatet.
+Start en arkivrunde fra roten av repoet. Bytt ut `~/min-slekt` med din egen prosjektmappe. Kommandoen åpner en vanlig økt og bruker av kvoten din.
+
+```sh
+scripts/arkivrunde.sh ~/min-slekt "Bruk sparsom profil. Les siste status og foreslå neste oppslag."
+```
+
+Prøv begge trinnene under fra roten av repoet med en oppdiktet person. Velg et ledig filnavn for mellomresultatet.
 
 ```sh
 python3 scripts/persondekning.py examples/persondekning.json > dekning.json

@@ -52,8 +52,46 @@ det neste oppslaget som kan avklare en åpen hypotese.»
 prosjektregler, 13 spesialistroller og hvilke funksjoner som er plattformavhengige.
 [Se rolleoversikten](#hvilken-agent-trenger-du). Testene krever også Zsh.
 
+## Start med Claude Code
+
+Installer [Claude Code](https://code.claude.com/docs/en/setup), Python 3.9+ og Git 2.28+.
+Start `claude` én gang i terminalen og logg inn. Kjør deretter følgende én gang for et
+nytt prosjekt. Kommandoene kan kjøres fra hvilken som helst mappe.
+
+```sh
+git clone https://github.com/mteinum/norsk-slektsforskning.git ~/.claude/skills/norsk-slektsforskning
+S="$HOME/.claude/skills/norsk-slektsforskning/scripts"
+python3 "$S/nytt-prosjekt.py" ~/min-slekt --opprett --claude
+cd ~/min-slekt
+claude
+```
+
+Skillen ligger nå i `~/.claude/skills/` og er tilgjengelig i alle prosjekter.
+`nytt-prosjekt.py` lager prosjektmappa med `CLAUDE.md`, statusfil og de tretten
+spesialistagentene i `.claude/agents/`. Neste gang går du til `~/min-slekt` og starter
+`claude` der.
+
+For et eksisterende prosjekt kjører du disse kommandoene i prosjektroten etter at du
+har klonet skillen som ovenfor.
+
+```sh
+S="$HOME/.claude/skills/norsk-slektsforskning/scripts"
+python3 "$S/installer-agenter.py" plan --prosjekt .
+python3 "$S/installer-agenter.py" install --prosjekt .
+```
+
+Du trenger ikke skrive noe spesielt for å bruke skillen. Skriv på norsk om
+slektsforskning, så henter Claude den selv. Du kan også starte med
+`/norsk-slektsforskning` i samtalen. Prøv «Bruk norsk-slektsforskning. Les siste status
+og foreslå det neste oppslaget som kan avklare en åpen hypotese.» Vil du prøve uten egne
+data, kan du bruke [første oppdrag](#prøv-ditt-første-oppdrag).
+
+Har du skillen fra før, se [hvordan du oppdaterer](#oppdater-skillen-agentene-og-tillatelsene).
+Menyen [`slekt`](#vis-en-meny-i-prosjektmappa-valgfritt) starter Claude med riktig modell.
+Detaljene nedenfor gjelder forutsetninger, nettleser, tillatelser og kostnader.
+
 <details>
-<summary>Alternativt oppsett med Claude Code, eldre eksempler og priser</summary>
+<summary>Mer om Claude Code: forutsetninger, nettleser, agenter, tillatelser og priser</summary>
 
 ## Forutsetninger
 

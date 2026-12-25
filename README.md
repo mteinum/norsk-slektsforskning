@@ -6,6 +6,21 @@ Et verktøysett for Codex og ChatGPT med støtte for Claude Code. Bruk det til s
 
 Skillen hjelper med å finne og kontrollere opplysninger i kirkebøker, folketellinger, panteregistre og pantebøker, tingbøker, skifte- og dødsfallsprotokoller, emigrantprotokoller, aviser, gravminner og fotografier. Den skiller mellom det kilden sier, det som er tolkning, og det som ikke er funnet, og lager rapport eller slektsbok (LaTeX, APA 7).
 
+## Velg Codex eller Claude Code
+
+Begge bruker de samme skriptene, kildereglene og tretten rollene. Har du bare ett av abonnementene, bruker du det. Har du begge, kan du velge etter oppgave.
+
+| Oppgave | Anbefalt valg |
+|---|---|
+| Arkivsøk, aviser, kart, datakontroll og boktekst | Den du har mest igjen av kvoten i. Vi har ikke sammenlignet dem på disse oppgavene. |
+| Gotisk håndskrift | Claude Opus 5.6, direkte eller [startet fra Codex](references/codex.md#gotisk-håndskrift-fra-codex). Den ga best sammenhengende avskrift i [et lite forsøk](tests/evaluering/ollama/README.md#gotisk-håndskrift). |
+| Ulik modell per agent uten eget oppsett | Claude Code. Der er [modellen valgt for hver agent](#spar-kvote-med-riktig-modell-per-agent). |
+| Måling av tokens og kostnad med skriptene her | Claude Code. `agentbruk.py` leser ikke Codex-logger. |
+
+**Spar Claude-kvote med begge:** La Codex lede arkivsøket, og send bare avgjørende håndskrift til Claude med `blindlesning.py`. Da bruker bare lesningene av Claude-kvoten. Ikke la begge endre de samme filene samtidig.
+
+I Codex arver rollene modellen fra økta. Du kan velge en annen felles modell med [`default_subagent_model`](https://learn.chatgpt.com/docs/agent-configuration/subagents), men den gjelder også genealogen og fagfellen.
+
 ## Start med Codex
 
 Installer [Codex CLI](https://developers.openai.com/codex/cli/), Python 3.9+ og Git.
@@ -133,6 +148,8 @@ Med [Homebrew](https://brew.sh/) på Mac kan du installere PDF-verktøyene utenf
 git clone https://github.com/mteinum/norsk-slektsforskning ~/.claude/skills/norsk-slektsforskning
 ```
 
+Har du skillen fra før, se [hvordan du oppdaterer](#oppdater-skillen-agentene-og-tillatelsene).
+
 ## Fra første spørsmål til ferdig slektsbok
 
 En **skill** er en samling instrukser og verktøy som lærer Claude en arbeidsmåte. Du kan bruke skillen alene til å planlegge et arkivsøk eller vurdere en kilde. For større oppgaver kan du installere tretten valgfrie **spesialistagenter**. Hver agent er en hjelper som arbeider i en egen kontekst med en avgrenset oppgave, egne instrukser og utvalgte verktøy.
@@ -191,6 +208,29 @@ Bare `install` skriver til `.claude/settings.local.json`. Hold den utenfor Git. 
 
 Du får nettsøk, utvalgte arkivverter, navngitte søkeskript, avgrenset bildearbeid og én testkommando. Chrome og innloggede økter trenger fortsatt eget samtykke. Se [regler, bildeeksempler og begrensninger](references/tillatelser.md).
 
+### Oppdater skillen, agentene og tillatelsene
+
+Agentene i et prosjekt er kopier og følger ikke med når du oppdaterer skillen. Avslutt pågående økter først, for agentene leser referansene direkte fra skillmappa. Kjør så dette fra prosjektmappa.
+
+```sh
+S="$HOME/.claude/skills/norsk-slektsforskning"
+git -C "$S" pull --ff-only
+python3 "$S/scripts/installer-agenter.py" diff --prosjekt .
+# Når du har sett gjennom endringene
+python3 "$S/scripts/installer-agenter.py" install --prosjekt .
+python3 "$S/scripts/installer-agenter.py" kontroller --prosjekt .
+```
+
+Lokalt tilpassede agenter overskrives ikke. Gjenta i hvert prosjekt. Ligger `.claude/agents/` i Git, gjelder oppdateringen bare grenen du står på til den er flettet.
+
+**Bruk samme skillmappe overalt.** Agentene og tillatelsesreglene inneholder den fulle stien til skillen. Peker de på hver sin kopi, passer ikke reglene, og Claude kan be om godkjenning eller få avslag når agentene kjører skript. Denne kommandoen skal bare vise én sti.
+
+```sh
+grep -rhoE --include='*.md' --include='settings*.json' '/[^ "`]*/norsk-slektsforskning/' .claude | sort | uniq -c
+```
+
+Ser du flere stier, installer agentene fra skillmappa du vil beholde. Kjør deretter `installer-tillatelser.py` fra samme mappe, [som beskrevet over](#færre-godkjenninger-i-ett-prosjekt-valgfritt). Gamle regler fjernes ikke automatisk. Fjern dem med `/permissions`. Tillatelsene dekker ikke alle skript agentene kan bruke, så Claude kan fortsatt spørre, for eksempel før `kvalitetskontroll.py`.
+
 ### Prøv ditt første oppdrag
 
 Lim inn teksten under **i samtalen med Claude**. Du trenger ingen egne slektsdata eller arkivkonto for å prøve.
@@ -229,7 +269,15 @@ Bruk **Claude Opus 5.6** til gotisk håndskrift, [også når du arbeider i Codex
 
 ### Når du har lite igjen av Claude-kvoten
 
-Start en ny samtale i prosjektmappa. Prøv denne bestillingen med ditt eget spørsmål.
+Start en ny samtale med Sonnet i hovedøkta. Skriptet går til prosjektmappa og kjører `claude --model sonnet`.
+
+```sh
+~/.claude/skills/norsk-slektsforskning/scripts/arkivrunde.sh ~/min-slekt
+```
+
+Fagagentene beholder [modellen sin](#spar-kvote-med-riktig-modell-per-agent). Lagre funnene og skriv `/clear` før du går videre til neste spørsmål, for hele samtalen leses på nytt i hvert trinn.
+
+Prøv denne bestillingen med ditt eget spørsmål.
 
 > Bruk sparsom profil. Finn ut hvor brudeparet bodde før vielsen. Les siste status og søkeloggen for dette paret. Velg det mest lovende oppslaget og bruk én arkivar om gangen. Stopp etter ti nye bilder eller ved en tilgangssperre. Oppgi hva som er lest og neste side. Vent med bok og kart.
 
@@ -258,6 +306,29 @@ Navnene i tabellen er de du kan bruke i samtalen. Klikk på et navn for å lese 
 | Hvilke bevis støtter slektskapet, og hva taler imot? | [`evidence-reviewer`](agents/evidence-reviewer.md) | Opus |
 | Hvordan kan jeg fortelle historien uten å skjule usikkerheten? | [`book-editor`](agents/book-editor.md) | Sonnet |
 | Stemmer datoene, kildehenvisningene og koblingene mellom personer og hendelser? | [`data-auditor`](agents/data-auditor.md) | Sonnet |
+
+### Spar kvote med riktig modell per agent
+
+Sonnet 5.6 koster halvparten av Opus 5.6 per token i alle priskategorier ([API-listepris](https://platform.claude.com/docs/en/about-claude/pricing), kontrollert 25.12.2026). Anthropic oppgir ikke hvordan dette regnes om til abonnementskvote.
+
+| Hvor | Modell | Slik sparer du |
+|---|---|---|
+| Hovedøkta | Den du starter med | Start arkivrunder med Sonnet. Bruk Opus når motstrid eller identitet skal avgjøres. |
+| Arkivarene, `newspaper-researcher`, `historical-geographer`, `photo-historian`, `family-reconstructor`, `book-editor` og `data-auditor` | Sonnet | Ikke overstyr til Opus. |
+| `genealogist`, `evidence-reviewer` og `war-historian` | Opus | Behold modellen. Send korte utdrag i stedet for hele filer. |
+| `paleographer` | Opus 5.6 | Behold modellen. Send utsnitt i stedet for hele oppslag. |
+| `general-purpose`, som følger med Claude Code | Samme som hovedøkta | Bruk en fagagent, eller be om Sonnet. |
+
+**Hovedøkta gir ofte størst besparelse.** I [en målt forskningsrunde](references/costs-and-token-usage.md#5-målte-eksempler-anonymisert) sto den for 19,82 av 35,21 USD. Med Sonnet i hovedøkta og samme tokenbruk ville runden kostet ca. 25,30 USD, altså 28 % mindre. Dette er et regnestykke, ikke en måling.
+
+Du kan bestemme modellen på fire måter:
+
+- **Hovedøkta:** Start med [`arkivrunde.sh`](scripts/arkivrunde.sh), eller bytt med `/model`.
+- **Ett oppdrag:** Skriv for eksempel «Bruk norwegian-archivist med Sonnet». Modellen i selve kallet går foran agentens innstilling.
+- **Én agent i prosjektet:** Endre `model:` i `.claude/agents/<navn>.md`. Installasjonsskriptet overskriver ikke endringen.
+- **Agenter uten eget modellvalg:** Sett `CLAUDE_CODE_SUBAGENT_MODEL` [i prosjektets innstillinger](references/agent-workflows.md#modellvalg-ved-delegering).
+
+Haiku er rimeligst, men er ikke valgt for noen fagrolle. Rutinekontroller kjøres som skript uten modellkall. Se hvilken modell en agent bruker med `/tasks`, og mål etterpå med [`agentbruk.py`](#kostnad-for-en-økt).
 
 ### Gå videre med en egen kilde
 

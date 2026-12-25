@@ -223,6 +223,20 @@ class TestPris(Hjelp):
         self.assertAlmostEqual(d["sum"]["total_usd"]["lav"], 1.0)
         self.assertEqual(d["prisgrunnlag"]["versjon"], "test-1")
 
+    def test_nyeste_prisfil_dekker_opus_og_sonnet_5_6(self):
+        p = self.jsonl("a.jsonl", [melding("a", "claude-opus-5-6", out=1_000_000),
+                                   melding("b", "claude-sonnet-5-6[1m]", out=1_000_000)])
+        r = self.kjør(p, "--format", "json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = json.loads(r.stdout)
+        self.assertEqual(d["sum"]["ukjente_modeller"], [])
+        self.assertAlmostEqual(d["sum"]["total_usd"]["lav"], 30.0)
+
+    def test_nyeste_prisfil_dekker_paleografens_modell(self):
+        import agentbruk, blindlesning
+        priser = agentbruk.last_priser(agentbruk.standard_prisfil())
+        self.assertIn(blindlesning.PALEOGRAF_MODELL, priser["modeller"])
+
 
 class TestValutaOgBudsjett(Hjelp):
     def test_valuta_og_avrunding(self):

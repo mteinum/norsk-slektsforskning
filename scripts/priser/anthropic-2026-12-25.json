@@ -1,0 +1,30 @@
+{
+ "versjon": "anthropic-2026-12-25",
+ "valuta": "USD",
+ "enhet": "per million tokens",
+ "kontrollert": "2026-12-25",
+ "kilde": "https://platform.claude.com/docs/en/about-claude/pricing",
+ "merknad": "Anthropic API-listepris (first-party). Ikke abonnementsbelastning i Claude Code. Priser på Amazon Bedrock, Google Vertex AI og Microsoft Foundry kan avvike.",
+ "modeller": {
+  "claude-fable-5-2": {"input": 8.0, "cache_write_5m": 10.0, "cache_write_1h": 16.0, "cache_read": 0.20, "output": 40.0},
+  "claude-opus-5-6": {"input": 4.0, "cache_write_5m": 5.0, "cache_write_1h": 8.0, "cache_read": 0.20, "output": 20.0},
+  "claude-opus-5-5": {"input": 4.0, "cache_write_5m": 5.0, "cache_write_1h": 8.0, "cache_read": 0.20, "output": 20.0},
+  "claude-sonnet-5-6": {"input": 2.0, "cache_write_5m": 2.50, "cache_write_1h": 4.0, "cache_read": 0.10, "output": 10.0},
+  "claude-sonnet-5-5": {"input": 2.0, "cache_write_5m": 2.50, "cache_write_1h": 4.0, "cache_read": 0.10, "output": 10.0},
+  "claude-haiku-5-5": {"input": 0.10, "cache_write_5m": 0.125, "cache_write_1h": 0.20, "cache_read": 0.01, "output": 0.50,
+                       "merknad": "Gjelder forespørsler med prompt opptil 100 000 tokens. Over det: input 0.50, cache 5m 0.625, 1h 1.00, read 0.05, output 2.50. Verktøyet bruker den lave satsen og markerer dette som antakelse."}
+ },
+ "aliaser": {
+  "claude-opus-5-6[1m]": "claude-opus-5-6",
+  "claude-sonnet-5-6[1m]": "claude-sonnet-5-6",
+  "claude-opus-5-5[1m]": "claude-opus-5-5",
+  "claude-sonnet-5-5[1m]": "claude-sonnet-5-5"
+ },
+ "ikke_med": [
+  "Fast mode (egne, høyere priser; se kilden)",
+  "US-only inference (inference_geo «us»): 1,1 × alle satser",
+  "Batch-rabatt (50 %)",
+  "Verktøyavgifter (web search, kodekjøring o.l.)",
+  "Haiku 5.5 over 100 000 tokens prompt"
+ ]
+}

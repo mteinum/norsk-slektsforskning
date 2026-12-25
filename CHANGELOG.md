@@ -23,6 +23,11 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - Metode for transkripsjonsdekning (`references/metoder.md`).
 
 ### Endret
+- `scripts/blindlesning.py forbered` lager to lesemapper som standard, ikke tre. Oppgi `--antall 3` for tidligere
+  oppførsel.
+- Ny prisfil `scripts/priser/anthropic-2026-12-25.json` med Opus 5.6 og Sonnet 5.6. `agentbruk.py` ga ufullstendig sum
+  for økter med disse modellene.
+- `references/agent-workflows.md`: regler for modellvalg når oppdrag delegeres til `general-purpose` og arkivarene.
 - `scripts/blindlesning.py`: blindhetsgradene B0–B3 (forventet lesning kjent / prosjektkontekst / global
   brukerkontekst / isolert og lekkasjekontrollert) erstatter blind / delvis blind / ikke blind.
 - `scripts/kirkekalender.py`: påsken 1724 i Danmark-Norge er 16. april (Søltoft, KU teknisk rapport 05/02; Ingeniøren);

@@ -2,6 +2,7 @@
 """Isolerte, uavhengige blindlesninger av samme innførsel (paleograf) med lekkasjekontroll og sammenligning.
 
   blindlesning.py forbered --bilde FIL [--utsnitt x0,y0,x1,y1] [--antall N] [--ut MAPPE] [--forventet-fil FIL]
+                            N er 2 når --antall utelates.
   blindlesning.py kontroller MAPPE [--isolasjon auto|streng|standard]
   blindlesning.py les MAPPE [--modell claude-opus-5-6] [--maks-usd 1.0] [--maks-runder 8] [--isolasjon auto|streng|standard]
                             [--claude-bin claude] [--kjor]
@@ -243,7 +244,7 @@ def forurenset_sti(sti):
                n.startswith(("claude-", "slekt-", "-users-", "-home-")) for n in deler)
 
 
-def forbered(bilde, utsnitt=None, antall=3, ut=None, forventet=None):
+def forbered(bilde, utsnitt=None, antall=2, ut=None, forventet=None):
     if not _ok_magick():
         raise SystemExit("feil: ImageMagick (magick) mangler")
     bilde = os.path.abspath(bilde)
@@ -889,7 +890,7 @@ def main(argv=None):
     f = s.add_parser("forbered")
     f.add_argument("--bilde", required=True)
     f.add_argument("--utsnitt")
-    f.add_argument("--antall", type=int, default=3)
+    f.add_argument("--antall", type=int, default=2, help="antall lesere (standard %(default)s)")
     f.add_argument("--ut")
     f.add_argument("--forventet-fil")
     k = s.add_parser("kontroller")

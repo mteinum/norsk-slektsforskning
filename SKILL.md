@@ -100,6 +100,7 @@ Ved skifte, kontroller regneenheten og skill gjeld, arv, arbeid og tidligere utb
 - `agentbruk.py --session ØKT-ID`: kostnad for en hel Claude Code-økt (hovedagent, underagenter, `--tilknyttet` isolerte kjøringer). Se `references/costs-and-token-usage.md`.
 - `csvkontroll.py fil.csv [--unik K] [--dato K] [--obligatorisk K] [--tillatt K=a,b] [--ref K=annen.csv:K]` eller `--spec spec.json`: kontrollerer kolonneantall, skilletegn, sitering, unike nøkler, datoer, obligatoriske felt, tillatte verdier og kryssreferanser; exit 1 ved funn.
 - `chrome-js.sh` er valgfritt på macOS og krever «Allow JavaScript from Apple Events». Bruk bare ved kanal `applescript` som beskrevet over.
+- `nb-leser.sh aapne URN SIDE | neste | forrige | etikett | bilde UT.png` blar i NBs leser i den godkjente fanen (`TAB`) og tar skjermbilde av Chrome-vinduet. Krever macOS, ImageMagick og skjermopptak-tillatelse for terminalen. Kontroller fanen med `nettleservalg.py --kontroller-fane` før hver bruk.
 
 Lese sidene:
 - Lag kontaktark med `magick a.jpg b.jpg -resize 1150x -append ark.jpg` for å finne overskriftene for tingene. Les så med `magick full.jpg -crop BxH+X+Y +repage -resize 1600x utsnitt.jpg`.
@@ -155,6 +156,9 @@ Ved flytting over grensen, bruk `scripts/navnevarianter.py` for søkeformer og m
 - `scripts/nb-avis.py 'SØK'` gir avis, dato og side. `nb-avis.py --side ID SIDE-URN ORD` gir tekstblokken (ALTO) med koordinater. `scripts/nb-crop.py` lager utsnitt fra koordinatene. Hvis ALTO-koordinatene ikke passer med sidebredden, regn skala fra største HPOS/VPOS.
 - Treff som gir HTTP 401, krever innlogging. Stopp der og nevn dem for brukeren.
 - Bøker med tilgang «NORWAY» (bygdebøker, Norske Gaardnavne bd. 18 for Finnmark) kan leses side for side fra norsk IP via `www.nb.no/services/image/resolver/<URN>_<side>/full/0,1800/0/native.jpg`. `contentfragments?q=` gir sidetall. Les bare sidene som trengs.
+- Svarer bildetjenesten 403 på en «NORWAY»-bok, er boka vernet (Bokhylla) og kan bare leses i NBs egen leser. Stopp der: prøv ikke andre størrelser, adresser eller `fetch()` i fanen. Les i stedet i leseren: be brukeren om skjermbilder, eller bruk `scripts/nb-leser.sh` i en godkjent Chrome-fane (kanal `applescript`, `--aktiv-fane --domener nb.no`). Skriptet åpner et oppslag, blar og tar skjermbilde av Chrome-vinduet. Les bare oppslagene som trengs.
+- Skjermbilder av vernede bøker er arbeidskopier. Legg dem utenfor git og ikke i `utsnitt/`. Siter med forfatter, tittel, trykt side og lenke, og gjengi bare korte sitater.
+- Tre tall må holdes fra hverandre i en NB-bok: filnummeret i søketreff (`nb-bok-sok.py`), etiketten i leseren og det trykte sidetallet. Forskyvningen varierer fra bok til bok. Les det trykte sidetallet av bildet før du siterer.
 - Nyttig: Adressebok for Finnmark (med ligningstall, 1927–1941), Norges matrikel 1907 (Tromsø amt), Norsk Kunngjørelsestidende (tvangsauksjoner, lysninger), proklamaer om skifter.
 - Bildesamlingen (`filter=mediatype:bilder`): Robert Colletts fotografier (1880–1894) er falt i det fri.
 
@@ -254,6 +258,7 @@ Slå opp år og stedsvarianter med `scripts/historisk-geografi.py` før du velge
 - Personpost: `https://www.digitalarkivet.no/en/view/<db>/<id>`
 - NB, tekstsøk: `https://api.nb.no/catalog/v1/items/<id>/contentfragments?q=ORD` gir bare sidenumrene, ikke teksten. Bok-id finner du med `https://api.nb.no/catalog/v1/items?q=urn:"URN:NBN:..."`.
 - NB, sidebilde (fra nettleserøkta): `https://www.nb.no/services/image/resolver/URN:NBN:no-nb_digibok_<nr>_<NNNN>/full/0,1800/0/native.jpg`. Bildefilnummeret er ofte to høyere enn trykt sidetall.
+- NB, leser: `https://www.nb.no/items/<URN>?page=<N>`. `page` er nullbasert. Vernede bøker leses her og ikke via bildetjenesten (`scripts/nb-leser.sh`).
 
 ## Gotisk håndskrift, ordliste
 

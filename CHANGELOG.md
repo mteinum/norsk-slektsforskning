@@ -6,6 +6,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 ## [Ikke utgitt] – planlagt v0.1.0
 
 ### Lagt til
+- `scripts/nb-leser.sh`: leser vernede NB-bøker i NBs egen leser i en godkjent Chrome-fane (bla og skjermbilde), og regler i SKILL.md for 403 fra bildetjenesten.
 - `bin/slekt`: meny, lokal status og oppstart av Claude Code. Kan vises automatisk med direnv.
 - `slekt`: nye valg uten modellkall: `kontroll`, `bestillinger`, `avslutt`, `kostnad`, `agenter [plan]` og `oppdater`.
 - `scripts/arkivrunde.sh`: starter en arkivrunde i Claude Code med Sonnet i hovedøkta.
@@ -59,6 +60,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - Agentdefinisjonene rapporterer ressursbruk og stopper resultatløse søk ved avtalt grense.
 
 ### Rettet
+- `scripts/chrome-js.sh`: fant ikke fanen når Chrome brukte store fane-ID-er. ID-en sammenlignes nå som tekst.
 - Formatert JSON og enkeltmeldinger i `.output`-filer ga 0 tokens i `agentbruk.py`.
 - Innsatte ord (navn, årstall, usikkerhetsord) ble godtatt som ren tekstretting i `hendelses_id.py`.
 - Christian/Christiana fikk samme hendelses-ID.

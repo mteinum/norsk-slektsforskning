@@ -191,8 +191,17 @@ class VertsnavnBareAppleScript(unittest.TestCase):
         skript = (ROT / "scripts" / "chrome-js.sh").read_text()
         self.assertNotIn("front window whose", skript)
         self.assertIn("repeat with w in windows", skript)
-        self.assertIn("if (id of t) is tid then", skript)
+        self.assertIn("if (id of t as text) is tid then", skript)
+        self.assertNotIn("as integer", skript)
         self.assertNotIn("active tab", skript)
+
+    def test_nb_leser_bruker_leseren_og_ikke_bildetjenesten(self):
+        skript = (ROT / "scripts" / "nb-leser.sh").read_text()
+        self.assertIn("chrome-js.sh", skript)
+        self.assertIn("if (id of t as text) is tid then", skript)
+        self.assertIn("www.nb.no/items/", skript)
+        for forbudt in ("services/image", "fetch(", "active tab", "curl"):
+            self.assertNotIn(forbudt, skript)
 
     def test_lukket_fane_stopper(self):
         fil = m["lagre_midlertidig"]("6")

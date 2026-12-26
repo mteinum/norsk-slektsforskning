@@ -34,6 +34,7 @@ Kjør Python-filer med `python3` og skallskript direkte. Bytt ut plassholdere so
 | [installer-tillatelser.py](installer-tillatelser.py) | Viser [lokale Claude Code-regler](../references/tillatelser.md) med `plan --prosjekt .`. Bare `install` skriver til `.claude/settings.local.json`. |
 | [nettleservalg.py](nettleservalg.py) | Velger manuell bruk, Claude in Chrome eller AppleScript ut fra oppgitte valg. Uten argumenter velges manuell bruk. Kan også kontrollere en godkjent fane og dens domene. |
 | [chrome-js.sh](chrome-js.sh) | Kjører JavaScript i Chrome-fanen angitt med `TAB`. Krever macOS, Zsh og AppleScript. Bruk bare etter [godkjenning av fanen](../references/arkivtilgang.md#valgt-chrome-fane). |
+| [nb-leser.sh](nb-leser.sh) | Blar i Nasjonalbibliotekets leser i Chrome-fanen angitt med `TAB` og tar skjermbilde av vinduet: `aapne URN SIDE`, `neste`, `forrige`, `etikett`, `bilde UT.png`. For vernede bøker der bildetjenesten svarer 403. Krever macOS, ImageMagick og skjermopptak-tillatelse. |
 
 ## Digitalarkivet
 

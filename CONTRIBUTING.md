@@ -10,7 +10,7 @@ Bruk norsk bokmål i brukerrettet dokumentasjon og forklar faguttrykk.
    `main` og hold deg til én logisk endring.
 2. Beskriv problemet med et minimalt, oppdiktet eksempel. Oppgi forventet og
    faktisk resultat ved feil. Bruk PR også for dokumentasjon og agentregler.
-3. Støtt Python 3.9 og nyere. Foretrekk standardbiblioteket, og begrunn
+3. Støtt Python 3.10 og nyere. Foretrekk standardbiblioteket, og begrunn
    avhengigheter med behov, vedlikehold og lisens. Bevar eksisterende
    kommandolinjevalg og dataformater eller dokumenter migrering.
 4. Legg ved tester for ny funksjonalitet og om mulig en regresjonstest for feil.

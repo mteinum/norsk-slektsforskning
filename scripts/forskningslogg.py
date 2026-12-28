@@ -5,7 +5,7 @@ import csv
 import json
 from pathlib import Path
 
-TYPER = {"original", "avvik", "negativt", "kandidat", "eksternt", "blokkert"}
+TYPER = {"rettelse", "original", "avvik", "negativt", "kandidat", "eksternt", "blokkert"}
 
 
 def krav(rad, felt):
@@ -28,6 +28,7 @@ def kontroller(rader):
     if not isinstance(rader, list):
         raise ValueError("Forventet liste")
     sett = set()
+    negative = {}
     antall = Counter()
     for r in rader:
         krav(r, ("type", "id", "kilde"))
@@ -50,12 +51,27 @@ def kontroller(rader):
                 raise ValueError("Eksterne tips kan ikke godkjennes gjennom import")
         elif t == "negativt":
             krav(r, ("søkt", "omfang", "hull", "forventning"))
+            negative[nøkkel] = r
+        elif t == "rettelse":
+            krav(r, ("erstatter", "årsak", "referanse", "resultat"))
+            gammel = negative.pop(r["erstatter"].strip().casefold(), None)
+            if gammel is None or gammel["kilde"] != r["kilde"]:
+                raise ValueError("Rettelse krever et tidligere, aktivt negativt søk i samme kilde")
         elif t == "blokkert":
             krav(r, ("visning", "årsak"))
         else:
             krav(r, ("referanse", "resultat"))
         antall[t] += 1
+    if antall["rettelse"]:
+        antall["negativt"] = len(negative)
     return dict(sorted(antall.items()))
+
+
+def gjeldende(rader):
+    """Behold hele historikken på disk, men trekk tilbake korrigerte nulltreff."""
+    kontroller(rader)
+    utgår = {r["erstatter"].strip().casefold() for r in rader if r["type"] == "rettelse"}
+    return [r for r in rader if r["id"].strip().casefold() not in utgår]
 
 
 if __name__ == "__main__":

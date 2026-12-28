@@ -47,7 +47,7 @@ def loggstatus(sti):
         return {}
     # Bruk samme validering som forskningsloggen. Andre oppdrag kan stå i samme fil.
     rader = json.loads(sti.read_text(encoding="utf-8"))
-    runpy.run_path(str(Path(__file__).with_name("forskningslogg.py")))["kontroller"](rader)
+    rader = runpy.run_path(str(Path(__file__).with_name("forskningslogg.py")))["gjeldende"](rader)
     ut = {}
     for r in rader:
         if "ft_år" not in r:

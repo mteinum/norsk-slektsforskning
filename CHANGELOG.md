@@ -6,6 +6,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 ## [Ikke utgitt] – planlagt v0.1.0
 
 ### Lagt til
+- `slekt todo [SØKEORD]` og `scripts/todo.py`: viser alle åpne oppgaver i Markdown-filene i prosjektet.
 - `scripts/nb-leser.sh`: leser vernede NB-bøker i NBs egen leser i en godkjent Chrome-fane (bla og skjermbilde), og regler i SKILL.md for 403 fra bildetjenesten.
 - `bin/slekt`: meny, lokal status og oppstart av Claude Code. Kan vises automatisk med direnv.
 - `slekt`: nye valg uten modellkall: `kontroll`, `bestillinger`, `avslutt`, `kostnad`, `agenter [plan]` og `oppdater`.

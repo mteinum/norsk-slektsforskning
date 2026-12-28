@@ -318,6 +318,7 @@ Kommandoen [`slekt`](bin/slekt) viser hva du kan gjøre, og starter Claude med r
 | `slekt forslag` | Starter Claude med Sonnet, leser siste statusfil og foreslår tre oppslag. Du velger før søket starter. |
 | `slekt opus` | Starter Claude med Opus når motstrid eller identitet skal avgjøres. |
 | `slekt status` | Viser gren, siste statusfil og resultatet av datakontrollen. Bruker ikke kvote. |
+| `slekt todo [SØKEORD]` | Viser alle åpne oppgaver i Markdown-filene i prosjektet. Bruker ikke kvote. |
 | `slekt kontroll` | Kjører hele datakontrollen av `kode/personer.py`. Med `--streng` gir også avvik og funn som krever manuell vurdering returkode 1. |
 | `slekt bestillinger` | Viser arkivbestillingene i `forskning/arkivbestillinger.csv` og kontrollerer registeret. Oppgi en status, for eksempel `Sendt`, for å vise bare de bestillingene. |
 | `slekt avslutt` | Kjører streng datakontroll og kontroll av bestillingsregisteret før du avslutter en runde. Oppgi et forskningsregister, for eksempel `slekt avslutt forskning/register.json`, for også å sjekke uavklarte vurderinger. Returnerer 1 hvis en kontroll feiler. |

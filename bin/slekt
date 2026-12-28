@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Meny, lokale kontroller og oppstart av Claude Code for et slektsprosjekt.
 # Bruk: slekt [hjelp | start [CLAUDE-ARGUMENT ...] | forslag | opus [CLAUDE-ARGUMENT ...]
-#              | status | kontroll [VALG ...] | bestillinger [STATUS] | avslutt [REGISTER.json]
+#              | status | todo [SØKEORD ...] | kontroll [VALG ...] | bestillinger [STATUS] | avslutt [REGISTER.json]
 #              | kostnad [ØKT-ID] [VALG ...] | agenter [plan] | oppdater]
 # Bare start, forslag og opus gjør modellkall. status, kontroll og avslutt kjører Python-koden
 # i kode/personer.py. oppdater kjører git pull --ff-only i skillmappa.
@@ -21,6 +21,7 @@ meny() {
 
   Uten å bruke kvote:
   slekt status        Siste status og datakontroll
+  slekt todo          Alle åpne oppgaver i prosjektet
   slekt kontroll      Full datakontroll av kode/personer.py
   slekt bestillinger  Arkivbestillinger og kontroll av registeret
   slekt avslutt       Kontroller før runden avsluttes
@@ -69,6 +70,9 @@ case $valg in
         print -r -- "Datakontroll: feilet. Kjør slekt kontroll for detaljer."
       fi
     fi ;;
+  todo)
+    prosjekt
+    exec python3 "$skript/todo.py" "$@" ;;
   kontroll)
     prosjekt
     [[ -f kode/personer.py ]] || feil "kode/personer.py finnes ikke. Ingenting å kontrollere."

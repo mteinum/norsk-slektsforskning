@@ -69,6 +69,69 @@ def lagre(data, fil, modus, forrige=None):
         return sha
 
 
+def med_cache(hent_bilde):
+    """Valgfri prosjektcache for nummererte sider. Egen nøkkel per visning."""
+    import fcntl
+    from functools import wraps
+
+    @wraps(hent_bilde)
+    def les(modus, kilde, nummer, ut, bredde=None, forrige=None):
+        rot = os.environ.get("SLEKT_KILDECACHE")
+        if not rot or modus not in ("full", "liten"):
+            return hent_bilde(modus, kilde, nummer, ut, bredde, forrige)
+        if not kilde.isdecimal() or int(nummer) < 1:
+            raise ValueError("Ugyldig kilde eller nummer")
+        mappe = Path(rot).resolve()
+        mappe.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # Bevar eksisterende da-KILDE-BILDE.jpg i prosjektet.
+        navn = f"da-{kilde}-{int(nummer)}" + ("-liten" if modus == "liten" else "")
+        fil = mappe / (navn + ".jpg")
+        meta = fil.with_suffix(".json")
+        with (mappe / ("." + navn + ".lock")).open("a") as laas:
+            fcntl.flock(laas, fcntl.LOCK_EX)
+            if fil.is_symlink() or meta.is_symlink() or Path(ut).resolve() == meta:
+                raise ValueError("Ugyldig cachefil")
+            if fil.exists():
+                data = fil.read_bytes()
+                sha = hashlib.sha256(data).hexdigest()
+                if not data.startswith(b"\xff\xd8\xff") or not data.endswith(b"\xff\xd9"):
+                    raise ValueError("Ufullstendig JPEG i kildecache")
+                rad = json.loads(meta.read_text()) if meta.exists() else {
+                    "sha256": sha, "fil_id": None, "visning": modus,
+                    "indeks": int(nummer)-1, "bildenummer": int(nummer)}
+                if (rad.get("visning") != modus or rad.get("bildenummer") != int(nummer)
+                        or rad.get("sha256") != sha):
+                    raise ValueError("Feil kontrollsum i kildecache")
+                if forrige and Path(forrige).is_file() and Path(forrige).read_bytes() == data:
+                    raise ValueError("DUPLICATE to identiske bilder")
+                if not meta.exists():
+                    meta.write_text(json.dumps(rad))
+                if Path(ut).resolve() != fil:
+                    with tempfile.TemporaryDirectory(dir=Path(ut).parent) as tmp:
+                        kopi = Path(tmp) / "kopi"
+                        kopi.write_bytes(data)
+                        os.replace(kopi, ut)
+                print(json.dumps(dict(rad, status="CACHE – kontroller innholdet visuelt")))
+                return rad
+            if meta.exists():
+                raise ValueError("Bilde mangler i kildecache")
+            if modus == "liten" and Path(ut).is_file() and Path(ut).stat().st_size:
+                raise ValueError("Eksisterende liten kopi uten cache. Kontroller og flytt den først.")
+            sha, fil_id = hent_bilde(modus, kilde, nummer, ut, bredde, forrige)
+            rad = dict(sha256=sha, fil_id=fil_id, visning=modus,
+                       bildenummer=int(nummer), indeks=int(nummer)-1)
+            if Path(ut).resolve() != fil:
+                with tempfile.TemporaryDirectory(dir=mappe) as tmp:
+                    kopi = Path(tmp) / "kopi"
+                    kopi.write_bytes(Path(ut).read_bytes())
+                    os.replace(kopi, fil)
+            meta.write_text(json.dumps(rad))
+            return rad
+
+    return les
+
+
+@med_cache
 def main(modus, kilde, nummer, ut, bredde=None, forrige=None):
     n = int(nummer)
     if modus == "ny":
@@ -83,6 +146,7 @@ def main(modus, kilde, nummer, ut, bredde=None, forrige=None):
                       "bildenummer": n + 1 if modus == "ny" else n,
                       "fil_id": url.split("/image/")[1].split("/")[0],
                       "sha256": sha, "status": "HENTET – kontroller innholdet visuelt"}))
+    return sha, url.split("/image/")[1].split("/")[0]
 
 
 if __name__ == "__main__":

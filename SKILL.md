@@ -45,7 +45,7 @@ Ved flere belegg for samme påstand, følg kildehenvisningene bakover og prøv h
 - Oppgi kilde, folio og bildenummer, og en lenke for hvert funn. Lag et utsnitt av den avgjørende passasjen.
 - Samtidige kilder (tingbok, pantebok, kirkebok) veier tyngre enn bygdeboka. Hvis de er uenige, vis begge.
 - **Nasjonalbiblioteket:** Bokhylla-bøker kan bare leses i Norge, og kopiering er ikke tillatt. Les side for side, og last aldri ned hele boka.
-- **Digitalarkivet:** Hent ett bilde om gangen med minst 6 sekunders pause. Ved HTTP 503 skal du stoppe, vente og prøve igjen senere. Omgå aldri sperrer.
+- **Digitalarkivet:** Hent ett bilde om gangen med minst 6 sekunders pause. Ved HTTP 503 skal du stoppe, vente og prøve igjen senere. Omgå aldri sperrer. Ved felles STOPP i arkivbilde.py, avbryt ventende nettjobber. Avklar tilgang og ventetid før hovedagenten fjerner markøren for en ny runde.
 - Hvis et nettsted krever innlogging, stopp og si fra til brukeren.
 
 ## Spesialistagenter

@@ -18,17 +18,29 @@ def status(kode):
 
 
 def hent(url):
+    stopp = stoppfil()
+    if stopp.exists():
+        raise ValueError(f"STOPP: kontroller tilgang og vent før ny runde ({stopp})")
     try:
         with urllib.request.urlopen(url, timeout=45) as r:
             return r.read()
     except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429, 503):
+            stopp.write_text(f"HTTP {e.code}\n", encoding="utf-8")
         raise ValueError(f"{status(e.code)} HTTP {e.code}") from None
     except (OSError, urllib.error.URLError):
         raise ValueError("NETWORK_ERROR") from None
 
 
+def stoppfil():
+    mappe = Path.home() / ".norsk-slektsforskning"
+    mappe.mkdir(mode=0o700, exist_ok=True)
+    return mappe / "STOPP"
+
+
 def bildeurl(html):
     if re.search(r"sperret bilde|blocked image|bildet er sperret|restricted access", html, re.I):
+        stoppfil().write_text("RESTRICTED\n", encoding="utf-8")
         raise ValueError("RESTRICTED i valgt visning")
     treff = re.search(r'media\.digitalarkivet\.no/image/[0-9a-f-]+', html)
     if not treff:

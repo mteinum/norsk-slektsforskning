@@ -2,7 +2,7 @@
 
 ## Lokalt med Codex
 
-Installer [Codex](https://developers.openai.com/codex/cli/), Git og Python 3.9+.
+Installer [Codex](https://developers.openai.com/codex/cli/), Git og Python 3.10+.
 Legg én kopi av repoet i ~/.agents/skills/norsk-slektsforskning.
 Installer prosjektrollene fra denne kopien, også etter git pull.
 

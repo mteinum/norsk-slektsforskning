@@ -40,7 +40,7 @@ class Slekt(unittest.TestCase):
     def test_uten_argumenter_vises_menyen(self):
         r = self.kjør()
         self.assertEqual(r.returncode, 0, r.stderr)
-        for valg in ("min slekt", "slekt start", "slekt forslag", "slekt opus", "slekt status", "slekt agenter",
+        for valg in ("min slekt", "slekt start", "slekt forslag", "slekt opus", "slekt status", "slekt todo", "slekt agenter",
                      "slekt kontroll", "slekt bestillinger", "slekt avslutt", "slekt kostnad", "slekt oppdater"):
             self.assertIn(valg, r.stdout)
 
@@ -61,6 +61,18 @@ class Slekt(unittest.TestCase):
 
     def test_forslag_uten_statusfil(self):
         self.assertIn("Les siste status", self.startet("forslag")[1][2])
+
+    def test_todo_viser_apne_oppgaver(self):
+        self.skriv("min slekt/todo.md", "## Runde 2\n\n[Rapport](a.md)\n\nLes [boka](b.md).\n\n"
+                                        "## Runde 1\n\n- [x] Ferdig\n- [ ] Finn skiftet\n  etter Ola.\n")
+        self.skriv("min slekt/forskning/notater/plan.md", "- [ ] Bestill kart\n\nVanlig tekst\n")
+        r = self.kjør("todo", mappe=os.path.join(self.prosjekt, "forskning"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for tekst in ("Les boka.", "Finn skiftet etter Ola.", "Bestill kart", "3 åpne oppgaver i 2 filer."):
+            self.assertIn(tekst, r.stdout)
+        for tekst in ("Ferdig", "Vanlig tekst", "Rapport"):
+            self.assertNotIn(tekst, r.stdout)
+        self.assertIn("1 åpne oppgaver", self.kjør("todo", "skiftet").stdout)
 
     def test_status_uten_modellkall(self):
         self.skriv("bin/claude", "#!/bin/sh\necho claude-startet\n")

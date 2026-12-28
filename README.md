@@ -142,7 +142,7 @@ På **Linux og Windows** kan du bruke Claude Code og Python-verktøyene. Kommand
 - Installer [Git](https://git-scm.com/downloads) for å hente skillen med kommandoen nedenfor.
 - Installer [Python 3.10 eller nyere](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. GitHub Actions kjører testene med Python 3.10, 3.11 og 3.15 på Linux. De fleste skriptene bruker bare standardbiblioteket. PDF-rapporter krever ReportLab, og leseark fra `skriftproeve.py` krever Pillow.
 
-Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer.
+Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer, og Python må være 3.10 eller nyere. Python fra Apples utviklerverktøy på Mac kan være eldre. Installer da en nyere versjon fra lenken over.
 
 ```sh
 claude --version

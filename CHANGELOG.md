@@ -31,6 +31,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - Metode for transkripsjonsdekning (`references/metoder.md`).
 
 ### Endret
+- Python 3.10 er ny minsteversjon. Oppgrader Python før du oppdaterer verktøyene hvis du bruker 3.9. Slektsdata trenger ingen migrering. CI og validering av skillen bruker PyYAML 6.0.5.
 - `scripts/blindlesning.py forbered` lager to lesemapper som standard, ikke tre. Oppgi `--antall 3` for tidligere
   oppførsel.
 - Ny prisfil `scripts/priser/anthropic-2026-12-25.json` med Opus 5.6 og Sonnet 5.6. `agentbruk.py` ga ufullstendig sum

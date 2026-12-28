@@ -23,7 +23,7 @@ I Codex arver rollene modellen fra økta. Du kan velge en annen felles modell me
 
 ## Start med Codex
 
-Installer [Codex CLI](https://developers.openai.com/codex/cli/), Python 3.9+ og Git.
+Installer [Codex CLI](https://developers.openai.com/codex/cli/), Python 3.10+ og Git.
 Logg inn i Codex. Kjør følgende én gang for et nytt prosjekt.
 
 ```sh
@@ -54,7 +54,7 @@ prosjektregler, 13 spesialistroller og hvilke funksjoner som er plattformavhengi
 
 ## Start med Claude Code
 
-Installer [Claude Code](https://code.claude.com/docs/en/setup), Python 3.9+ og Git 2.28+.
+Installer [Claude Code](https://code.claude.com/docs/en/setup), Python 3.10+ og Git 2.28+.
 Start `claude` én gang i terminalen og logg inn. Kjør deretter følgende én gang for et
 nytt prosjekt. Kommandoene kan kjøres fra hvilken som helst mappe.
 
@@ -140,9 +140,9 @@ På **Linux og Windows** kan du bruke Claude Code og Python-verktøyene. Kommand
 
 - Installer [Claude Code](https://code.claude.com/docs/en/setup), start `claude` i terminalen og logg inn. Du trenger internettilgang og en konto eller API-tilgang som gir tilgang til Claude Code.
 - Installer [Git](https://git-scm.com/downloads) for å hente skillen med kommandoen nedenfor.
-- Installer [Python 3](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. Testene er kjørt med Python 3.9, 3.11 og 3.15 på macOS. De fleste skriptene bruker bare standardbiblioteket. PDF-rapporter krever ReportLab, og leseark fra `skriftproeve.py` krever Pillow.
+- Installer [Python 3.10 eller nyere](https://www.python.org/downloads/) for søkeverktøyene og agentinstallasjonen. GitHub Actions kjører testene med Python 3.10, 3.11 og 3.15 på Linux. De fleste skriptene bruker bare standardbiblioteket. PDF-rapporter krever ReportLab, og leseark fra `skriftproeve.py` krever Pillow.
 
-Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer.
+Kontroller at terminalen finner programmene. Hver kommando skal vise et versjonsnummer, og Python må være 3.10 eller nyere. Python fra Apples utviklerverktøy på Mac kan være eldre. Installer da en nyere versjon fra lenken over.
 
 ```sh
 claude --version
@@ -157,7 +157,7 @@ python3 --version
 | Søke i Digitalarkivet med skallskriptene | Bash eller Zsh avhengig av skriptet, `curl` og Perl. Enkelte bildeskript bruker også `sips` på Mac. |
 | Finne tekstlinjer og lage utsnitt med `scripts/linjeutsnitt.py` | [Tesseract OCR](https://tesseract-ocr.github.io/) og [ImageMagick 7](https://imagemagick.org/) med kommandoen `magick`. |
 | Vise [menyen `slekt`](#få-menyen-når-du-åpner-prosjektmappa-valgfritt) når du går inn i prosjektmappa | Zsh og [direnv](https://direnv.net/). |
-| Kjøre testene | Python 3 og Zsh. Testene bruker `zsh -n` for å sjekke skallskriptene. |
+| Kjøre testene | Python 3.10+ og Zsh. Testene bruker `zsh -n` for å sjekke skallskriptene. |
 | Bygge slektsboka som PDF | Se oppsettet nedenfor. Du kan drive slektsforskning uten å installere LaTeX. |
 
 ### Trenger Claude tilgang til nettleseren?
@@ -234,7 +234,7 @@ Du skriver på norsk til Claude i prosjektmappa. Claude kan velge en passende ag
 
 ### Opprett et nytt prosjekt med én kommando
 
-Har du Python 3.9 eller nyere og Git 2.28 eller nyere, kan du sette opp et nytt lokalt prosjekt fra terminalen. Velg et mappenavn som er ledig. Første kommando viser planen uten å skrive filer.
+Har du Python 3.10 eller nyere og Git 2.28 eller nyere, kan du sette opp et nytt lokalt prosjekt fra terminalen. Velg et mappenavn som er ledig. Første kommando viser planen uten å skrive filer.
 
 ```sh
 python3 ~/.claude/skills/norsk-slektsforskning/scripts/nytt-prosjekt.py ~/min-slekt

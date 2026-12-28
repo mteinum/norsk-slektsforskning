@@ -6,7 +6,7 @@
 
 ## Prøv to oppslag uten nett
 
-Kjør fra roten av [norsk-slektsforskning](../README.md) med Python 3.9 eller nyere. Begge eksemplene skriver resultatet i terminalen.
+Kjør fra roten av [norsk-slektsforskning](../README.md) med Python 3.10 eller nyere. Begge eksemplene skriver resultatet i terminalen.
 
 ```sh
 python3 scripts/kirkekalender.py 1791 "3. Sønd: efter Paaske"

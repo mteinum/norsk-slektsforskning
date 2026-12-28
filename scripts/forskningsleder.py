@@ -8,6 +8,8 @@ import tempfile
 
 
 def overlapper(a, b):
+    if a.get("bok") and a["bok"] == b.get("bok") and a["agent"] != b["agent"]:
+        return True
     return a["serie"] == b["serie"] and max(a["fra"], b["fra"]) <= min(a["til"], b["til"])
 
 
@@ -20,6 +22,9 @@ def analyser(data):
         if not (1 <= j["fra"] <= j["til"] and j["budsjett"] > 0 and j["brukt"] >= 0
                 and j["status"] in {"klar", "aktiv", "venter", "ferdig"}):
             raise ValueError(j["id"])
+        if "bok" in j and (not isinstance(j["bok"], str) or not j["bok"].strip()
+                           or j["bok"] != j["bok"].strip()):
+            raise ValueError("Bruk en entydig bok-ID")
         if j["status"] in ("aktiv", "venter"):
             aktive.append(j)
         bruk[j["agent"]] = bruk.get(j["agent"], 0) + j["brukt"]
@@ -38,7 +43,8 @@ def analyser(data):
             continue
         plan.append(j["id"])
         reservert.append(j)
-    return dict(plan=plan, konflikt=konflikt, over_grense=len(aktive) > data["grense"],
+    fordeling = {j["bok"]: j["agent"] for j in reservert if "bok" in j}
+    return dict(plan=plan, bokfordeling=fordeling if not konflikt else {}, konflikt=konflikt, over_grense=len(aktive) > data["grense"],
                 oppslag=len(oppslag), unike=len(set(oppslag)), brukt=bruk,
                 cache=sorted(set(data.get("cache", [])) | set(oppslag)),
                 stopp=[j["id"] for j in jobb if j["brukt"] >= j["budsjett"]])

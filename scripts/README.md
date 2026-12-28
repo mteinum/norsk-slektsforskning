@@ -54,7 +54,7 @@ Start med et personsøk og bruk lenken fra treffet i `da-rec.sh`. Søket viser b
 | [da-dl.sh](da-dl.sh) | `KILDE FRA TIL [MAPPE]` | Lagrer et bildeintervall som JPEG med lengste side på høyst 1800 piksler. Standardmappe er `da-bilder/KILDE/`. |
 | [da-full.sh](da-full.sh) | `KILDE BILDENR UT.jpg` | Henter ett bilde i full oppløsning fra den eldre visningen. |
 | [nye-manifest.py](nye-manifest.py) | `POST-URL UT.json` | Lager en bildeoversikt fra en kirkebokpost og viser hvor de ulike listene i boka begynner. |
-| [nye-img.sh](nye-img.sh) | `MANIFEST.json INDEKS BREDDE UT.jpg` | Henter ett bilde fra oversikten i ønsket pikselbredde. |
+| [nye-img.sh](nye-img.sh) | `MANIFEST.json INDEKS BREDDE UT.jpg` | Henter ett bilde fra oversikten i ønsket pikselbredde. Standardlogg er `~/.norsk-slektsforskning/henting.jsonl`. For egen logg, sett fra prosjektroten `export SLEKT_HENTELOGG="$PWD/henting.jsonl"` før bildehenting. [arkivbilde.py](arkivbilde.py) og [arkivjobb.py](arkivjobb.py) legger til én lokal JSON-linje per lagret nedlasting med UTC, visning, bildenummer, fil-ID, SHA-256 og eventuell kilde-ID. Hold loggen privat. Henting dokumenterer ikke lesning. |
 | [sjeleregister.py](sjeleregister.py) | `STED [STED …] --fra ÅR --til ÅR [--katalog FIL.json]` | Lager [søkelenker for sjeleregistre](../references/sjeleregister.md) med historiske betegnelser. Bare den lokale katalogen filtreres på år. |
 | [sjoinnrullering.py](sjoinnrullering.py) | `DISTRIKT FRAÅR TILÅR [--patent NR] [--skip NAVN] [--militaer]` | Lager en [oppslagsplan for sjøfolk](../references/sjoinnrullering.md) med kataloglenker. Kontroller distrikt og ytterår i katalogen. |
 

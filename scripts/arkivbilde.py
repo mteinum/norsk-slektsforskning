@@ -45,6 +45,27 @@ def ny_url(manifest, i, bredde):
     return f"{url}/full/{bredde},/0/default.jpg"
 
 
+def logg_bilde(url, modus, nummer, sha, kilde=None):
+    """Én rad per lagret bilde, uten filsti, rå URL eller manifestinnhold."""
+    import datetime
+    import fcntl
+
+    sti = os.environ.get("SLEKT_HENTELOGG")
+    if not sti:
+        mappe = Path.home() / ".norsk-slektsforskning"
+        mappe.mkdir(mode=0o700, exist_ok=True)
+        sti = mappe / "henting.jsonl"
+    rad = dict(tid=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+               visning=modus, bildenummer=nummer, sha256=sha,
+               fil_id=url.split("/image/")[1].split("/")[0])
+    if modus != "ny":
+        rad["kilde"] = kilde
+    with os.fdopen(os.open(sti, os.O_APPEND | os.O_CREAT | os.O_WRONLY |
+                           os.O_NOFOLLOW, 0o600), "a", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.write(json.dumps(rad) + "\n")
+
+
 def lagre(data, fil, modus, forrige=None):
     if not data.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")) and not (
             data.startswith(b"RIFF") and data[8:12] == b"WEBP"):
@@ -79,6 +100,7 @@ def main(modus, kilde, nummer, ut, bredde=None, forrige=None):
     else:
         raise ValueError("Ugyldig kilde eller nummer")
     sha = lagre(hent(url), Path(ut), modus, Path(forrige) if forrige else None)
+    logg_bilde(url, modus, n + 1 if modus == "ny" else n, sha, kilde)
     print(json.dumps({"visning": modus, "indeks": n if modus == "ny" else n - 1,
                       "bildenummer": n + 1 if modus == "ny" else n,
                       "fil_id": url.split("/image/")[1].split("/")[0],

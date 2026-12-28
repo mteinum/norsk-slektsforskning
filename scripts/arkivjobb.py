@@ -50,6 +50,8 @@ def kjør(a):
             resultat = {"utsnitt": a.utsnitt}
         ut.chmod(0o600)
         os.link(ut, mål)
+    if hent:
+        bilde["logg_bilde"](url, "ny", a.indeks + 1, sha)
     print(json.dumps(dict(resultat, fil=a.ut), ensure_ascii=False))
 
 

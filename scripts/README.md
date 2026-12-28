@@ -107,7 +107,7 @@ Ingen av verktøyene sender bestillinger eller e-post. Tekstuttrekk fra PDF-vedl
 
 | Skript | Bruk |
 | --- | --- |
-| [arkivbilde.py](arkivbilde.py) | Felles nedlaster for Digitalarkivet. Kontrollerer bildeformat og oppgir blant annet fil-ID og SHA-256. Brukes av `da-dl.sh`, `da-full.sh`, `nye-img.sh` og `arkivjobb.py`. |
+| [arkivbilde.py](arkivbilde.py) | Felles nedlaster for Digitalarkivet. Kontrollerer bildeformat og oppgir blant annet fil-ID og SHA-256. Brukes av `da-dl.sh`, `da-full.sh`, `nye-img.sh` og `arkivjobb.py`. Alle fire deler én lokal ventekø per bruker på macOS/Linux. Låsen følger hele bildejobben og slippes ved avslutning. Prøv uten nett fra reporoten med `python3 -m unittest discover -s tests -p test_bildeko.py`. |
 | [arkivjobb.py](arkivjobb.py) | Henter ett åpent bilde til `kildecache/` eller lager et lokalt utsnitt i `utsnitt/`. Krever absolutt prosjektsti og nye filnavn. |
 | [kildecache.py](kildecache.py) | Lagrer kildefiler med nøkkel, metadata og kontrollsum. Oppgi mappen først, deretter `legg`, `finn` eller `kontroller`. |
 | [linjeutsnitt.py](linjeutsnitt.py) | Tar `SIDE.png UT.jpg MØNSTER [MØNSTER ...]`. Bruker Tesseract til å finne tekst og samler trefflinjene og eventuelt tabellhodet i ett bilde. |

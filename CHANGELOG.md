@@ -6,6 +6,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 ## [Ikke utgitt] – planlagt v0.1.0
 
 ### Lagt til
+- `slekt todo [SØKEORD]` og `scripts/todo.py`: viser alle åpne oppgaver i Markdown-filene i prosjektet.
 - `scripts/nb-leser.sh`: leser vernede NB-bøker i NBs egen leser i en godkjent Chrome-fane (bla og skjermbilde), og regler i SKILL.md for 403 fra bildetjenesten.
 - `bin/slekt`: meny, lokal status og oppstart av Claude Code. Kan vises automatisk med direnv.
 - `slekt`: nye valg uten modellkall: `kontroll`, `bestillinger`, `avslutt`, `kostnad`, `agenter [plan]` og `oppdater`.
@@ -30,6 +31,7 @@ Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Versj
 - Metode for transkripsjonsdekning (`references/metoder.md`).
 
 ### Endret
+- Python 3.10 er ny minsteversjon. Oppgrader Python før du oppdaterer verktøyene hvis du bruker 3.9. Slektsdata trenger ingen migrering. CI og validering av skillen bruker PyYAML 6.0.5.
 - `scripts/blindlesning.py forbered` lager to lesemapper som standard, ikke tre. Oppgi `--antall 3` for tidligere
   oppførsel.
 - Ny prisfil `scripts/priser/anthropic-2026-12-25.json` med Opus 5.6 og Sonnet 5.6. `agentbruk.py` ga ufullstendig sum

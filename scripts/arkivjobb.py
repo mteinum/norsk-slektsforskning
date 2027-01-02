@@ -21,6 +21,14 @@ def fil(rot, mappe, navn, endelse):
 
 
 def kjør(a):
+    if a.valg == "hent":
+        bilde = runpy.run_path(str(Path(__file__).with_name("arkivbilde.py")))
+        with bilde["bildeko"]():
+            return utfør(a, bilde)
+    return utfør(a)
+
+
+def utfør(a, bilde=None):
     rot = a.prosjekt
     if not rot.is_absolute() or rot.resolve() != rot or Path.cwd() != rot:
         raise ValueError("Kjør fra prosjektroten med absolutt prosjektsti.")
@@ -35,7 +43,6 @@ def kjør(a):
             manifest = fil(rot, "kildecache", a.manifest, "json")
             if not 1 <= a.bredde <= 8000:
                 raise ValueError("Velg bredde 1–8000.")
-            bilde = runpy.run_path(str(Path(__file__).with_name("arkivbilde.py")))
             url = bilde["ny_url"](json.loads(manifest.read_text(encoding="utf-8")), a.indeks, a.bredde)
             sha = bilde["lagre"](bilde["hent"](url), ut, "ny")
             resultat = {"indeks": a.indeks, "bildenummer": a.indeks + 1,

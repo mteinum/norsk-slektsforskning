@@ -1,4 +1,5 @@
 """Hent én valgt visning. En HTTP-status gjelder bare dette kallet."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -85,8 +86,20 @@ def main(modus, kilde, nummer, ut, bredde=None, forrige=None):
                       "sha256": sha, "status": "HENTET – kontroller innholdet visuelt"}))
 
 
+@contextmanager
+def bildeko():
+    """Del kø mellom prosesser og worktrees. OS frigjør låsen også ved krasj."""
+    import fcntl
+    mappe = Path.home() / ".norsk-slektsforskning"
+    mappe.mkdir(mode=0o700, exist_ok=True)
+    with (mappe / "bilde.lock").open("a") as laas:
+        fcntl.flock(laas, fcntl.LOCK_EX)
+        yield
+
+
 if __name__ == "__main__":
     try:
-        main(*sys.argv[1:])
+        with bildeko():
+            main(*sys.argv[1:])
     except (KeyError, TypeError, OSError, subprocess.CalledProcessError, ValueError) as e:
         sys.exit(f"Stopp ved {sys.argv[1:2]} nummer {sys.argv[3:4]}: {e}")

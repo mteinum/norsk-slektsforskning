@@ -293,7 +293,7 @@ Prioriter neste oppslag med [kildeforslag](references/kildeforslag.md) fra perso
 Før delegering, sjekk overlapp, cache og budsjett. Registrer faktisk leste bilder separat fra oppslag og ventende jobber. Se [veiledningen](references/forskningsleder.md) og `scripts/forskningsleder.py`. Sett agentgrenser i planen. Oppdater brukt fra målingene etter hver bolk, sjekk agentrest og stopp ved grensen før videre arbeid.
 
 Oppsummer leselogger med [persondekning](references/persondekning.md) før ny runde. Skill mellom manglende registrering og faktisk uleste kilder.
-Bruk `scripts/kildedekning.py` før nytt oppdrag for å finne uleste intervaller per spørsmål. Se `references/kildedekning.md`.
+Bruk `scripts/kildedekning.py` før nytt oppdrag for å finne uleste intervaller per spørsmål. Se `references/kildedekning.md`. Før samme stabile bok-ID i feltet `bok` for alle deler av hvert bind og kontroller bokfordeling før reservasjon.
 
 - Bruk family-reconstructor før genealogist ved uklare søskenflokker. Se [kandidatfamilier, kildeopphav og rundelogg](references/familier.md). Hold eksterne tips tilbake i første pass.
 - Bruk oppdragspakke.py kilde med --cache og --cache-nokkel for tidligere bilder og utsnitt. Før leveranser under samme nøkkel med egne undernøkler. Ikke vis fasit eller kildeliste til blindlesere.

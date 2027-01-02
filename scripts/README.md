@@ -172,6 +172,9 @@ python3 "$S/kvalitetskontroll.py" --personer eksport.json --format json
 
 ## Forskningsrunder og rapporter
 
+Fordel bind med [forskningsleder.py](forskningsleder.py). Fra reporoten viser `python3 scripts/forskningsleder.py examples/bokfordeling.json` foreslått bokfordeling. Bruk samme valgfrie `bok` på alle deler av ett bind. Ved reservasjon beholder én agent bindet til aktive og ventende oppdrag er ferdige.
+
+
 | Skript | Bruk |
 | --- | --- |
 | [arkivrunde.sh](arkivrunde.sh) | Starter Claude Code med [Sonnet i hovedøkta](../references/agent-workflows.md#modellvalg-ved-delegering). Tar `[PROSJEKT [CLAUDE-ARGUMENT ...]]` og bruker gjeldende mappe uten argumenter. Resten sendes videre til `claude`. |

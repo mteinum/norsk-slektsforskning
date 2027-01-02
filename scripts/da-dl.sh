@@ -9,7 +9,7 @@ set -e
 prev=""
 for n in $(seq "$FROM" "$TO"); do
   f="$D/$(printf %04d "$n").jpg"
-  if [[ ! -s "$f" ]]; then
+  if [[ ! -s "$f" || -n "${SLEKT_KILDECACHE:-}" ]]; then
     python3 "$0:h/arkivbilde.py" liten "$SRC" "$n" "$f" "" "$prev"
     sleep 6
   fi

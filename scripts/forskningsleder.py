@@ -13,6 +13,12 @@ def overlapper(a, b):
 
 def analyser(data):
     jobb = data["oppdrag"]
+    if data.get("agentgrenser"):
+        import math
+        for j in jobb:
+            for verdi in (j["brukt"], j["budsjett"]):
+                if type(verdi) not in (float, int) or not math.isfinite(verdi):
+                    raise ValueError("Ugyldig ressursverdi")
     if len({j["id"] for j in jobb}) != len(jobb) or data["grense"] < 1:
         raise ValueError("Duplikat eller ugyldig grense")
     aktive, bruk, oppslag = [], {}, []
@@ -29,6 +35,18 @@ def analyser(data):
             oppslag.append(f'{j["serie"]}/{bilde}')
     konflikt = [[a["id"], b["id"]] for i, a in enumerate(aktive)
                 for b in aktive[:i] if overlapper(a, b)]
+    # Samme agent kan ha flere jobber, også i forskjellige bølger.
+    grenser = data.get("agentgrenser", {})
+    if not isinstance(grenser, dict) or any(type(v) is not int or v < 1 for v in grenser.values()):
+        raise ValueError("Agentgrenser må være positive heltall")
+    if set(grenser) - set(bruk):
+        raise ValueError("Agentgrense uten tilsvarende agent")
+    rest = {a: v - bruk[a] for a, v in grenser.items()}
+    ledig = rest.copy()
+    for j in aktive:
+        if j["agent"] in ledig:
+            ledig[j["agent"]] -= max(0, j["budsjett"] - j["brukt"])
+    overbooket = [a for a, v in ledig.items() if v < 0]
     reservert = aktive.copy()
     plan = []
     for j in sorted(jobb, key=lambda x: -x["nytte"]/x["budsjett"]):
@@ -36,12 +54,20 @@ def analyser(data):
             continue
         if len(reservert) >= data["grense"] or any(overlapper(j, p) for p in reservert):
             continue
+        agent = j["agent"]
+        behov = j["budsjett"] - j["brukt"]
+        if agent in ledig:
+            if behov > ledig[agent]:
+                continue
+            ledig[agent] -= behov
         plan.append(j["id"])
         reservert.append(j)
     return dict(plan=plan, konflikt=konflikt, over_grense=len(aktive) > data["grense"],
                 oppslag=len(oppslag), unike=len(set(oppslag)), brukt=bruk,
                 cache=sorted(set(data.get("cache", [])) | set(oppslag)),
-                stopp=[j["id"] for j in jobb if j["brukt"] >= j["budsjett"]])
+                overbooket=overbooket, agentrest=rest, ledig_etter_plan=ledig,
+                stopp=[j["id"] for j in jobb if j["brukt"] >= j["budsjett"]
+                       or (j["status"] != "ferdig" and rest.get(j["agent"], 1) <= 0)])
 
 
 def behandle(fil, reserver=None):

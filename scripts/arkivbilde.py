@@ -18,6 +18,37 @@ def status(kode):
                 kode, "SERVICE_ERROR" if 500 <= kode < 600 else "UNKNOWN")
 
 
+def med_pause(kall):
+    """Vent fra forrige svar, også når forrige prosess feilet."""
+    import fcntl
+    from functools import wraps
+    import time
+
+    @wraps(kall)
+    def begrens(url):
+        mappe = Path.home() / ".norsk-slektsforskning"
+        mappe.mkdir(mode=0o700, exist_ok=True)
+        with (mappe / "siste-svar").open("a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            sist = f.read()
+            if sist:
+                tid = float(sist)
+                # En tilbakestilt klokke gir én full pause.
+                vent = 6 - max(0, time.time() - tid)
+                if vent > 0:
+                    time.sleep(vent)
+            try:
+                return kall(url)
+            finally:
+                f.seek(0)
+                f.truncate()
+                f.write(str(time.time()))
+                f.flush()
+    return begrens
+
+
+@med_pause
 def hent(url):
     try:
         with urllib.request.urlopen(url, timeout=45) as r:

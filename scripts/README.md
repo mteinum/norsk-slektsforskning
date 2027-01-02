@@ -67,7 +67,7 @@ python3 scripts/sjoinnrullering.py Tromsø 1890 1910 --patent 001A
 
 I en visningslenke som `media.digitalarkivet.no/view/KILDE/BILDENR` er `KILDE` den numeriske kilde-ID-en. **Bildenummer starter på 1, manifestindeks på 0.** Les trykt side eller folio på selve bildet.
 
-Skallskriptene bruker Zsh, bortsett fra `da-antall.sh` som bruker Bash. Søkeverktøyene bruker `curl` og Perl. `da-dl.sh` og `da-full.sh` krever `sips` på macOS. Hent ett bilde om gangen, vent minst seks sekunder mellom bilder og stopp ved sperre eller HTTP 503. Se [tilgang og bildenummer](../references/arkivtilgang.md).
+Skallskriptene bruker Zsh, bortsett fra `da-antall.sh` som bruker Bash. Søkeverktøyene bruker `curl` og Perl. `da-dl.sh` og `da-full.sh` krever `sips` på macOS. Hent ett bilde om gangen, vent minst seks sekunder mellom bilder og stopp ved sperre eller HTTP 503. Se [tilgang og bildenummer](../references/arkivtilgang.md). [arkivbilde.py](arkivbilde.py) venter automatisk minst seks sekunder fra siste svar mellom nettforespørsler for samme lokale bruker, også på tvers av prosesser. Test fra reporoten med `python3 -m unittest discover -s tests -p test_arkivpause.py`.
 
 ## Nasjonalbiblioteket
 

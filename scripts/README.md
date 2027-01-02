@@ -188,6 +188,9 @@ python3 "$S/kvalitetskontroll.py" --personer eksport.json --format json
 | [agentbruk.py](agentbruk.py) | Beregner [tokenbruk og anslått kostnad](../references/costs-and-token-usage.md) fra lokale Claude Code-logger eller `--session ØKT-ID`. Bruker [prisfiler](priser/) og gjør ingen modellkall. |
 | [forskningsrapport.py](forskningsrapport.py) | Lager en [rapport](../references/forskningsrapport.md) i en ny HTML- eller PDF-fil. Familieutgaven tar bare med poster merket `"familie": true`. `--maalgruppe fag` tar med alle. [Eksempel](../examples/forskningsrapport.json) |
 
+
+[gjenoppta.py](gjenoppta.py) viser ventende og aktive oppdrag fra plan eller kontrollpunkt med feltene `versjon: 1` og `plan`. Fra reporoten viser `python3 scripts/gjenoppta.py examples/forskningsleder.json --avsluttet A` gjenstående intervaller. Oppgi bare bekreftet avsluttede jobber. Kun `lest: [[1,2]]` i et oppdrag teller som faktisk lesning. Verktøyet starter ingen prosesser.
+
 Start en arkivrunde fra roten av repoet. Bytt ut `~/min-slekt` med din egen prosjektmappe. Kommandoen åpner en vanlig økt og bruker av kvoten din.
 
 ```sh

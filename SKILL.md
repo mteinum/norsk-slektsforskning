@@ -297,5 +297,5 @@ Bruk `scripts/kildedekning.py` før nytt oppdrag for å finne uleste intervaller
 
 - Bruk family-reconstructor før genealogist ved uklare søskenflokker. Se [kandidatfamilier, kildeopphav og rundelogg](references/familier.md). Hold eksterne tips tilbake i første pass.
 - Bruk oppdragspakke.py kilde med --cache og --cache-nokkel for tidligere bilder og utsnitt. Før leveranser under samme nøkkel med egne undernøkler. Ikke vis fasit eller kildeliste til blindlesere.
-- Sjekk faktisk agentstatus før omstart. En ventende skallkommando eller en forsinket sluttmelding avgjør ikke om agenten fortsatt arbeider.
+- Sjekk faktisk agentstatus før omstart. En ventende skallkommando eller en forsinket sluttmelding avgjør ikke om agenten fortsatt arbeider. Sammenlign kontrollpunktet med nyeste plan. Bruk `scripts/gjenoppta.py PLAN` med Python og bekreft stanset arbeid med `--avsluttet ID`. Fortsett kun uleste intervaller under eksisterende reservasjon, og registrer ny agent-ID i planen.
 - Ved avvist bilde, sjekk [tilgang og bildenummer](references/arkivtilgang.md). Hold alle nettleserhandlinger hos hovedagenten.

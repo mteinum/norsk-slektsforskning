@@ -51,7 +51,7 @@ Start med et personsøk og bruk lenken fra treffet i `da-rec.sh`. Søket viser b
 | [da-q.sh](da-q.sh) | `'PARAMETERE'` | Treff fra avansert personsøk, også folketellinger. Oppgi URL-kodede søkefelt uten innledende `?`. |
 | [da-rec.sh](da-rec.sh) | `URL [URL ...]` | Personene i en kirkebokinnførsel eller husstanden i en folketelling. |
 | [da-antall.sh](da-antall.sh) | `KILDE` | Anslår siste bildenummer ved å prøve visningssider. Søket har en øvre grense på 1999. |
-| [da-dl.sh](da-dl.sh) | `KILDE FRA TIL [MAPPE]` | Lagrer et bildeintervall som JPEG med lengste side på høyst 1800 piksler. Standardmappe er `da-bilder/KILDE/`. |
+| [da-dl.sh](da-dl.sh) | `KILDE FRA TIL [MAPPE]` | Lagrer et bildeintervall som JPEG med lengste side på høyst 1800 piksler. Standardmappe er `da-bilder/KILDE/`. [arkivbilde.py](arkivbilde.py) setter felles `~/.norsk-slektsforskning/STOPP` ved sperret visning eller HTTP 401/403/429/503. Også senere nettjobber stanser. Les årsaken med `cat ~/.norsk-slektsforskning/STOPP` fra valgfri mappe. Bare hovedagenten kan etter ventetid og avklart tilgang manuelt fjerne markøren. Ingen automatisk gjentakelse. |
 | [da-full.sh](da-full.sh) | `KILDE BILDENR UT.jpg` | Henter ett bilde i full oppløsning fra den eldre visningen. |
 | [nye-manifest.py](nye-manifest.py) | `POST-URL UT.json` | Lager en bildeoversikt fra en kirkebokpost og viser hvor de ulike listene i boka begynner. |
 | [nye-img.sh](nye-img.sh) | `MANIFEST.json INDEKS BREDDE UT.jpg` | Henter ett bilde fra oversikten i ønsket pikselbredde. |

@@ -62,7 +62,8 @@ class Tester(unittest.TestCase):
         a = modul("arkivbilde")
         self.assertEqual(a["status"](403), "DENIED")
         self.assertEqual(a["status"](400), "BAD_REQUEST")
-        with self.assertRaisesRegex(ValueError, "RESTRICTED"):
+        from unittest.mock import patch
+        with patch("pathlib.Path.home", return_value=self.rot), self.assertRaisesRegex(ValueError, "RESTRICTED"):
             a["bildeurl"]("Sperret bilde media.digitalarkivet.no/image/123")
         with self.assertRaises(ValueError):
             a["ny_url"]({"images":["https://example.org"]}, 0, 1500)

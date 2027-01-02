@@ -44,6 +44,6 @@ class Verifisering(unittest.TestCase):
 
     @patch.object(kv.arkivbilde, "hent", return_value=b"Sperret bilde")
     def test_nett(self, hent):
-        with self.assertRaisesRegex(ValueError,"RESTRICTED"):
+        with patch("pathlib.Path.home", return_value=self.rot), self.assertRaisesRegex(ValueError,"RESTRICTED"):
             kv.kontroller(self.d,self.rot,"12",True)
         hent.assert_called_once_with("https://media.digitalarkivet.no/view/12/4")
